@@ -1,0 +1,46 @@
+package logspec.motor.agrupamento;
+
+import java.util.List;
+import java.util.Optional;
+import logspec.motor.modelo.Agrupamento;
+import logspec.motor.modelo.Trecho;
+import logspec.motor.padrao.Casamento;
+import logspec.motor.padrao.CompiladorPadrao;
+import logspec.motor.padrao.PadraoCompilado;
+
+/** Agrupamento com os trechos prontos para uso. Imutável. */
+public final class AgrupamentoCompilado {
+
+    private final Agrupamento agrupamento;
+    private final List<PadraoCompilado> continuacao;
+
+    public AgrupamentoCompilado(Agrupamento agrupamento) {
+        this.agrupamento = agrupamento;
+        this.continuacao = compilar(agrupamento.continuacao());
+    }
+
+    String id() {
+        return agrupamento.id();
+    }
+
+    Agrupamento.Modo modo() {
+        return agrupamento.modo();
+    }
+
+    boolean valePara(String processo) {
+        return agrupamento.processos().contains(processo);
+    }
+
+    /** O primeiro trecho de {@code continuacao} que casar. */
+    Optional<Casamento> continuacao(String corpo) {
+        return primeiro(continuacao, corpo);
+    }
+
+    private static List<PadraoCompilado> compilar(List<Trecho> trechos) {
+        return trechos.stream().map(t -> CompiladorPadrao.compilar(t.padrao(), t.casar())).toList();
+    }
+
+    private static Optional<Casamento> primeiro(List<PadraoCompilado> trechos, String texto) {
+        return trechos.stream().map(t -> t.casar(texto)).flatMap(Optional::stream).findFirst();
+    }
+}

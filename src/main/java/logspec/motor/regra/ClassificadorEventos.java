@@ -1,5 +1,6 @@
 package logspec.motor.regra;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import logspec.motor.ConjuntoRegrasCompilado;
@@ -19,18 +20,24 @@ public final class ClassificadorEventos {
 
     /** Para um registro que não faz parte de um grupo. */
     public Evento classificar(Registro registro) {
-        return classificar(registro, regras.cabecalhos().reconhecer(registro.processo(), registro.corpo()), null);
+        return classificar(registro, regras.cabecalhos().reconhecer(registro.processo(), registro.corpo()), List.of(), null);
     }
 
-    /** @param agrupamento id do agrupamento que o registro abriu, ou nulo */
-    public Evento classificar(Registro registro, CorpoReconhecido corpo, String agrupamento) {
+    /**
+     * A regra é testada na mensagem da primeira linha.
+     *
+     * @param juntados os outros registros do grupo
+     * @param agrupamento id do agrupamento, ou nulo se não for um grupo
+     */
+    public Evento classificar(Registro registro, CorpoReconhecido corpo, List<Registro> juntados, String agrupamento) {
         Optional<RegraAplicada> aplicada = regras.regras().aplicar(registro.processo(), corpo, agrupamento);
         if (aplicada.isEmpty()) {
             Severidade severidade = corpo.severidade() == null ? Severidade.INFO : corpo.severidade();
-            return new Evento(registro, corpo.mensagem(), corpo.nivel(), null, Evento.NAO_RECONHECIDO, severidade, Map.of());
+            return new Evento(registro, juntados, agrupamento, corpo.mensagem(), corpo.nivel(),
+                    null, Evento.NAO_RECONHECIDO, severidade, Map.of());
         }
         Regra regra = aplicada.get().regra();
-        return new Evento(registro, corpo.mensagem(), corpo.nivel(), regra.id(), regra.categoria(),
+        return new Evento(registro, juntados, agrupamento, corpo.mensagem(), corpo.nivel(), regra.id(), regra.categoria(),
                 aplicada.get().severidade(corpo.severidade()), aplicada.get().campos());
     }
 }

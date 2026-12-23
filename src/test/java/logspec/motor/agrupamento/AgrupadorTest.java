@@ -1,0 +1,105 @@
+package logspec.motor.agrupamento;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import logspec.motor.ConjuntoRegrasCompilado;
+import logspec.motor.leitura.LeitorRegistros;
+import logspec.motor.regra.Evento;
+import logspec.regras.LeitorRegras;
+import org.junit.jupiter.api.Test;
+
+/** Casos pequenos, com as regras de exemplo. */
+class AgrupadorTest {
+
+    private static final String JAVA = "standalone.sh[10]: ";
+    private static final String ERRO = JAVA + "21:00:00,000 ERROR [a.B] (t1) Falhou: java.lang.IllegalStateException: x";
+
+    private final List<Evento> eventos = new ArrayList<>();
+
+    @Test
+    void juntaAsContinuacoesMesmoComOutraOrigemNoMeio() throws IOException {
+        agrupar(em(0, ERRO), em(0, JAVA + "#011at a.B.c(B.java:1)"), em(0, "CRON[1]: (root) CMD (/a.sh)"),
+                em(0, JAVA + "Caused by: java.net.ConnectException: y"));
+
+        assertLinhas(List.of(1L, 2L, 4L), List.of(3L));
+        assertEquals("stack_trace_java", eventos.get(0).agrupamento());
+        assertEquals("excecao_java", eventos.get(0).regra());
+        assertNull(eventos.get(1).agrupamento());
+    }
+
+    @Test
+    void linhaSozinhaNaoEGrupo() throws IOException {
+        agrupar(em(0, ERRO), em(0, JAVA + "21:00:00,000 INFO  [stdout] (t1) Relatorio 15 min"));
+
+        assertLinhas(List.of(1L), List.of(2L));
+        assertNull(eventos.get(0).agrupamento());
+        assertEquals("NAO_RECONHECIDO", eventos.get(0).categoria());
+    }
+
+    @Test
+    void linhaComCabecalhoInternoOuForaDosTrechosNaoContinua() throws IOException {
+        agrupar(em(0, ERRO), em(0, JAVA + "21:00:00,000 INFO  [a.B] (t1) \tat a.B.c(B.java:1)"),
+                em(0, JAVA + "outra coisa"), em(0, JAVA + "#011at a.B.d(B.java:2)"));
+
+        assertLinhas(List.of(1L), List.of(2L), List.of(3L, 4L));
+    }
+
+    @Test
+    void continuacaoSemEventoAnteriorNaoSePerde() throws IOException {
+        agrupar(em(0, JAVA + "#011at a.B.c(B.java:1)"), em(0, JAVA + "#011at a.B.d(B.java:2)"));
+
+        assertLinhas(List.of(1L, 2L));
+    }
+
+    @Test
+    void stackTracesIntercaladosDePidsDiferentesNaoSeMisturam() throws IOException {
+        String outro = "standalone.sh[20]: ";
+        agrupar(em(0, ERRO), em(0, outro + "21:00:00,000 ERROR [a.B] (t1) Outra: java.io.IOException"),
+                em(0, JAVA + "#011at a.B.c(B.java:1)"), em(0, outro + "#011at x.Y.z(Y.java:1)"),
+                em(0, JAVA + "Caused by: java.net.ConnectException"), em(0, outro + "Caused by: java.io.EOFException"));
+
+        assertLinhas(List.of(1L, 3L, 5L), List.of(2L, 4L, 6L));
+    }
+
+    @Test
+    void linhaSemCabecalhoDoSyslogFicaComORegistroAnteriorESemFormarGrupo() throws IOException {
+        agrupar(em(0, ERRO), "\tat solta.A.b(A.java:1)");
+
+        assertLinhas(List.of(1L, 2L));
+        assertNull(eventos.get(0).agrupamento());
+    }
+
+    private void assertLinhas(List<?>... esperadas) {
+        assertEquals(List.of(esperadas), eventos.stream().map(Evento::linhas).toList());
+    }
+
+    private void agrupar(String... linhas) throws IOException {
+        Agrupador agrupador = new Agrupador(regras(500, 2), eventos::add);
+        byte[] log = String.join("\n", linhas).getBytes(StandardCharsets.UTF_8);
+        LeitorRegistros.ler(List.of(() -> new ByteArrayInputStream(log)), LocalDate.of(2026, 9, 8), agrupador::receber);
+        agrupador.concluir();
+    }
+
+    /** As regras de exemplo, com os mesmos limites nos dois agrupamentos. */
+    private static ConjuntoRegrasCompilado regras(int maxLinhas, int intervaloMaxSegundos) throws IOException {
+        ObjectNode json = (ObjectNode) new ObjectMapper().readTree(Path.of("examples/orangepi.regras.json").toFile());
+        json.get("agrupamentos").forEach(a -> ((ObjectNode) a)
+                .put("maxLinhas", maxLinhas).put("intervaloMaxSegundos", intervaloMaxSegundos));
+        return ConjuntoRegrasCompilado.compilar(new LeitorRegras().ler(json.toString()));
+    }
+
+    /** Linha do syslog, {@code segundo} segundos depois das 21h. */
+    private static String em(int segundo, String resto) {
+        return "Sep  7 21:%02d:%02d h %s".formatted(segundo / 60, segundo % 60, resto);
+    }
+}

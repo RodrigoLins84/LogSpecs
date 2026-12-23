@@ -1,6 +1,7 @@
 package logspec.motor;
 
 import java.util.List;
+import logspec.motor.agrupamento.AgrupamentoCompilado;
 import logspec.motor.cabecalho.ReconhecedorCabecalho;
 import logspec.motor.modelo.ConjuntoRegras;
 import logspec.motor.regra.AplicadorRegras;
@@ -12,11 +13,13 @@ public final class ConjuntoRegrasCompilado {
 
     private final ConjuntoRegras conjunto;
     private final ReconhecedorCabecalho cabecalhos;
+    private final List<AgrupamentoCompilado> agrupamentos;
     private final AplicadorRegras regras;
 
     private ConjuntoRegrasCompilado(ConjuntoRegras conjunto) {
         this.conjunto = conjunto;
         this.cabecalhos = new ReconhecedorCabecalho(conjunto.cabecalhosInternos());
+        this.agrupamentos = conjunto.agrupamentos().stream().map(AgrupamentoCompilado::new).toList();
         this.regras = new AplicadorRegras(conjunto.regras());
     }
 
@@ -35,6 +38,10 @@ public final class ConjuntoRegrasCompilado {
 
     public ReconhecedorCabecalho cabecalhos() {
         return cabecalhos;
+    }
+
+    public List<AgrupamentoCompilado> agrupamentos() {
+        return agrupamentos;
     }
 
     public AplicadorRegras regras() {
