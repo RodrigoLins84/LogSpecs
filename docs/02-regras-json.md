@@ -120,17 +120,21 @@ Vigia a repetição dos eventos de uma regra. `chave` separa séries independent
 
 Eventos **reconhecidos por alguma regra**, com severidade igual ou maior que `severidadeMinima`, mesmo host, mesma regra e mesmos campos, repetidos ao menos `minimo` vezes em `janelaSegundos`.
 
-## Validação além do schema
+## Validação
+
+Em três etapas: leitura do JSON, schema e validações extras. Cada uma só roda se a anterior não achou erros, e devolve todos os problemas que encontrar.
 
 Cada erro traz `caminho` (ex.: `regras[2].padrao[1].nome`), `codigo` e `mensagem` em português.
 
 | Código | Situação |
 |---|---|
+| `JSON_INVALIDO` | JSON malformado, vazio, com campo repetido ou com valor que não pode ser lido |
+| `SCHEMA` | Fora do formato de `contracts/regras.schema.json` |
 | `ID_REPETIDO` | Dois itens da mesma lista com o mesmo `id` |
 | `VARIAVEL_REPETIDA` | Nome usado duas vezes no mesmo padrão |
 | `REFERENCIA_INEXISTENTE` | `quando`, `heartbeat.regra`, `heartbeat.chave`, `relatorio.campo`, `campoNivel` ou `{variavel}` da `frase` aponta para algo que não existe |
-| `PADRAO_SEM_ANCORA` | `casar: contem` sem nenhum texto fixo nem `um_de` |
+| `PADRAO_SEM_ANCORA` | `casar: contem` sem nenhum texto fixo nem `um_de`, em regras e em trechos de agrupamentos. Não contam os que estão dentro de `opcional` nem os textos só de espaços |
 | `HEARTBEAT_REGRA_INATIVA` | Heartbeat usa regra com `ativa: false` |
-| `REGRA_ENCOBERTA` (aviso) | Regra depois de outra só com `texto`, com condições iguais ou mais amplas |
+| `REGRA_ENCOBERTA` (aviso) | Regra depois de outra só com `texto`, com condições iguais ou mais amplas. Vale a ordem em que são testadas, sem as inativas |
 
 Para `campo`, `chave` e `frase`, contam as variáveis do padrão da regra e, se `quando.agrupamento` existir, as dos trechos de `continuacao`. Avisos não impedem salvar.

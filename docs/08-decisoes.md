@@ -20,6 +20,9 @@
 | D16 | Data ou hora impossível conta como linha sem cabeçalho | A linha se junta ao evento anterior e nada se perde |
 | D17 | Só `\n` separa linhas | Um `\r` solto no meio do texto não muda a numeração do arquivo original |
 | D18 | `com.networknt:json-schema-validator` 2.0.8 | Última linha com Jackson 2, o do Quarkus 3.40; a 3.x exige o Jackson 3. O schema vai de `contracts/` para o classpath no build, sem cópia. Na carga, o `oneOf` dos elementos vira uma escolha pelo `tipo`: aceita os mesmos documentos e mostra só os erros do tipo escrito |
+| D19 | Códigos `JSON_INVALIDO` e `SCHEMA` | A tabela só cobria as validações extras, e todo problema precisa de código |
+| D20 | Âncora de `contem` não conta dentro de `opcional` nem se for só espaços | O padrão ainda casaria com quase qualquer linha |
+| D21 | `REGRA_ENCOBERTA` segue a ordem em que as regras são testadas, sem as inativas | Uma regra de prioridade alta encobre outra que está antes dela na lista |
 
 ## Pontos de atenção
 

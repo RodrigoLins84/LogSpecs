@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.deser.std.StdScalarDeserializer;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -38,6 +39,19 @@ public class LeitorRegras {
             return conjunto;
         } catch (JsonMappingException e) {
             throw new RegrasIlegiveisException(caminho(e), "Valor inválido no JSON de regras: " + e.getOriginalMessage(), e);
+        } catch (JsonProcessingException e) {
+            throw new RegrasIlegiveisException("", "JSON malformado: " + e.getOriginalMessage(), e);
+        }
+    }
+
+    /** O documento sem interpretar, para a validação pelo schema. Recusa JSON malformado e campos repetidos. */
+    JsonNode lerArvore(String json) {
+        try {
+            JsonNode arvore = mapper.readTree(json);
+            if (arvore.isMissingNode()) {
+                throw new RegrasIlegiveisException("", "O conjunto de regras está vazio", null);
+            }
+            return arvore;
         } catch (JsonProcessingException e) {
             throw new RegrasIlegiveisException("", "JSON malformado: " + e.getOriginalMessage(), e);
         }
