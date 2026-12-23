@@ -5,7 +5,7 @@ Sistema que lê arquivos syslog do Linux enviados pelo usuário, aplica regras e
 ## Stack (versões fixadas; motivos em docs/08-decisoes.md)
 
 - Java 21, Quarkus 3.40 LTS, Maven (`./mvnw`)
-- PostgreSQL 17, Flyway, Hibernate ORM com Panache; Dev Services em dev e teste
+- PostgreSQL 17, Flyway, Hibernate ORM com Panache. **Sem contêineres** (D12): PostgreSQL embutido nos testes, `./banco-local.sh` em dev
 - Angular 21.2 (standalone, signals, TypeScript strict), em `src/main/webui`, servido pelo Quarkus com a extensão Quinoa
 - **PrimeNG 21.1.x, primeicons 7.0.0, @primeuix/themes 2.0.3. Não suba a versão principal:** a partir do PrimeNG 22 é preciso chave de licença. Não use versões com sufixo `-lts`
 - Blockly 13 (Apache-2.0)
@@ -13,6 +13,8 @@ Sistema que lê arquivos syslog do Linux enviados pelo usuário, aplica regras e
 
 ## Comandos
 
+- `./banco-local.sh iniciar`: banco de desenvolvimento, na porta 5433 (também `parar` e `situacao`)
+- `nvm use`: Node 22, antes dos comandos `npm`
 - `./mvnw quarkus:dev`: backend e interface juntos, em http://localhost:8080
 - `./mvnw verify`: todos os testes do backend
 - `npm test` e `npm run lint`, em `src/main/webui`: testes e lint da interface

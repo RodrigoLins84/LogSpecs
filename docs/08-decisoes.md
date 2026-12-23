@@ -13,11 +13,14 @@
 | D9 | Sem login, só em `127.0.0.1` | Uso local por uma pessoa. Rever antes de abrir para a rede |
 | D10 | Modelo recebe um schema plano | Modelos locais pequenos erram em estruturas aninhadas |
 | D11 | Sem classificação por palavras soltas | No logspec anterior, "fail" em "fail Over" virava erro |
+| D12 | Sem contêineres: PostgreSQL 17 embutido (`io.zonky.test:embedded-postgres`) nos testes e `./banco-local.sh` em dev | Escolha do usuário. O script usa os binários de PostgreSQL instalados na máquina (16 ou mais novo), com dados em `dados/postgres`. Em outra instalação, use `LOGSPEC_DB_URL`, `LOGSPEC_DB_USUARIO` e `LOGSPEC_DB_SENHA` |
+| D13 | Quinoa 2.9.3 | Declara compatibilidade com Quarkus 3.37 ou mais novo e foi testada com o 3.40.2 em teste, dev e jar. A 4.x exige o Quarkus 4 |
+| D14 | Vitest 4.0.18 | As versões 4.1.x testadas quebram o `npm install` do npm 10 ("edgesOut"). O alerta crítico do `npm audit` é do servidor da Vitest UI, que o projeto não usa |
 
 ## Pontos de atenção
 
 - **Prazo do Angular 21:** as correções de segurança acabam em junho de 2027. Antes disso, escolher entre a licença do PrimeNG 22 (há uma gratuita com limites de tamanho e receita), uma continuação livre do PrimeNG 21 ou outra biblioteca.
-- **Quinoa:** no Sprint 0, confirmar a versão compatível com o Quarkus 3.40. Plano B: gerar o Angular com o `frontend-maven-plugin` e copiar para `META-INF/resources`.
+- **Quinoa:** compatibilidade confirmada no Sprint 0 (D13). Plano B, se um dia falhar: gerar o Angular com o `frontend-maven-plugin` e copiar para `META-INF/resources`.
 
 ## Ideias para depois
 
