@@ -3,7 +3,7 @@
 | Sprint | Tema | Situação | Data | Observações |
 |---|---|---|---|---|
 | 0 | Fundação | concluído | 23/12/2026 | Pendente: ver o CI passar no GitHub (repositório só local; os mesmos comandos passaram em um clone limpo). Sem contêineres, Quinoa 2.9.3 e Vitest 4.0.18: decisões D12 a D14 |
-| 1 | Motor: leitura e cabeçalhos | pendente | | |
+| 1 | Motor: leitura e cabeçalhos | concluído | 23/12/2026 | Sem pendências. A leitura do JSON só confere a forma; campos obrigatórios e limites ficam para o sprint 2. Decisões D15 a D17 |
 | 2 | Motor: validação e aplicação das regras | pendente | | |
 | 3 | Motor: agrupamento de linhas | pendente | | |
 | 4 | Motor: heartbeats, rajadas e relatório compacto | pendente | | |

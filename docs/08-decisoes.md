@@ -16,6 +16,9 @@
 | D12 | Sem contêineres: PostgreSQL 17 embutido (`io.zonky.test:embedded-postgres`) nos testes e `./banco-local.sh` em dev | Escolha do usuário. O script usa os binários de PostgreSQL instalados na máquina (16 ou mais novo), com dados em `dados/postgres`. Em outra instalação, use `LOGSPEC_DB_URL`, `LOGSPEC_DB_USUARIO` e `LOGSPEC_DB_SENHA` |
 | D13 | Quinoa 2.9.3 | Declara compatibilidade com Quarkus 3.37 ou mais novo e foi testada com o 3.40.2 em teste, dev e jar. A 4.x exige o Quarkus 4 |
 | D14 | Vitest 4.0.18 | As versões 4.1.x testadas quebram o `npm install` do npm 10 ("edgesOut"). O alerta crítico do `npm audit` é do servidor da Vitest UI, que o projeto não usa |
+| D15 | Subida de mais de 6 meses entre linhas é volta ao ano anterior | Linhas fora de ordem ou relógio atrasado na virada contariam dois anos. Um log com mais de 6 meses de silêncio no mesmo ano é datado errado |
+| D16 | Data ou hora impossível conta como linha sem cabeçalho | A linha se junta ao evento anterior e nada se perde |
+| D17 | Só `\n` separa linhas | Um `\r` solto no meio do texto não muda a numeração do arquivo original |
 
 ## Pontos de atenção
 
