@@ -18,6 +18,7 @@
         <argLine/>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.6</surefire-plugin.version>
+        <re2j.version>1.9</re2j.version>
     </properties>
 
     <dependencyManagement>
@@ -76,6 +77,12 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
+        </dependency>
+        <!-- Expressões das regras em tempo linear (decisão D3) -->
+        <dependency>
+            <groupId>com.google.re2j</groupId>
+            <artifactId>re2j</artifactId>
+            <version>${re2j.version}</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

@@ -41,6 +41,8 @@ Um `padrao` é uma lista de elementos, lidos na ordem. Eles viram uma expressão
 | `classe_java` | `(?:[A-Za-z_$][\w$]*\.)+[A-Z][\w$]*` |
 | `data_hora` | Montada pela `mascara`: `yyyy MMM MM dd HH mm ss SSS SSSSSS`; o resto é literal |
 
+Na `mascara`, `dd` aceita o dia com zero ou com espaço à esquerda (`07` ou ` 7`), como no syslog.
+
 Os campos são guardados como **texto**. A conversão para número acontece só em ordenação e estatística.
 
 ### Campo `casar`
