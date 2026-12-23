@@ -31,7 +31,11 @@ O horário é o local do equipamento. No formato ISO, o deslocamento é descarta
 
 **Ano.** O formato tradicional não traz o ano. O usuário informa a data de referência (sugestão: data de modificação do arquivo). Uma queda de mais de 6 meses entre linhas seguidas (Dez para Jan) é virada de ano. A última linha recebe o maior ano que não passe da data de referência mais um dia; as anteriores são ajustadas pelas viradas. Isso exige uma leitura prévia só dos meses.
 
-**Linha sem cabeçalho.** Junta-se ao evento anterior como continuação. Se não houver anterior, entra em `linhasSemCabecalho`.
+- Uma **subida** de mais de 6 meses (Jan para Dez) é a volta ao ano anterior. Assim, linhas fora de ordem ou um relógio atrasado na noite da virada não contam dois anos. Em troca, um log com mais de 6 meses de silêncio dentro do mesmo ano é datado errado.
+- Se houver `Feb 29`, vale o maior ano que também torne essa data possível.
+- As linhas em formato ISO já trazem o ano e não participam da conta.
+
+**Linha sem cabeçalho.** Inclui a que tem data ou hora impossível (`Sep 31`, `25:00:00`). Junta-se ao evento anterior como continuação. Se não houver anterior, entra em `linhasSemCabecalho`.
 
 **`message repeated N times: [ ... ]`.** O corpo passa a ser o conteúdo dos colchetes e `repeticoes` recebe N. O evento continua sendo um só nas contagens.
 
