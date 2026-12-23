@@ -18,10 +18,10 @@
 
 ## Critérios de aceite
 
-- [ ] `grupos` igual ao esperado: stack trace com 7 linhas, sem a linha do CRON, e `causa` = `java.net.ConnectException`
-- [ ] Dois stack traces intercalados, de PIDs diferentes, não se misturam
-- [ ] Grupo do kernel sem linha de fim fecha com `fim_do_log`
-- [ ] Um trace maior que `maxLinhas` não perde linhas: o excedente vira novo evento
+- [x] `grupos` igual ao esperado: stack trace com 7 linhas, sem a linha do CRON, e `causa` = `java.net.ConnectException`
+- [x] Dois stack traces intercalados, de PIDs diferentes, não se misturam
+- [x] Grupo do kernel sem linha de fim fecha com `fim_do_log`
+- [x] Um trace maior que `maxLinhas` não perde linhas: o excedente vira novo evento
 
 ## Verificação
 
