@@ -1,5 +1,7 @@
 package logspec.motor.regra;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.LongStream;
@@ -18,7 +20,7 @@ import logspec.motor.modelo.Severidade;
  * @param nivel nível como está no log, ou nulo
  * @param regra id da regra que casou, ou nulo se nenhuma casou
  * @param categoria a da regra, ou {@link #NAO_RECONHECIDO}
- * @param campos variáveis do padrão da regra
+ * @param campos variáveis das continuações do grupo e do padrão da regra
  */
 public record Evento(
         Registro registro,
@@ -35,6 +37,7 @@ public record Evento(
 
     public Evento {
         juntados = List.copyOf(juntados);
+        campos = Collections.unmodifiableMap(new LinkedHashMap<>(campos));
     }
 
     /** Números de todas as linhas do evento nos arquivos originais, inclusive as sem cabeçalho do syslog. */

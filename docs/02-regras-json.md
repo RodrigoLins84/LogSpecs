@@ -70,7 +70,7 @@ Juntam várias linhas em um evento.
 
 - **Origem** é o trio host, processo e PID. Assim, uma linha do CRON no meio do stack trace não o quebra.
 - O grupo também fecha ao chegar a `maxLinhas` ou se a próxima linha demorar mais que `intervaloMaxSegundos`.
-- Variáveis capturadas nos trechos de `continuacao` viram campos do evento. Se repetirem, vale a última: em `Caused by:`, é a causa raiz.
+- Variáveis capturadas nos trechos de `continuacao` viram campos do evento. Se repetirem, vale a última: em `Caused by:`, é a causa raiz. Se o padrão da regra tiver uma variável com o mesmo nome, vale a da regra.
 
 ## Regras
 

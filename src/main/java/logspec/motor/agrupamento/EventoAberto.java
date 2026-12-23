@@ -1,7 +1,9 @@
 package logspec.motor.agrupamento;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import logspec.motor.cabecalho.CorpoReconhecido;
 import logspec.motor.leitura.Registro;
@@ -17,6 +19,7 @@ final class EventoAberto {
     /** Agrupamentos que ainda podem receber a próxima linha. Depois da primeira junção, só o que a aceitou. */
     private List<AgrupamentoCompilado> candidatos;
     private final List<Registro> juntados = new ArrayList<>();
+    private final Map<String, String> campos = new LinkedHashMap<>();
     private AgrupamentoCompilado grupo;
 
     EventoAberto(Registro registro, CorpoReconhecido corpo, List<AgrupamentoCompilado> candidatos) {
@@ -36,6 +39,7 @@ final class EventoAberto {
                 grupo = candidato;
                 candidatos = List.of(candidato);
                 juntados.add(novo);
+                campos.putAll(casamento.get().campos());
                 return true;
             }
         }
@@ -43,6 +47,6 @@ final class EventoAberto {
     }
 
     Evento classificar(ClassificadorEventos classificador) {
-        return classificador.classificar(registro, corpo, juntados, grupo == null ? null : grupo.id());
+        return classificador.classificar(registro, corpo, juntados, grupo == null ? null : grupo.id(), campos);
     }
 }

@@ -13,7 +13,7 @@
 - [ ] 3.2 Modo `inicio_fim`, com `fechamento`
 - [x] 3.3 Separação por host, processo e PID
 - [ ] 3.4 Limites de linhas e de intervalo
-- [ ] 3.5 Campos capturados nas continuações
+- [x] 3.5 Campos capturados nas continuações
 - [ ] 3.6 Liberação dos eventos em ordem, sem guardar o log inteiro
 
 ## Critérios de aceite

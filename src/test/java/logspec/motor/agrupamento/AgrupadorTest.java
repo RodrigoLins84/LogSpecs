@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import logspec.motor.ConjuntoRegrasCompilado;
 import logspec.motor.leitura.LeitorRegistros;
 import logspec.motor.regra.Evento;
@@ -77,6 +78,23 @@ class AgrupadorTest {
 
         assertLinhas(List.of(1L, 2L));
         assertNull(eventos.get(0).agrupamento());
+    }
+
+    @Test
+    void entreContinuacoesValeAUltimaEONomeDaRegraVence() throws IOException {
+        agrupar(em(0, ERRO), em(0, JAVA + "Caused by: a.Primeira: y"), em(0, JAVA + "org.Outra: na continuação"),
+                em(0, JAVA + "Caused by: b.Raiz"), em(0, JAVA + "#011... 3 more"));
+
+        assertEquals(Map.of("mensagem", "Falhou", "excecao", "java.lang.IllegalStateException", "detalhe", "x",
+                "causa", "b.Raiz", "omitidas", "3"), eventos.getFirst().campos());
+    }
+
+    @Test
+    void grupoSemRegraGuardaOsCamposDasContinuacoes() throws IOException {
+        agrupar(em(0, JAVA + "sem regra"), em(0, JAVA + "Caused by: a.Causa"));
+
+        assertEquals("NAO_RECONHECIDO", eventos.getFirst().categoria());
+        assertEquals(Map.of("causa", "a.Causa"), eventos.getFirst().campos());
     }
 
     private void assertLinhas(List<?>... esperadas) {
