@@ -28,6 +28,11 @@
 | D24 | Variável da regra vence a de mesmo nome da continuação | A regra é a escolha mais específica do usuário |
 | D25 | Linha sem cabeçalho do syslog conta no grupo, mas não captura campos nem forma um grupo | Não se sabe a origem dela. Um registro nunca é dividido, então o grupo pode passar um pouco de `maxLinhas` |
 | D26 | Um recuo do relógio maior que o intervalo também fecha o grupo, e cada host é medido pelo próprio relógio | Sem isso, um recuo de 1 hora seguraria 1 hora de eventos em memória, e hosts com relógios diferentes partiriam os grupos uns dos outros |
+| D27 | `nunca_ocorreu` é uma falha só, com `chave` vazia | Sem ocorrência não se sabe o host nem a chave. Avisar por host acusaria máquinas que nem rodam o programa |
+| D28 | `atraso_no_inicio` e `nao_voltou` usam o menor e o maior horário da série | Um ajuste de relógio não gera falha falsa. Em troca, se o relógio voltar e a tarefa parar logo depois, a falha só aparece quando o log passar do horário antigo |
+| D29 | Listas do relatório com no máximo 1.000 itens, e o que faltou em `cortados` | Um log grande pode ter centenas de milhares de não reconhecidos. Nada é cortado em silêncio |
+| D30 | O relatório em texto é gerado ao fim da análise, a partir do resultado em memória | O JSON esperado não tem as frases das regras `listar`. No sprint 5, o texto precisa ser gravado com a análise, em uma migração nova |
+| D31 | `analisar` roda antes de iniciar o Quarkus | O Flyway e o banco iniciariam junto com o aplicativo, e a linha de comando não precisa deles |
 
 ## Pontos de atenção
 

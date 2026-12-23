@@ -16,6 +16,12 @@ Precisa de JDK 21 e dos programas do servidor PostgreSQL 16 ou mais novo (`initd
 java -jar target/quarkus-app/quarkus-run.jar
 ```
 
+Para analisar pela linha de comando, sem banco:
+
+```
+java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json --data AAAA-MM-DD ARQUIVO...
+```
+
 Para usar outro banco, defina `LOGSPEC_DB_URL`, `LOGSPEC_DB_USUARIO` e `LOGSPEC_DB_SENHA`.
 
 ## Como começar

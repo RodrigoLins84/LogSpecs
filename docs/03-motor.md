@@ -60,21 +60,36 @@ Aplica a primeira que casar. Sem regra, o evento fica com categoria `NAO_RECONHE
 | `interrupcao` | Distância entre duas ocorrências maior que `limite` |
 | `atraso_no_inicio` | Distância entre o início do log e a primeira ocorrência maior que `limite` |
 | `nao_voltou` | Distância entre a última ocorrência e o fim do log maior que `limite` |
-| `nunca_ocorreu` | Nenhuma ocorrência, e o log dura mais que `limite` |
+| `nunca_ocorreu` | Nenhuma ocorrência em nenhum host, e o log dura mais que `limite`. É uma falha só, com `chave` vazia |
 
 - `ocorrenciasPerdidas = max(1, arredonda(segundos / intervaloSegundos) - 1)`.
-- `logSemLinhas` é verdadeiro quando não há **nenhuma** linha no log inteiro dentro do buraco. Isso separa "a tarefa parou" de "o equipamento ou o log parou".
-- Se o horário andar para trás (ajuste de relógio), a distância negativa não gera falha.
+- `logSemLinhas` é verdadeiro quando não há **nenhuma** linha no log inteiro dentro do buraco. Isso separa "a tarefa parou" de "o equipamento ou o log parou". As linhas nos mesmos segundos do começo e do fim do buraco não contam.
+- Se o horário andar para trás (ajuste de relógio), a distância negativa não gera falha. Para `atraso_no_inicio` e `nao_voltou`, a primeira e a última ocorrência são a de menor e a de maior horário.
 - Início e fim do log são o menor e o maior horário lidos.
+- As falhas saem na ordem dos heartbeats nas regras e, em cada um, por chave e horário.
+- Um campo da `chave` chamado `host` aparece como `campo.host`, para não esconder o host do syslog.
 
-**Sugestão de intervalo.** A mediana das distâncias entre ocorrências, com tolerância de 50% do intervalo e mínimo de 2 s.
+**Sugestão de intervalo.** A mediana das distâncias entre ocorrências, com tolerância de 50% do intervalo e mínimo de 2 s. Cada série é medida separadamente, e as distâncias negativas ficam de fora.
 
 ### 8. Rajadas
-Janela que começa na primeira ocorrência. Ao fechar uma rajada, a busca segue da ocorrência seguinte.
+Janela que começa na primeira ocorrência. Ao fechar uma rajada, a busca segue da ocorrência seguinte. Uma ocorrência a exatos `janelaSegundos` do início ainda conta. `message repeated` conta como uma ocorrência. As rajadas saem na ordem das regras e, em cada uma, por horário.
 
 ## Relatório compacto
 
-`ResultadoAnalise` é serializado no formato de `examples/syslog-orangepi.esperado.json`. Também há uma versão em texto, com teto de 500 tokens estimados (caracteres / 4), nesta ordem até acabar o espaço: totais, falhas `CRITICO`, heartbeats, grupos, rajadas, erros listados, distribuições e não reconhecidos.
+`ResultadoAnalise` é serializado no formato de `examples/syslog-orangepi.esperado.json`. Campos sem valor não aparecem, e estes só aparecem quando preciso:
+
+- `cortados`: cada lista, e os valores de cada distribuição, têm no máximo 1.000 itens. Este campo diz quantos ficaram de fora. Em `distribuicoes.<regra>`, são ocorrências. Os totais são sempre exatos, e todos os eventos saem pelo `ConsumidorEventos`.
+- `arquivo`, em `grupos` e `naoReconhecidos`: posição do arquivo da primeira linha, a partir de 0, quando a análise tem mais de um arquivo.
+
+Também há uma versão em texto, com teto de 500 tokens estimados (caracteres / 4), nesta ordem até acabar o espaço: totais, falhas `CRITICO`, heartbeats, grupos, rajadas, erros listados, distribuições e não reconhecidos. Cada seção mostra até 5 itens e quantos faltam, para uma não tirar o lugar das outras. "Erros listados" são as frases das regras `listar`, de qualquer severidade. As frases só existem no resultado em memória, não no JSON, então o texto é gerado ao fim da análise.
+
+## Linha de comando
+
+```
+java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json [--data AAAA-MM-DD] [--texto] ARQUIVO...
+```
+
+Não inicia o Quarkus: não abre porta nem precisa do banco. Sem `--data`, vale a data de modificação do último arquivo. O relatório vai para a saída padrão; avisos e erros, para a saída de erros. Códigos de saída: 0 (sucesso), 1 (regras inválidas ou falha de leitura) e 2 (uso incorreto).
 
 ## Resultado esperado do exemplo
 
