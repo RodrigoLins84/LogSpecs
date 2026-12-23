@@ -23,6 +23,7 @@
 | D19 | Códigos `JSON_INVALIDO` e `SCHEMA` | A tabela só cobria as validações extras, e todo problema precisa de código |
 | D20 | Âncora de `contem` não conta dentro de `opcional` nem se for só espaços | O padrão ainda casaria com quase qualquer linha |
 | D21 | `REGRA_ENCOBERTA` segue a ordem em que as regras são testadas, sem as inativas | Uma regra de prioridade alta encobre outra que está antes dela na lista |
+| D22 | JSON de regras com no máximo 100 níveis de aninhamento | Com 400 `opcional` aninhados, a validação pelo schema estourava a pilha. O limite permite mais de 40 |
 
 ## Pontos de atenção
 

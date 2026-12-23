@@ -2,8 +2,10 @@ package logspec.regras;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -27,6 +29,9 @@ import logspec.motor.modelo.Regra;
  * Só confere a forma: campos obrigatórios e limites são da validação pelo schema.
  */
 public class LeitorRegras {
+
+    /** Cada {@code opcional} usa dois níveis. Sem limite, um JSON muito aninhado estoura a pilha na validação. */
+    private static final int PROFUNDIDADE_MAXIMA = 100;
 
     private final JsonMapper mapper = criarMapper();
 
@@ -77,7 +82,10 @@ public class LeitorRegras {
         emMinusculas(modulo, Agrupamento.Modo.class);
         emMinusculas(modulo, Regra.Prioridade.class);
         emMinusculas(modulo, Regra.Relatorio.Acao.class);
-        return JsonMapper.builder()
+        JsonFactory fabrica = JsonFactory.builder()
+                .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(PROFUNDIDADE_MAXIMA).build())
+                .build();
+        return JsonMapper.builder(fabrica)
                 .addModule(modulo)
                 .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import logspec.motor.ConjuntoRegrasCompilado;
 import logspec.motor.validacao.Problema;
 import logspec.motor.validacao.Problema.Codigo;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,24 @@ class ValidacaoRegrasTest {
     @ValueSource(strings = {"", "{", "{} {}", "{\"nome\":\"a\",\"nome\":\"b\"}"})
     void jsonInvalido(String json) {
         esperar(json, Codigo.JSON_INVALIDO, "");
+    }
+
+    /** O JSON pode vir do modelo de linguagem: aninhamento exagerado é erro de validação, e não falha do sistema. */
+    @ParameterizedTest
+    @ValueSource(ints = {40, 400, 5000})
+    void aninhamentoExageradoNaoDerrubaAValidacao(int niveis) {
+        String elemento = FIXO;
+        for (int i = 0; i < niveis; i++) {
+            elemento = opcional(elemento);
+        }
+        ValidacaoRegras.Resultado resultado = validacao.validar(conjunto("", regra("a", "", elemento)));
+
+        if (niveis == 40) {
+            assertEquals(List.of(), resultado.problemas());
+            ConjuntoRegrasCompilado.compilar(resultado.conjunto());
+        } else {
+            assertEquals(List.of(Codigo.JSON_INVALIDO), resultado.problemas().stream().map(Problema::codigo).toList());
+        }
     }
 
     @Test

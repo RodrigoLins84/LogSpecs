@@ -128,7 +128,7 @@ Cada erro traz `caminho` (ex.: `regras[2].padrao[1].nome`), `codigo` e `mensagem
 
 | Código | Situação |
 |---|---|
-| `JSON_INVALIDO` | JSON malformado, vazio, com campo repetido ou com valor que não pode ser lido |
+| `JSON_INVALIDO` | JSON malformado, vazio, com campo repetido, com mais de 100 níveis de aninhamento ou com valor que não pode ser lido |
 | `SCHEMA` | Fora do formato de `contracts/regras.schema.json` |
 | `ID_REPETIDO` | Dois itens da mesma lista com o mesmo `id` |
 | `VARIAVEL_REPETIDA` | Nome usado duas vezes no mesmo padrão |
