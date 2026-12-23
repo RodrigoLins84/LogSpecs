@@ -1,0 +1,84 @@
+# 3. Motor
+
+Java puro, em `motor/`. Entrada principal:
+
+```java
+ResultadoAnalise analisar(ConjuntoRegrasCompilado regras, List<FonteLinhas> arquivos, LocalDate dataReferencia, ConsumidorEventos saida)
+```
+
+Os eventos saem por `ConsumidorEventos`, em ordem, sem ficarem todos em memória. Compilar as regras é uma etapa separada, que devolve os erros de validação.
+
+## Etapas
+
+### 1. Leitura
+UTF-8, com troca de bytes inválidos por `�`. Aceita `.gz`. Vários arquivos são lidos como uma sequência, na ordem definida pelo usuário (sugestão: do mais antigo para o mais novo).
+
+### 2. Limpeza
+- Remove cores ANSI, tanto com o byte ESC quanto na forma `#033[...m`, usada pelo rsyslog.
+- Troca `#011` por tabulação.
+- Ignora linhas em branco.
+- O número da linha é sempre o do arquivo original.
+
+### 3. Cabeçalho do syslog
+Dois formatos, detectados linha a linha:
+
+| Formato | Exemplo | Expressão |
+|---|---|---|
+| Tradicional | `Sep  7 21:40:01 host proc[123]: corpo` | `^([A-Z][a-z]{2}) {1,2}(\d{1,2}) (\d{2}):(\d{2}):(\d{2}) (\S+) ([^\s\[:]+)(?:\[(\d+)\])?: ?(.*)$` |
+| ISO 8601 | `2026-09-07T21:40:01.101532-03:00 host proc[123]: corpo` | `^(\d{4}-\d{2}-\d{2}T\S+) (\S+) ([^\s\[:]+)(?:\[(\d+)\])?: ?(.*)$` |
+
+O horário é o local do equipamento. No formato ISO, o deslocamento é descartado.
+
+**Ano.** O formato tradicional não traz o ano. O usuário informa a data de referência (sugestão: data de modificação do arquivo). Uma queda de mais de 6 meses entre linhas seguidas (Dez para Jan) é virada de ano. A última linha recebe o maior ano que não passe da data de referência mais um dia; as anteriores são ajustadas pelas viradas. Isso exige uma leitura prévia só dos meses.
+
+**Linha sem cabeçalho.** Junta-se ao evento anterior como continuação. Se não houver anterior, entra em `linhasSemCabecalho`.
+
+**`message repeated N times: [ ... ]`.** O corpo passa a ser o conteúdo dos colchetes e `repeticoes` recebe N. O evento continua sendo um só nas contagens.
+
+### 4. Cabeçalho interno
+O primeiro que casar define os campos, o nível e a mensagem.
+
+### 5. Agrupamento
+Conforme `02-regras-json.md`. Cada origem tem no máximo um grupo aberto por agrupamento. Um evento só é liberado quando se sabe que nada mais entrará nele; a ordem de saída é a da primeira linha.
+
+O grupo `inicio_fim` registra `fechamento`: `fim`, `limite`, `intervalo` ou `fim_do_log`. Um panic real costuma acabar em `fim_do_log`, porque a máquina para.
+
+### 6. Regras
+Aplica a primeira que casar. Sem regra, o evento fica com categoria `NAO_RECONHECIDO` e a severidade do nível, se houver.
+
+### 7. Heartbeats
+`limite = intervaloSegundos + toleranciaSegundos`. Para cada série (host mais `chave`):
+
+| Tipo | Condição |
+|---|---|
+| `interrupcao` | Distância entre duas ocorrências maior que `limite` |
+| `atraso_no_inicio` | Distância entre o início do log e a primeira ocorrência maior que `limite` |
+| `nao_voltou` | Distância entre a última ocorrência e o fim do log maior que `limite` |
+| `nunca_ocorreu` | Nenhuma ocorrência, e o log dura mais que `limite` |
+
+- `ocorrenciasPerdidas = max(1, arredonda(segundos / intervaloSegundos) - 1)`.
+- `logSemLinhas` é verdadeiro quando não há **nenhuma** linha no log inteiro dentro do buraco. Isso separa "a tarefa parou" de "o equipamento ou o log parou".
+- Se o horário andar para trás (ajuste de relógio), a distância negativa não gera falha.
+- Início e fim do log são o menor e o maior horário lidos.
+
+**Sugestão de intervalo.** A mediana das distâncias entre ocorrências, com tolerância de 50% do intervalo e mínimo de 2 s.
+
+### 8. Rajadas
+Janela que começa na primeira ocorrência. Ao fechar uma rajada, a busca segue da ocorrência seguinte.
+
+## Relatório compacto
+
+`ResultadoAnalise` é serializado no formato de `examples/syslog-orangepi.esperado.json`. Também há uma versão em texto, com teto de 500 tokens estimados (caracteres / 4), nesta ordem até acabar o espaço: totais, falhas `CRITICO`, heartbeats, grupos, rajadas, erros listados, distribuições e não reconhecidos.
+
+## Resultado esperado do exemplo
+
+Com `examples/orangepi.regras.json`, `examples/syslog-orangepi.log` e data de referência 2026-09-08, a saída deve ser igual ao arquivo esperado, sem depender da ordem das chaves. O exemplo cobre:
+
+- stack trace Java com uma linha do CRON no meio;
+- oops do kernel;
+- `hb_interface` parado entre 21:52:07 e 21:57:37;
+- `hb_gpio` que para às 22:04:58 e não volta;
+- rajada de 4 erros de link em 2 s;
+- duas linhas não reconhecidas de propósito, úteis para testar o assistente.
+
+Outros casos: `syslog-virada-de-ano.log` (referência 2027-01-02: duas linhas em 2026 e uma em 2027) e `syslog-formato-iso.log`.

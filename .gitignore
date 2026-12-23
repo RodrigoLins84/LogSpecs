@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+.angular/
+.quinoa/
+.env
+dados/
+*.class
+.idea/
+.vscode/

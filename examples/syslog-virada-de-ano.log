@@ -1,0 +1,3 @@
+Dec 31 23:59:30 orangepipcplus CRON[1]: (root) CMD (/root/a.sh)
+Dec 31 23:59:59 orangepipcplus CRON[2]: (root) CMD (/root/b.sh)
+Jan  1 00:00:30 orangepipcplus CRON[3]: (root) CMD (/root/c.sh)

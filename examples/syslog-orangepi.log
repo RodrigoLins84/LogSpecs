@@ -1,0 +1,275 @@
+Sep  7 21:40:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:40:01 orangepipcplus CRON[4720]: (root) CMD (/root/redeploy.sh)
+Sep  7 21:40:02 orangepipcplus CRON[4719]: (CRON) info (No MTA installed, discarding output)
+Sep  7 21:40:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:40:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:40:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:40:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:40:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:35,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:40:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:40:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:40:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:40:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:40:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:41:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:41:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:41:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:41:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:41:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:41:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:41:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:41:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:41:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:41:54,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:42:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:42:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:42:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:42:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:42:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:42:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:42:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:42:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:42:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:42:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:43:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:43:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:43:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:43:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:13,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:43:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:43:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:43:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:43:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:43:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:43:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:43:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:44:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:44:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:44:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:44:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:44:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:31,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:44:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:44:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:44:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:44:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:44:54,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:45:01 orangepipcplus CRON[4730]: (root) CMD (/root/redeploy.sh)
+Sep  7 21:45:02 orangepipcplus CRON[4729]: (CRON) info (No MTA installed, discarding output)
+Sep  7 21:45:03 orangepipcplus kernel: [12345.678] eth0: link down, transmission failed after 3 retries
+Sep  7 21:45:03 orangepipcplus kernel: [12345.679] eth0: link down, transmission failed after 3 retries
+Sep  7 21:45:04 orangepipcplus kernel: [12345.680] eth0: link down, transmission failed after 3 retries
+Sep  7 21:45:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:45:05 orangepipcplus kernel: [12345.681] eth0: link down, transmission failed after 3 retries
+Sep  7 21:45:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:45:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:45:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:45:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:45:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:45:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:45:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:45:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:45:50,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:46:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:46:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:01,557 INFO  [stdout] (default task-1) Relatorio 15 min
+Sep  7 21:46:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:46:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:46:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:46:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:46:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:46:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:46:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:46:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:46:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:46:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:47:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:47:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:47:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:09,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:47:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:47:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:47:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:47:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:47:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:47:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:47:54,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:48:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:48:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:48:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:48:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:48:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:28,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:48:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:48:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:48:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:48:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:48:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:49:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:49:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:49:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:49:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:49:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:49:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:49:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:49:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:49:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:46,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:49:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:49:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:50:01 orangepipcplus CRON[4740]: (root) CMD (/root/redeploy.sh)
+Sep  7 21:50:02 orangepipcplus CRON[4739]: (CRON) info (No MTA installed, discarding output)
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:02,310 ERROR [br.appdemo.Coletor] (default task-1) Falha ao gravar leitura: java.lang.IllegalStateException: banco indisponivel
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: #011at br.appdemo.Coletor.gravar(Coletor.java:88)
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: #011at br.appdemo.Coletor.run(Coletor.java:41)
+Sep  7 21:50:02 orangepipcplus CRON[4999]: (root) CMD (/usr/lib/armbian/armbian-truncate-logs)
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: #011at java.base/java.lang.Thread.run(Thread.java:840)
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: Caused by: java.net.ConnectException: Connection refused
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: #011at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+Sep  7 21:50:02 orangepipcplus standalone.sh[2609]: #011... 3 more
+Sep  7 21:50:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:50:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:50:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:50:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:50:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:50:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:50:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:50:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:50:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:50:54,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:51:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:05,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:51:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:51:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:51:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:51:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:51:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:51:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:51:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:51:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:51:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:52:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:52:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:52:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:52:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:52:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:24,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:52:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:52:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:52:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:52:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:53:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:53:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:53:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:53:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:53:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:53:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:53:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:53:43,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:53:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:53:54,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:54:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:54:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:54:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:54:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:54:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:54:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:54:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:54:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:54:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:54:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:55:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:55:01,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:55:01 orangepipcplus CRON[4750]: (root) CMD (/root/redeploy.sh)
+Sep  7 21:55:02 orangepipcplus CRON[4749]: (CRON) info (No MTA installed, discarding output)
+Sep  7 21:55:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:55:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:55:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:55:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:55:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:55:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:55:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:55:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:55:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:55:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:56:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:56:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:56:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:56:20,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:56:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:56:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:56:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:56:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:56:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:56:54,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:57:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:57:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:57:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:57:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:57:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:57:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:39,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:57:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:57:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:58:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:58:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:58:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:58:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:58:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:58:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:58:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:58:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:58:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:58:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:58:58,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 21:59:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:59:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:59:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:59:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:59:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:59:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 21:59:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 21:59:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 21:59:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m21:59:54,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:00:00 orangepipcplus NetworkManager[1455]: <info>  [1788828000.1612] device (eth0): state change: activated -> unavailable (reason 'carrier-changed', sys-iface-state: 'managed')
+Sep  7 22:00:01 orangepipcplus CRON[4760]: (root) CMD (/root/redeploy.sh)
+Sep  7 22:00:01 orangepipcplus NetworkManager[1455]: <warn>  [1788828001.2001] dhcp4 (eth0): request timed out
+Sep  7 22:00:02 orangepipcplus CRON[4759]: (CRON) info (No MTA installed, discarding output)
+Sep  7 22:00:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:00:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:00:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:00:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:16,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 22:00:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:00:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:00:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:00:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:00:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:00:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:01:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:01:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:01,557 INFO  [stdout] (default task-1) Relatorio 15 min
+Sep  7 22:01:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:01:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:01:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:13,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:01:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:01:27 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:27,702 INFO  [stdout] (AppDemo Thread Pool 3 !) Ajustar relogio !
+Sep  7 22:01:28 orangepipcplus systemd-resolved[679]: Clock change detected. Flushing caches.
+Sep  7 22:01:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:35,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 22:01:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:01:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:01:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:01:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:01:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:02:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:02:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:02:09 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:09,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:02:20 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:20,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:02:31 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:31,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:02:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:02:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:02:43 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:43,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:02:54 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:02:54,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 22:03:04 orangepipcplus kernel: [13426.100] Unable to handle kernel NULL pointer dereference at virtual address 00000008
+Sep  7 22:03:04 orangepipcplus kernel: [13426.101] Internal error: Oops: 5 [#1] SMP ARM
+Sep  7 22:03:04 orangepipcplus kernel: [13426.102] Modules linked in: sun8i_dwmac stmmac
+Sep  7 22:03:04 orangepipcplus kernel: [13426.103] Call trace:
+Sep  7 22:03:04 orangepipcplus kernel: [13426.104]  dump_backtrace+0x0/0x1e0
+Sep  7 22:03:04 orangepipcplus kernel: [13426.105]  sun8i_dwmac_reset+0x9c/0xb0
+Sep  7 22:03:04 orangepipcplus kernel: [13426.106] ---[ end trace 3f1c0b7a9d2e4c10 ]---
+Sep  7 22:03:05 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:05,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:03:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:03:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:03:16 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:16,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:03:28 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:28,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:03:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:03:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:03:39 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:39,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:03:50 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:03:50,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:04:01 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:01,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:04:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:04:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:04:13 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:13,101 INFO  [stdout] (default task-1) lendo 49 para  pino 13
+Sep  7 22:04:24 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:24,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:04:35 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:35,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:04:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:04:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:04:46 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:46,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:04:58 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:04:58,101 INFO  [stdout] (default task-1) lendo 48 para  pino 13
+Sep  7 22:05:01 orangepipcplus CRON[4770]: (root) CMD (/root/redeploy.sh)
+Sep  7 22:05:02 orangepipcplus CRON[4769]: (CRON) info (No MTA installed, discarding output)
+Sep  7 22:05:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:05:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:05:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:05:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:05:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:05:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:05:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:05:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:06:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:06:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:06:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:06:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:06:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:06:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:06:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:06:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:07:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:07:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:07:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:07:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:07:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:07:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:07:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:07:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:08:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:08:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:08:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:08:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:08:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:08:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:08:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:08:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:09:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:09:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:09:07 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:09:07,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:09:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:09:37,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0
+Sep  7 22:09:37 orangepipcplus standalone.sh[2609]: #033[0m#033[0m22:09:37,589 INFO  [stdout] (AppDemo Thread Pool 1 !) Regras do fail Over atualizadas
+Sep  7 22:09:58 orangepipcplus systemd[1]: Starting system activity accounting tool...
+Sep  7 22:09:58 orangepipcplus systemd[1]: sysstat-collect.service: Deactivated successfully.
+Sep  7 22:09:58 orangepipcplus systemd[1]: Finished system activity accounting tool.
+Sep  7 22:09:59 orangepipcplus sshd[5120]: message repeated 3 times: [ Failed password for root from 10.0.0.9 port 51122 ssh2]

@@ -1,0 +1,29 @@
+{
+  "title": "Resposta do modelo ao sugerir uma regra",
+  "description": "Enviado em response_format ao LM Studio. Propositalmente plano, sem recursão nem oneOf, para modelos pequenos. O servidor converte para o formato de regras.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["explicacao", "id", "nome", "categoria", "severidade", "partes"],
+  "properties": {
+    "explicacao": { "type": "string" },
+    "id": { "type": "string" },
+    "nome": { "type": "string" },
+    "categoria": { "type": "string" },
+    "severidade": { "type": "string", "enum": ["CRITICO", "ERRO", "AVISO", "INFO", "DO_NIVEL"] },
+    "partes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "texto", "nome", "formato"],
+        "properties": {
+          "tipo": { "type": "string", "enum": ["fixo", "variavel", "espaco"] },
+          "texto": { "type": "string" },
+          "nome": { "type": "string" },
+          "formato": { "type": "string", "enum": ["", "inteiro", "decimal", "palavra", "texto", "ip", "caminho", "duracao", "hexadecimal", "classe_java"] }
+        }
+      }
+    }
+  }
+}

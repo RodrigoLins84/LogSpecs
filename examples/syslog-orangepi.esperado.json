@@ -1,0 +1,144 @@
+{
+  "totais": {
+    "linhas": 275,
+    "eventos": 263,
+    "reconhecidos": 261,
+    "naoReconhecidos": 2,
+    "linhasSemCabecalho": 0
+  },
+  "periodo": {
+    "de": "2026-09-07T21:40:01",
+    "ate": "2026-09-07T22:09:59"
+  },
+  "porRegra": {
+    "cron_comando": 7,
+    "cron_sem_mta": 6,
+    "estado_interface": 1,
+    "excecao_java": 1,
+    "failover_atualizado": 50,
+    "gpio_leitura": 134,
+    "interface_encontrada": 50,
+    "kernel_falha": 1,
+    "link_caiu": 4,
+    "relatorio_15min": 2,
+    "relogio_ajustado": 2,
+    "systemd_generico": 3
+  },
+  "porSeveridade": {
+    "CRITICO": 1,
+    "ERRO": 5,
+    "AVISO": 3,
+    "INFO": 254
+  },
+  "distribuicoes": {
+    "gpio_leitura": {
+      "valor": {
+        "48": 115,
+        "49": 19
+      }
+    }
+  },
+  "grupos": [
+    {
+      "agrupamento": "stack_trace_java",
+      "regra": "excecao_java",
+      "severidade": "ERRO",
+      "de": "2026-09-07T21:50:02",
+      "quantidadeLinhas": 7,
+      "linhas": [
+        106,
+        107,
+        108,
+        110,
+        111,
+        112,
+        113
+      ],
+      "campos": {
+        "causa": "java.net.ConnectException",
+        "omitidas": "3",
+        "detalhe": "banco indisponivel",
+        "excecao": "java.lang.IllegalStateException",
+        "mensagem": "Falha ao gravar leitura"
+      }
+    },
+    {
+      "agrupamento": "falha_kernel",
+      "regra": "kernel_falha",
+      "severidade": "CRITICO",
+      "de": "2026-09-07T22:03:04",
+      "quantidadeLinhas": 7,
+      "linhas": [
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230
+      ],
+      "campos": {
+        "mensagem": "Unable to handle kernel NULL pointer dereference at virtual address 00000008"
+      },
+      "fechamento": "fim"
+    }
+  ],
+  "falhasHeartbeat": [
+    {
+      "heartbeat": "hb_gpio",
+      "tipo": "nao_voltou",
+      "chave": {
+        "host": "orangepipcplus",
+        "pino": "13"
+      },
+      "de": "2026-09-07T22:04:58",
+      "ate": "2026-09-07T22:09:59",
+      "segundos": 301,
+      "ocorrenciasPerdidas": 26,
+      "logSemLinhas": false
+    },
+    {
+      "heartbeat": "hb_interface",
+      "tipo": "interrupcao",
+      "chave": {
+        "host": "orangepipcplus",
+        "interface": "tun0"
+      },
+      "de": "2026-09-07T21:52:07",
+      "ate": "2026-09-07T21:57:37",
+      "segundos": 330,
+      "ocorrenciasPerdidas": 10,
+      "logSemLinhas": false
+    }
+  ],
+  "rajadas": [
+    {
+      "rajada": "erros_repetidos",
+      "host": "orangepipcplus",
+      "regra": "link_caiu",
+      "campos": {
+        "interface": "eth0",
+        "tentativas": "3"
+      },
+      "quantidade": 4,
+      "de": "2026-09-07T21:45:03",
+      "ate": "2026-09-07T21:45:05"
+    }
+  ],
+  "naoReconhecidos": [
+    {
+      "linha": 191,
+      "processo": "NetworkManager",
+      "severidade": "AVISO",
+      "repeticoes": 1,
+      "mensagem": "dhcp4 (eth0): request timed out"
+    },
+    {
+      "linha": 275,
+      "processo": "sshd",
+      "severidade": "INFO",
+      "repeticoes": 3,
+      "mensagem": "Failed password for root from 10.0.0.9 port 51122 ssh2"
+    }
+  ]
+}

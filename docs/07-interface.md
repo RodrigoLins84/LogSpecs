@@ -1,0 +1,21 @@
+# 7. Interface
+
+Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português. Pensada para telas a partir de 1280 px.
+
+| Tela | Conteúdo | Componentes principais |
+|---|---|---|
+| **Análises** | Lista com situação, período e contagem por severidade; botão "Nova análise" | `p-table`, `p-tag` |
+| **Nova análise** | Envio de arquivos com ordem ajustável, data de referência, conjunto e versão | `p-fileupload`, `p-datepicker`, `p-select` |
+| **Resultado** | Abas Resumo, Eventos, Heartbeats, Não reconhecidos | `p-tabs`, `p-table` com carregamento sob demanda |
+| **Regras** | Itens à esquerda, Blockly no centro, teste ao vivo à direita | `p-splitter`, `p-listbox` |
+| **Configurações** | Endereço do LM Studio, modelo e teste de conexão | `p-inputtext`, `p-select` |
+
+## Detalhes
+
+- **Resumo:** primeiro o que exige atenção (críticos, heartbeats interrompidos, rajadas), depois os números.
+- **Eventos:** grupos mostram a quantidade de linhas e abrem o stack trace completo em fonte monoespaçada.
+- **Heartbeats:** uma linha do tempo por série. Barra contínua quando está normal, buraco vermelho na falha, cinza quando `logSemLinhas`. Cada buraco também aparece em uma tabela, para não depender só de cor.
+- **Não reconhecidos:** mensagens parecidas agrupadas (números trocados por `#`), da mais frequente para a menos. O usuário marca linhas e escolhe **Explicar** ou **Sugerir regra**.
+- **Regras:** botão "Salvar" cria versão. Sair com mudanças não salvas pede confirmação.
+
+O Blockly é carregado só na tela Regras. Os componentes PrimeNG ficam nas telas e em `app/compartilhado`; serviços e conversões não dependem deles, para facilitar uma troca futura.

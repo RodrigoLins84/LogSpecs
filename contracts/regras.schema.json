@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://logspec.local/regras.schema.json",
+  "title": "Conjunto de regras do logspec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "nome", "regras"],
+  "properties": {
+    "versao": { "const": "1.0" },
+    "nome": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "descricao": { "type": "string", "maxLength": 500 },
+    "cabecalhosInternos": { "type": "array", "items": { "$ref": "#/$defs/cabecalhoInterno" } },
+    "agrupamentos": { "type": "array", "items": { "$ref": "#/$defs/agrupamento" } },
+    "regras": { "type": "array", "items": { "$ref": "#/$defs/regra" } },
+    "heartbeats": { "type": "array", "items": { "$ref": "#/$defs/heartbeat" } },
+    "rajadas": { "type": "array", "items": { "$ref": "#/$defs/rajada" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,59}$" },
+    "nomeVariavel": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+    "severidade": { "enum": ["CRITICO", "ERRO", "AVISO", "INFO"] },
+    "elemento": {
+      "oneOf": [
+        { "$ref": "#/$defs/fixo" },
+        { "$ref": "#/$defs/variavel" },
+        { "$ref": "#/$defs/umDe" },
+        { "$ref": "#/$defs/espaco" },
+        { "$ref": "#/$defs/opcional" }
+      ]
+    },
+    "padrao": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "$ref": "#/$defs/elemento" } },
+    "fixo": {
+      "type": "object", "additionalProperties": false, "required": ["tipo", "texto"],
+      "properties": { "tipo": { "const": "fixo" }, "texto": { "type": "string", "minLength": 1 } }
+    },
+    "variavel": {
+      "type": "object", "additionalProperties": false, "required": ["tipo", "nome", "formato"],
+      "properties": {
+        "tipo": { "const": "variavel" },
+        "nome": { "$ref": "#/$defs/nomeVariavel" },
+        "formato": { "enum": ["inteiro", "decimal", "palavra", "texto", "ip", "caminho", "duracao", "hexadecimal", "classe_java", "data_hora"] },
+        "mascara": { "type": "string", "description": "Obrigatória quando formato = data_hora. Ex.: HH:mm:ss,SSS" }
+      },
+      "if": { "properties": { "formato": { "const": "data_hora" } } },
+      "then": { "required": ["mascara"] },
+      "else": { "not": { "required": ["mascara"] } }
+    },
+    "umDe": {
+      "type": "object", "additionalProperties": false, "required": ["tipo", "valores"],
+      "properties": {
+        "tipo": { "const": "um_de" },
+        "valores": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "nome": { "$ref": "#/$defs/nomeVariavel", "description": "Se presente, guarda o valor encontrado" }
+      }
+    },
+    "espaco": {
+      "type": "object", "additionalProperties": false, "required": ["tipo"],
+      "properties": { "tipo": { "const": "espaco" } }
+    },
+    "opcional": {
+      "type": "object", "additionalProperties": false, "required": ["tipo", "itens"],
+      "properties": { "tipo": { "const": "opcional" }, "itens": { "$ref": "#/$defs/padrao" } }
+    },
+    "casar": { "enum": ["tudo", "inicio", "contem"] },
+    "trecho": {
+      "type": "object", "additionalProperties": false, "required": ["padrao"],
+      "properties": { "casar": { "$ref": "#/$defs/casar" }, "padrao": { "$ref": "#/$defs/padrao" } }
+    },
+    "quandoProcesso": {
+      "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }
+    },
+    "cabecalhoInterno": {
+      "type": "object", "additionalProperties": false, "required": ["id", "processos", "padrao"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "processos": { "$ref": "#/$defs/quandoProcesso" },
+        "padrao": { "$ref": "#/$defs/padrao" },
+        "campoNivel": { "$ref": "#/$defs/nomeVariavel" },
+        "niveis": {
+          "type": "object",
+          "description": "Nível escrito no log -> severidade",
+          "additionalProperties": { "$ref": "#/$defs/severidade" }
+        }
+      },
+      "dependentRequired": { "niveis": ["campoNivel"], "campoNivel": ["niveis"] }
+    },
+    "agrupamento": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "processos", "modo", "maxLinhas", "intervaloMaxSegundos"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "processos": { "$ref": "#/$defs/quandoProcesso" },
+        "modo": { "enum": ["continuacao", "inicio_fim"] },
+        "continuacao": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/trecho" } },
+        "inicio": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/trecho" } },
+        "fim": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/trecho" } },
+        "maxLinhas": { "type": "integer", "minimum": 2, "maximum": 5000 },
+        "intervaloMaxSegundos": { "type": "integer", "minimum": 0, "maximum": 3600 }
+      },
+      "if": { "properties": { "modo": { "const": "continuacao" } } },
+      "then": { "required": ["continuacao"], "not": { "anyOf": [{ "required": ["inicio"] }, { "required": ["fim"] }] } },
+      "else": { "required": ["inicio", "fim"], "not": { "required": ["continuacao"] } }
+    },
+    "regra": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "nome", "categoria", "severidade", "prioridade", "padrao"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ativa": { "type": "boolean", "default": true },
+        "categoria": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,29}$" },
+        "severidade": { "enum": ["CRITICO", "ERRO", "AVISO", "INFO", "DO_NIVEL"] },
+        "prioridade": { "enum": ["alta", "normal", "baixa"] },
+        "quando": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "processos": { "$ref": "#/$defs/quandoProcesso" },
+            "cabecalhoInterno": { "$ref": "#/$defs/id" },
+            "agrupamento": { "$ref": "#/$defs/id" }
+          }
+        },
+        "casar": { "$ref": "#/$defs/casar" },
+        "padrao": { "$ref": "#/$defs/padrao" },
+        "relatorio": {
+          "type": "object", "additionalProperties": false, "required": ["acao"],
+          "properties": {
+            "acao": { "enum": ["contar", "listar", "distribuicao", "ignorar"] },
+            "campo": { "$ref": "#/$defs/nomeVariavel" },
+            "frase": { "type": "string", "maxLength": 200, "description": "Texto com {variavel}. Usado em listar" }
+          },
+          "if": { "properties": { "acao": { "const": "distribuicao" } } },
+          "then": { "required": ["campo"] }
+        }
+      }
+    },
+    "heartbeat": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "nome", "regra", "intervaloSegundos", "toleranciaSegundos", "severidade"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "regra": { "$ref": "#/$defs/id" },
+        "chave": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/nomeVariavel" }, "description": "Campos que separam heartbeats independentes. O host sempre faz parte da chave" },
+        "intervaloSegundos": { "type": "number", "exclusiveMinimum": 0 },
+        "toleranciaSegundos": { "type": "number", "minimum": 0 },
+        "severidade": { "$ref": "#/$defs/severidade" }
+      }
+    },
+    "rajada": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "severidadeMinima", "janelaSegundos", "minimo"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "severidadeMinima": { "$ref": "#/$defs/severidade" },
+        "janelaSegundos": { "type": "integer", "minimum": 1 },
+        "minimo": { "type": "integer", "minimum": 2 }
+      }
+    }
+  }
+}

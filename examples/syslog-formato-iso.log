@@ -1,0 +1,2 @@
+2026-09-07T21:40:01.101532-03:00 orangepipcplus CRON[4720]: (root) CMD (/root/redeploy.sh)
+2026-09-07T21:40:07.015001-03:00 orangepipcplus standalone.sh[2609]: 21:40:07,015 INFO  [stdout] (AppDemo Thread Pool 1 !)  achou iface tun0

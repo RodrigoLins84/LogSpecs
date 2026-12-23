@@ -1,0 +1,700 @@
+{
+  "versao": "1.0",
+  "nome": "orangepipcplus",
+  "descricao": "Regras de exemplo do Orange Pi com o AppDemo (JBoss), CRON, systemd, NetworkManager e kernel",
+  "cabecalhosInternos": [
+    {
+      "id": "jboss",
+      "processos": [
+        "standalone.sh"
+      ],
+      "padrao": [
+        {
+          "tipo": "variavel",
+          "nome": "hora",
+          "formato": "data_hora",
+          "mascara": "HH:mm:ss,SSS"
+        },
+        {
+          "tipo": "espaco"
+        },
+        {
+          "tipo": "um_de",
+          "valores": [
+            "TRACE",
+            "DEBUG",
+            "INFO",
+            "WARN",
+            "ERROR",
+            "FATAL"
+          ],
+          "nome": "nivel"
+        },
+        {
+          "tipo": "espaco"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "["
+        },
+        {
+          "tipo": "variavel",
+          "nome": "logger",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "]"
+        },
+        {
+          "tipo": "espaco"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "("
+        },
+        {
+          "tipo": "variavel",
+          "nome": "thread",
+          "formato": "texto"
+        },
+        {
+          "tipo": "fixo",
+          "texto": ")"
+        },
+        {
+          "tipo": "espaco"
+        }
+      ],
+      "campoNivel": "nivel",
+      "niveis": {
+        "TRACE": "INFO",
+        "DEBUG": "INFO",
+        "INFO": "INFO",
+        "WARN": "AVISO",
+        "ERROR": "ERRO",
+        "FATAL": "CRITICO"
+      }
+    },
+    {
+      "id": "networkmanager",
+      "processos": [
+        "NetworkManager"
+      ],
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "<"
+        },
+        {
+          "tipo": "variavel",
+          "nome": "nivel",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": ">"
+        },
+        {
+          "tipo": "espaco"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "["
+        },
+        {
+          "tipo": "variavel",
+          "nome": "epoch",
+          "formato": "decimal"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "]"
+        },
+        {
+          "tipo": "espaco"
+        }
+      ],
+      "campoNivel": "nivel",
+      "niveis": {
+        "info": "INFO",
+        "warn": "AVISO",
+        "error": "ERRO"
+      }
+    },
+    {
+      "id": "kernel",
+      "processos": [
+        "kernel"
+      ],
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "["
+        },
+        {
+          "tipo": "opcional",
+          "itens": [
+            {
+              "tipo": "espaco"
+            }
+          ]
+        },
+        {
+          "tipo": "variavel",
+          "nome": "uptime",
+          "formato": "decimal"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "]"
+        },
+        {
+          "tipo": "espaco"
+        }
+      ]
+    }
+  ],
+  "agrupamentos": [
+    {
+      "id": "stack_trace_java",
+      "processos": [
+        "standalone.sh"
+      ],
+      "modo": "continuacao",
+      "continuacao": [
+        {
+          "casar": "inicio",
+          "padrao": [
+            {
+              "tipo": "espaco"
+            },
+            {
+              "tipo": "fixo",
+              "texto": "at "
+            }
+          ]
+        },
+        {
+          "casar": "inicio",
+          "padrao": [
+            {
+              "tipo": "espaco"
+            },
+            {
+              "tipo": "fixo",
+              "texto": "... "
+            },
+            {
+              "tipo": "variavel",
+              "nome": "omitidas",
+              "formato": "inteiro"
+            },
+            {
+              "tipo": "fixo",
+              "texto": " more"
+            }
+          ]
+        },
+        {
+          "casar": "inicio",
+          "padrao": [
+            {
+              "tipo": "fixo",
+              "texto": "Caused by: "
+            },
+            {
+              "tipo": "variavel",
+              "nome": "causa",
+              "formato": "classe_java"
+            }
+          ]
+        },
+        {
+          "casar": "inicio",
+          "padrao": [
+            {
+              "tipo": "variavel",
+              "nome": "excecao",
+              "formato": "classe_java"
+            }
+          ]
+        }
+      ],
+      "maxLinhas": 500,
+      "intervaloMaxSegundos": 2
+    },
+    {
+      "id": "falha_kernel",
+      "processos": [
+        "kernel"
+      ],
+      "modo": "inicio_fim",
+      "inicio": [
+        {
+          "casar": "contem",
+          "padrao": [
+            {
+              "tipo": "um_de",
+              "valores": [
+                "Kernel panic - not syncing",
+                "Unable to handle kernel",
+                "kernel BUG at",
+                "WARNING: CPU:"
+              ]
+            }
+          ]
+        }
+      ],
+      "fim": [
+        {
+          "casar": "contem",
+          "padrao": [
+            {
+              "tipo": "um_de",
+              "valores": [
+                "---[ end Kernel panic",
+                "---[ end trace"
+              ]
+            }
+          ]
+        }
+      ],
+      "maxLinhas": 300,
+      "intervaloMaxSegundos": 10
+    }
+  ],
+  "regras": [
+    {
+      "id": "gpio_leitura",
+      "nome": "Leitura de GPIO",
+      "categoria": "METRICA",
+      "severidade": "DO_NIVEL",
+      "prioridade": "alta",
+      "quando": {
+        "cabecalhoInterno": "jboss"
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "lendo "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "valor",
+          "formato": "inteiro"
+        },
+        {
+          "tipo": "fixo",
+          "texto": " para pino "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "pino",
+          "formato": "inteiro"
+        }
+      ],
+      "relatorio": {
+        "acao": "distribuicao",
+        "campo": "valor"
+      }
+    },
+    {
+      "id": "interface_encontrada",
+      "nome": "Interface de rede encontrada",
+      "categoria": "REDE",
+      "severidade": "DO_NIVEL",
+      "prioridade": "alta",
+      "quando": {
+        "cabecalhoInterno": "jboss"
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "achou iface "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "interface",
+          "formato": "palavra"
+        }
+      ],
+      "relatorio": {
+        "acao": "contar"
+      }
+    },
+    {
+      "id": "failover_atualizado",
+      "nome": "Regras de failover atualizadas",
+      "categoria": "REDE",
+      "severidade": "DO_NIVEL",
+      "prioridade": "alta",
+      "quando": {
+        "cabecalhoInterno": "jboss"
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "Regras do fail Over atualizadas"
+        }
+      ],
+      "relatorio": {
+        "acao": "contar"
+      }
+    },
+    {
+      "id": "relatorio_15min",
+      "nome": "Relatório de 15 minutos",
+      "categoria": "APLICACAO",
+      "severidade": "DO_NIVEL",
+      "prioridade": "alta",
+      "quando": {
+        "cabecalhoInterno": "jboss"
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "Relatorio 15 min"
+        }
+      ],
+      "relatorio": {
+        "acao": "contar"
+      }
+    },
+    {
+      "id": "relogio_ajustado",
+      "nome": "Ajuste de relógio",
+      "categoria": "SISTEMA",
+      "severidade": "AVISO",
+      "prioridade": "alta",
+      "casar": "inicio",
+      "padrao": [
+        {
+          "tipo": "um_de",
+          "valores": [
+            "Ajustar relogio",
+            "Clock change detected"
+          ],
+          "nome": "aviso"
+        }
+      ],
+      "relatorio": {
+        "acao": "listar",
+        "frase": "{aviso}"
+      }
+    },
+    {
+      "id": "excecao_java",
+      "nome": "Exceção Java com stack trace",
+      "categoria": "APLICACAO",
+      "severidade": "ERRO",
+      "prioridade": "alta",
+      "quando": {
+        "agrupamento": "stack_trace_java"
+      },
+      "padrao": [
+        {
+          "tipo": "variavel",
+          "nome": "mensagem",
+          "formato": "texto"
+        },
+        {
+          "tipo": "fixo",
+          "texto": ": "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "excecao",
+          "formato": "classe_java"
+        },
+        {
+          "tipo": "opcional",
+          "itens": [
+            {
+              "tipo": "fixo",
+              "texto": ": "
+            },
+            {
+              "tipo": "variavel",
+              "nome": "detalhe",
+              "formato": "texto"
+            }
+          ]
+        }
+      ],
+      "relatorio": {
+        "acao": "listar",
+        "frase": "{mensagem}: {excecao} (causa: {causa})"
+      }
+    },
+    {
+      "id": "kernel_aviso",
+      "nome": "Aviso do kernel com rastreamento",
+      "categoria": "KERNEL",
+      "severidade": "AVISO",
+      "prioridade": "alta",
+      "quando": {
+        "agrupamento": "falha_kernel"
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "WARNING: CPU: "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "detalhe",
+          "formato": "texto"
+        }
+      ],
+      "relatorio": {
+        "acao": "listar",
+        "frase": "{detalhe}"
+      }
+    },
+    {
+      "id": "kernel_falha",
+      "nome": "Falha grave do kernel (oops ou panic)",
+      "categoria": "KERNEL",
+      "severidade": "CRITICO",
+      "prioridade": "alta",
+      "quando": {
+        "agrupamento": "falha_kernel"
+      },
+      "padrao": [
+        {
+          "tipo": "variavel",
+          "nome": "mensagem",
+          "formato": "texto"
+        }
+      ],
+      "relatorio": {
+        "acao": "listar",
+        "frase": "{mensagem}"
+      }
+    },
+    {
+      "id": "link_caiu",
+      "nome": "Transmissão falhou por link inativo",
+      "categoria": "REDE",
+      "severidade": "ERRO",
+      "prioridade": "alta",
+      "quando": {
+        "processos": [
+          "kernel"
+        ]
+      },
+      "padrao": [
+        {
+          "tipo": "variavel",
+          "nome": "interface",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": ": link down, transmission failed after "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "tentativas",
+          "formato": "inteiro"
+        },
+        {
+          "tipo": "fixo",
+          "texto": " retries"
+        }
+      ],
+      "relatorio": {
+        "acao": "listar",
+        "frase": "{interface} sem link"
+      }
+    },
+    {
+      "id": "estado_interface",
+      "nome": "Mudança de estado da interface",
+      "categoria": "REDE",
+      "severidade": "DO_NIVEL",
+      "prioridade": "normal",
+      "quando": {
+        "cabecalhoInterno": "networkmanager"
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "device ("
+        },
+        {
+          "tipo": "variavel",
+          "nome": "interface",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "): state change: "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "estado_anterior",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": " -> "
+        },
+        {
+          "tipo": "variavel",
+          "nome": "estado_novo",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": " (reason '"
+        },
+        {
+          "tipo": "variavel",
+          "nome": "motivo",
+          "formato": "texto"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "', sys-iface-state: '"
+        },
+        {
+          "tipo": "variavel",
+          "nome": "estado_sistema",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": "')"
+        }
+      ],
+      "relatorio": {
+        "acao": "listar",
+        "frase": "{interface}: {estado_anterior} -> {estado_novo} ({motivo})"
+      }
+    },
+    {
+      "id": "cron_comando",
+      "nome": "Comando do CRON",
+      "categoria": "AGENDAMENTO",
+      "severidade": "INFO",
+      "prioridade": "normal",
+      "quando": {
+        "processos": [
+          "CRON"
+        ]
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "("
+        },
+        {
+          "tipo": "variavel",
+          "nome": "usuario",
+          "formato": "palavra"
+        },
+        {
+          "tipo": "fixo",
+          "texto": ") CMD ("
+        },
+        {
+          "tipo": "variavel",
+          "nome": "comando",
+          "formato": "texto"
+        },
+        {
+          "tipo": "fixo",
+          "texto": ")"
+        }
+      ],
+      "relatorio": {
+        "acao": "contar"
+      }
+    },
+    {
+      "id": "cron_sem_mta",
+      "nome": "CRON sem servidor de e-mail",
+      "categoria": "AGENDAMENTO",
+      "severidade": "INFO",
+      "prioridade": "normal",
+      "quando": {
+        "processos": [
+          "CRON"
+        ]
+      },
+      "padrao": [
+        {
+          "tipo": "fixo",
+          "texto": "(CRON) info (No MTA installed, discarding output)"
+        }
+      ],
+      "relatorio": {
+        "acao": "ignorar"
+      }
+    },
+    {
+      "id": "systemd_generico",
+      "nome": "Evento do systemd",
+      "categoria": "SISTEMA",
+      "severidade": "INFO",
+      "prioridade": "baixa",
+      "quando": {
+        "processos": [
+          "systemd"
+        ]
+      },
+      "padrao": [
+        {
+          "tipo": "variavel",
+          "nome": "detalhe",
+          "formato": "texto"
+        }
+      ],
+      "relatorio": {
+        "acao": "contar"
+      }
+    }
+  ],
+  "heartbeats": [
+    {
+      "id": "hb_gpio",
+      "nome": "Leitura do GPIO",
+      "regra": "gpio_leitura",
+      "chave": [
+        "pino"
+      ],
+      "intervaloSegundos": 11,
+      "toleranciaSegundos": 5,
+      "severidade": "ERRO"
+    },
+    {
+      "id": "hb_interface",
+      "nome": "Verificação da interface",
+      "regra": "interface_encontrada",
+      "chave": [
+        "interface"
+      ],
+      "intervaloSegundos": 30,
+      "toleranciaSegundos": 10,
+      "severidade": "AVISO"
+    },
+    {
+      "id": "hb_relatorio",
+      "nome": "Relatório de 15 minutos",
+      "regra": "relatorio_15min",
+      "intervaloSegundos": 900,
+      "toleranciaSegundos": 60,
+      "severidade": "AVISO"
+    }
+  ],
+  "rajadas": [
+    {
+      "id": "erros_repetidos",
+      "severidadeMinima": "ERRO",
+      "janelaSegundos": 5,
+      "minimo": 3
+    }
+  ]
+}
