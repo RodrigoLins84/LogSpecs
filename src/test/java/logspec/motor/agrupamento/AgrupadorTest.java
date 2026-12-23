@@ -136,12 +136,74 @@ class AgrupadorTest {
         assertNull(eventos.getFirst().fechamento());
     }
 
+    @Test
+    void traceMaiorQueOLimiteViraOutroEventoSemPerderLinhas() throws IOException {
+        String continua = em(0, JAVA + "#011at a.B.c(B.java:1)");
+        agrupar(3, 2, em(0, ERRO), continua, continua, continua, continua, continua, continua);
+
+        assertLinhas(List.of(1L, 2L, 3L), List.of(4L, 5L, 6L), List.of(7L));
+        assertEquals("excecao_java", eventos.getFirst().regra());
+        assertEquals("NAO_RECONHECIDO", eventos.getLast().categoria());
+    }
+
+    @Test
+    void excedenteDoKernelViraEventosAvulsos() throws IOException {
+        agrupar(3, 2, em(0, OOPS), em(0, KERNEL + "a"), em(0, KERNEL + "b"), em(0, KERNEL + "c"), em(0, KERNEL + "d"));
+
+        assertLinhas(List.of(1L, 2L, 3L), List.of(4L), List.of(5L));
+        assertEquals(Fechamento.LIMITE, eventos.get(0).fechamento());
+        assertNull(eventos.get(1).agrupamento());
+    }
+
+    @Test
+    void fimNaUltimaLinhaPermitidaFechaComFim() throws IOException {
+        agrupar(2, 2, em(0, OOPS), em(0, FIM));
+
+        assertEquals(Fechamento.FIM, eventos.getFirst().fechamento());
+    }
+
+    @Test
+    void linhasSemCabecalhoDoSyslogContamNoLimiteESaemInteiras() throws IOException {
+        agrupar(3, 2, em(0, OOPS), em(0, KERNEL + "a"), "solta 1", "solta 2", em(0, KERNEL + "b"));
+
+        assertLinhas(List.of(1L, 2L, 3L, 4L), List.of(5L));
+        assertEquals(Fechamento.LIMITE, eventos.getFirst().fechamento());
+    }
+
+    @Test
+    void intervaloContaDesdeAUltimaLinhaDoGrupo() throws IOException {
+        String continua = JAVA + "#011at a.B.c(B.java:1)";
+        agrupar(em(0, ERRO), em(2, continua), em(4, continua), em(7, continua));
+
+        assertLinhas(List.of(1L, 2L, 3L), List.of(4L));
+    }
+
+    @Test
+    void grupoDoKernelFechaPeloIntervalo() throws IOException {
+        agrupar(em(0, OOPS), em(2, KERNEL + "a"), em(5, KERNEL + "b"));
+
+        assertLinhas(List.of(1L, 2L), List.of(3L));
+        assertEquals(Fechamento.INTERVALO, eventos.getFirst().fechamento());
+    }
+
+    @Test
+    void recuoDoRelogioMaiorQueOIntervaloSepara() throws IOException {
+        agrupar(em(60, OOPS), em(58, KERNEL + "a"), em(0, KERNEL + "b"));
+
+        assertLinhas(List.of(1L, 2L), List.of(3L));
+        assertEquals(Fechamento.INTERVALO, eventos.getFirst().fechamento());
+    }
+
     private void assertLinhas(List<?>... esperadas) {
         assertEquals(List.of(esperadas), eventos.stream().map(Evento::linhas).toList());
     }
 
     private void agrupar(String... linhas) throws IOException {
-        Agrupador agrupador = new Agrupador(regras(500, 2), eventos::add);
+        agrupar(500, 2, linhas);
+    }
+
+    private void agrupar(int maxLinhas, int intervaloMaxSegundos, String... linhas) throws IOException {
+        Agrupador agrupador = new Agrupador(regras(maxLinhas, intervaloMaxSegundos), eventos::add);
         byte[] log = String.join("\n", linhas).getBytes(StandardCharsets.UTF_8);
         LeitorRegistros.ler(List.of(() -> new ByteArrayInputStream(log)), LocalDate.of(2026, 9, 8), agrupador::receber);
         agrupador.concluir();

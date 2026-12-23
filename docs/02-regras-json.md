@@ -69,7 +69,9 @@ Juntam várias linhas em um evento.
 | `inicio_fim` | Oops e panic do kernel | Abre quando a mensagem casa com `inicio`, recebe todas as linhas da mesma origem e fecha em `fim` (que faz parte do grupo) |
 
 - **Origem** é o trio host, processo e PID. Assim, uma linha do CRON no meio do stack trace não o quebra.
-- O grupo também fecha ao chegar a `maxLinhas` ou se a próxima linha demorar mais que `intervaloMaxSegundos`.
+- O grupo também fecha ao chegar a `maxLinhas` ou se a próxima linha estiver a mais de `intervaloMaxSegundos` da última, para a frente ou para trás (ajuste de relógio).
+- Passado o `maxLinhas`, o excedente de `continuacao` forma um novo grupo. No `inicio_fim`, só outro `inicio` abre um grupo, então as linhas seguintes viram eventos avulsos.
+- As linhas sem cabeçalho do syslog acompanham a linha anterior: contam em `maxLinhas`, mas não capturam campos nem formam um grupo sozinhas. Elas nunca são separadas da linha anterior, então um grupo pode passar um pouco do limite.
 - Variáveis capturadas nos trechos de `continuacao` viram campos do evento. Se repetirem, vale a última: em `Caused by:`, é a causa raiz. Se o padrão da regra tiver uma variável com o mesmo nome, vale a da regra.
 
 ## Regras

@@ -1,5 +1,6 @@
 package logspec.motor.agrupamento;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,6 +24,8 @@ final class EventoAberto {
     private final Map<String, String> campos = new LinkedHashMap<>();
     /** Nulo enquanto o evento tiver um registro só e não tiver sido aberto por um {@code inicio}. */
     private AgrupamentoCompilado grupo;
+    private int linhas;
+    private LocalDateTime ultimoHorario;
     private boolean aberto;
     private Fechamento fechamento;
 
@@ -30,12 +33,13 @@ final class EventoAberto {
     EventoAberto(Registro registro, CorpoReconhecido corpo, List<AgrupamentoCompilado> agrupamentos) {
         this.registro = registro;
         this.corpo = corpo;
+        contar(registro);
         Optional<AgrupamentoCompilado> iniciado = agrupamentos.stream()
                 .filter(a -> a.modo() == Modo.INICIO_FIM && a.inicia(corpo.mensagem())).findFirst();
         if (iniciado.isPresent()) {
             grupo = iniciado.get();
             aberto = true;
-            fecharSeForFim(corpo);
+            fecharSeAcabou(corpo);
         } else {
             candidatos = agrupamentos.stream().filter(a -> a.modo() == Modo.CONTINUACAO).toList();
             aberto = !candidatos.isEmpty();
@@ -46,27 +50,32 @@ final class EventoAberto {
         return aberto;
     }
 
-    /** @return falso se a linha não pertence a este evento */
+    /** @return falso se a linha não pertence a este evento, que então fica fechado */
     boolean juntar(Registro novo, CorpoReconhecido corpoNovo) {
-        return inicioFim() ? juntarAteOFim(novo, corpoNovo) : juntarContinuacao(novo, corpoNovo);
-    }
-
-    private boolean juntarAteOFim(Registro novo, CorpoReconhecido corpoNovo) {
+        boolean junta = inicioFim() ? !grupo.separa(ultimoHorario, novo.horario()) : continua(novo, corpoNovo);
+        if (!junta) {
+            fechar(Fechamento.INTERVALO);
+            return false;
+        }
         juntados.add(novo);
-        fecharSeForFim(corpoNovo);
+        contar(novo);
+        fecharSeAcabou(corpoNovo);
         return true;
     }
 
-    private boolean juntarContinuacao(Registro novo, CorpoReconhecido corpoNovo) {
+    /** Se a linha for uma continuação, define o grupo e guarda os campos dela. */
+    private boolean continua(Registro novo, CorpoReconhecido corpoNovo) {
         if (corpoNovo.cabecalho() != null) {
             return false;
         }
         for (AgrupamentoCompilado candidato : candidatos) {
+            if (candidato.cheio(linhas) || candidato.separa(ultimoHorario, novo.horario())) {
+                continue;
+            }
             Optional<Casamento> casamento = candidato.continuacao(novo.corpo());
             if (casamento.isPresent()) {
                 grupo = candidato;
                 candidatos = List.of(candidato);
-                juntados.add(novo);
                 campos.putAll(casamento.get().campos());
                 return true;
             }
@@ -74,9 +83,17 @@ final class EventoAberto {
         return false;
     }
 
-    private void fecharSeForFim(CorpoReconhecido ultimo) {
-        if (grupo.termina(ultimo.mensagem())) {
+    /** As linhas sem cabeçalho do syslog também contam. Um registro nunca é dividido, então o limite pode ser passado. */
+    private void contar(Registro novo) {
+        linhas += 1 + novo.continuacoes().size();
+        ultimoHorario = novo.horario();
+    }
+
+    private void fecharSeAcabou(CorpoReconhecido ultimo) {
+        if (inicioFim() && grupo.termina(ultimo.mensagem())) {
             fechar(Fechamento.FIM);
+        } else if (grupo.cheio(linhas)) {
+            fechar(Fechamento.LIMITE);
         }
     }
 

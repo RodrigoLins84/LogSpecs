@@ -1,5 +1,7 @@
 package logspec.motor.agrupamento;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import logspec.motor.modelo.Agrupamento;
@@ -38,6 +40,16 @@ public final class AgrupamentoCompilado {
     /** O primeiro trecho de {@code continuacao} que casar. */
     Optional<Casamento> continuacao(String corpo) {
         return primeiro(continuacao, corpo);
+    }
+
+    boolean cheio(int linhas) {
+        return linhas >= agrupamento.maxLinhas();
+    }
+
+    /** Vale nos dois sentidos: um recuo grande do relógio também separa. */
+    boolean separa(LocalDateTime ultimo, LocalDateTime agora) {
+        return Duration.between(ultimo, agora).abs()
+                .compareTo(Duration.ofSeconds(agrupamento.intervaloMaxSegundos())) > 0;
     }
 
     boolean inicia(String mensagem) {
