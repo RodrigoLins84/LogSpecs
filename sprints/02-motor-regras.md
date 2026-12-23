@@ -13,15 +13,15 @@
 - [x] 2.2 Validações extras da tabela de códigos, com `caminho`, `codigo` e `mensagem`
 - [x] 2.3 Aplicação por prioridade e ordem, com `quando`
 - [x] 2.4 Severidade fixa e `DO_NIVEL`
-- [ ] 2.5 Evento `NAO_RECONHECIDO` para o resto
+- [x] 2.5 Evento `NAO_RECONHECIDO` para o resto
 
 ## Critérios de aceite
 
-- [ ] `examples/orangepi.regras.json` valida sem erros
-- [ ] Um teste para cada código de validação
-- [ ] `Regras do fail Over atualizadas` fica com severidade `INFO`
-- [ ] A linha `<warn>` do NetworkManager fica `NAO_RECONHECIDO` com severidade `AVISO`
-- [ ] Contagens `porRegra` iguais ao esperado, exceto as regras que dependem de agrupamento
+- [x] `examples/orangepi.regras.json` valida sem erros
+- [x] Um teste para cada código de validação
+- [x] `Regras do fail Over atualizadas` fica com severidade `INFO`
+- [x] A linha `<warn>` do NetworkManager fica `NAO_RECONHECIDO` com severidade `AVISO`
+- [x] Contagens `porRegra` iguais ao esperado, exceto as regras que dependem de agrupamento
 
 ## Verificação
 
