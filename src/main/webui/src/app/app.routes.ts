@@ -1,3 +1,31 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'analises' },
+  {
+    path: 'analises',
+    title: 'Análises · logspec',
+    loadComponent: () => import('./telas/analises/analises').then((m) => m.Analises),
+  },
+  {
+    path: 'analises/nova',
+    title: 'Nova análise · logspec',
+    loadComponent: () => import('./telas/nova-analise/nova-analise').then((m) => m.NovaAnalise),
+  },
+  {
+    path: 'analises/:id',
+    title: 'Resultado · logspec',
+    loadComponent: () => import('./telas/resultado/resultado').then((m) => m.Resultado),
+  },
+  {
+    path: 'regras',
+    title: 'Regras · logspec',
+    loadComponent: () => import('./telas/regras/regras').then((m) => m.Regras),
+  },
+  {
+    path: 'configuracoes',
+    title: 'Configurações · logspec',
+    loadComponent: () => import('./telas/configuracoes/configuracoes').then((m) => m.Configuracoes),
+  },
+  { path: '**', redirectTo: 'analises' },
+];

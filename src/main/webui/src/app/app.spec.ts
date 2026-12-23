@@ -1,0 +1,38 @@
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { App } from './app';
+import { appConfig } from './app.config';
+
+describe('App', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: appConfig.providers }));
+
+  it('mostra o menu com as telas', async () => {
+    const tela = TestBed.createComponent(App);
+    await tela.whenStable();
+    const links = [...(tela.nativeElement as HTMLElement).querySelectorAll('p-menubar a[href]')];
+    expect(links.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+      ['Análises', '/analises'],
+      ['Nova análise', '/analises/nova'],
+      ['Regras', '/regras'],
+      ['Configurações', '/configuracoes'],
+    ]);
+  });
+
+  it.each([
+    ['/', '/analises', 'Análises'],
+    ['/analises', '/analises', 'Análises'],
+    ['/analises/nova', '/analises/nova', 'Nova análise'],
+    ['/analises/123', '/analises/123', 'Resultado'],
+    ['/regras', '/regras', 'Regras'],
+    ['/configuracoes', '/configuracoes', 'Configurações'],
+    ['/nao-existe', '/analises', 'Análises'],
+  ])('%s abre %s com o título %s', async (endereco, destino, titulo) => {
+    const navegacao = await RouterTestingHarness.create(endereco);
+    expect(TestBed.inject(Router).url).toBe(destino);
+    expect(navegacao.routeNativeElement?.querySelector('h1')?.textContent).toBe(titulo);
+    expect(TestBed.inject(Title).getTitle()).toBe(`${titulo} · logspec`);
+  });
+});
