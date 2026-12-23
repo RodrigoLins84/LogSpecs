@@ -24,6 +24,10 @@
 | D20 | Âncora de `contem` não conta dentro de `opcional` nem se for só espaços | O padrão ainda casaria com quase qualquer linha |
 | D21 | `REGRA_ENCOBERTA` segue a ordem em que as regras são testadas, sem as inativas | Uma regra de prioridade alta encobre outra que está antes dela na lista |
 | D22 | JSON de regras com no máximo 100 níveis de aninhamento | Com 400 `opcional` aninhados, a validação pelo schema estourava a pilha. O limite permite mais de 40 |
+| D23 | Passado o `maxLinhas`, o excedente de `continuacao` forma um novo grupo e o de `inicio_fim` vira eventos avulsos | Só um `inicio` abre um grupo do kernel. Nenhuma linha se perde nos dois casos |
+| D24 | Variável da regra vence a de mesmo nome da continuação | A regra é a escolha mais específica do usuário |
+| D25 | Linha sem cabeçalho do syslog conta no grupo, mas não captura campos nem forma um grupo | Não se sabe a origem dela. Um registro nunca é dividido, então o grupo pode passar um pouco de `maxLinhas` |
+| D26 | Um recuo do relógio maior que o intervalo também fecha o grupo, e cada host é medido pelo próprio relógio | Sem isso, um recuo de 1 hora seguraria 1 hora de eventos em memória, e hosts com relógios diferentes partiriam os grupos uns dos outros |
 
 ## Pontos de atenção
 

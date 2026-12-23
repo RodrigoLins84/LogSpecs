@@ -14,7 +14,7 @@
 - [x] 3.3 Separação por host, processo e PID
 - [x] 3.4 Limites de linhas e de intervalo
 - [x] 3.5 Campos capturados nas continuações
-- [ ] 3.6 Liberação dos eventos em ordem, sem guardar o log inteiro
+- [x] 3.6 Liberação dos eventos em ordem, sem guardar o log inteiro
 
 ## Critérios de aceite
 

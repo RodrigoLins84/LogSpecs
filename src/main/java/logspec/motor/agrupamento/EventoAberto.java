@@ -2,6 +2,7 @@ package logspec.motor.agrupamento;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,8 @@ final class EventoAberto {
     private AgrupamentoCompilado grupo;
     private int linhas;
     private LocalDateTime ultimoHorario;
+    /** Primeiro horário visto de cada outro host desde a última linha deste evento. */
+    private final Map<String, LocalDateTime> outrosHosts = new HashMap<>();
     private boolean aberto;
     private Fechamento fechamento;
 
@@ -63,6 +66,22 @@ final class EventoAberto {
         return true;
     }
 
+    /**
+     * Fecha o evento se, pela linha dada, de qualquer origem, já passou o intervalo máximo. Cada host é medido pelo
+     * próprio relógio, para que a diferença entre os relógios de dois hosts não parta um grupo.
+     */
+    void fecharSeVenceu(Registro linha) {
+        LocalDateTime desde = linha.host().equals(registro.host())
+                ? ultimoHorario
+                : outrosHosts.computeIfAbsent(linha.host(), host -> linha.horario());
+        boolean venceu = inicioFim()
+                ? grupo.separa(desde, linha.horario())
+                : candidatos.stream().allMatch(c -> c.separa(desde, linha.horario()));
+        if (venceu) {
+            fechar(Fechamento.INTERVALO);
+        }
+    }
+
     /** Se a linha for uma continuação, define o grupo e guarda os campos dela. */
     private boolean continua(Registro novo, CorpoReconhecido corpoNovo) {
         if (corpoNovo.cabecalho() != null) {
@@ -87,6 +106,7 @@ final class EventoAberto {
     private void contar(Registro novo) {
         linhas += 1 + novo.continuacoes().size();
         ultimoHorario = novo.horario();
+        outrosHosts.clear();
     }
 
     private void fecharSeAcabou(CorpoReconhecido ultimo) {

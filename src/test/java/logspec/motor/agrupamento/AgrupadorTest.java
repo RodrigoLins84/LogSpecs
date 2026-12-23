@@ -2,6 +2,7 @@ package logspec.motor.agrupamento;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -30,6 +31,8 @@ class AgrupadorTest {
     private static final String FIM = KERNEL + "---[ end trace 1 ]---";
 
     private final List<Evento> eventos = new ArrayList<>();
+    /** Quantos eventos já tinham saído depois de cada registro. */
+    private final List<Integer> liberados = new ArrayList<>();
 
     @Test
     void juntaAsContinuacoesMesmoComOutraOrigemNoMeio() throws IOException {
@@ -194,6 +197,51 @@ class AgrupadorTest {
         assertEquals(Fechamento.INTERVALO, eventos.getFirst().fechamento());
     }
 
+    @Test
+    void eventoSoSaiQuandoNadaMaisPodeEntrarNeleENoAnterior() throws IOException {
+        agrupar(em(0, "CRON[1]: a"), em(0, ERRO), em(0, "CRON[1]: b"), em(1, JAVA + "#011at a.B.c(B.java:1)"),
+                em(1, OOPS), em(1, JAVA + "21:00:01,000 INFO  [stdout] (t1) Relatorio 15 min"), em(1, FIM));
+
+        assertLinhas(List.of(1L), List.of(2L, 4L), List.of(3L), List.of(5L, 7L), List.of(6L));
+        assertEquals(List.of(1, 1, 1, 1, 1, 3, 4), liberados);
+    }
+
+    @Test
+    void linhaDeOutraOrigemVenceOIntervalo() throws IOException {
+        agrupar(em(0, OOPS), em(10, "CRON[1]: a"), em(11, "CRON[1]: b"));
+
+        assertEquals(List.of(0, 2, 3), liberados);
+        assertEquals(Fechamento.INTERVALO, eventos.getFirst().fechamento());
+    }
+
+    @Test
+    void relogiosDiferentesEntreHostsNaoPartemOGrupo() throws IOException {
+        agrupar(em(0, ERRO), "Sep  7 21:30:00 outro CRON[1]: a", em(1, JAVA + "#011at a.B.c(B.java:1)"),
+                "Sep  7 21:30:01 outro CRON[1]: b", em(2, JAVA + "#011... 3 more"));
+
+        assertLinhas(List.of(1L, 3L, 5L), List.of(2L), List.of(4L));
+    }
+
+    @Test
+    void outroHostTambemVenceOIntervaloPeloProprioRelogio() throws IOException {
+        agrupar(em(0, OOPS), "Sep  7 21:30:00 outro CRON[1]: a", "Sep  7 21:30:03 outro CRON[1]: b");
+
+        assertEquals(List.of(0, 0, 3), liberados);
+    }
+
+    @Test
+    void logLongoNaoSeAcumula() throws IOException {
+        String[] linhas = new String[3000];
+        for (int i = 0; i < linhas.length; i++) {
+            linhas[i] = em(i, i % 2 == 0 ? JAVA + "x" : "CRON[1]: x");
+        }
+        agrupar(linhas);
+
+        for (int i = 0; i < linhas.length; i++) {
+            assertTrue(i + 1 - liberados.get(i) <= 3, "acumulou eventos na linha " + (i + 1));
+        }
+    }
+
     private void assertLinhas(List<?>... esperadas) {
         assertEquals(List.of(esperadas), eventos.stream().map(Evento::linhas).toList());
     }
@@ -205,7 +253,10 @@ class AgrupadorTest {
     private void agrupar(int maxLinhas, int intervaloMaxSegundos, String... linhas) throws IOException {
         Agrupador agrupador = new Agrupador(regras(maxLinhas, intervaloMaxSegundos), eventos::add);
         byte[] log = String.join("\n", linhas).getBytes(StandardCharsets.UTF_8);
-        LeitorRegistros.ler(List.of(() -> new ByteArrayInputStream(log)), LocalDate.of(2026, 9, 8), agrupador::receber);
+        LeitorRegistros.ler(List.of(() -> new ByteArrayInputStream(log)), LocalDate.of(2026, 9, 8), registro -> {
+            agrupador.receber(registro);
+            liberados.add(eventos.size());
+        });
         agrupador.concluir();
     }
 

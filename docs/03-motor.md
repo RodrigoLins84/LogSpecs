@@ -45,7 +45,9 @@ O primeiro que casar define os campos, o nível e a mensagem.
 ### 5. Agrupamento
 Conforme `02-regras-json.md`. Cada origem tem no máximo um grupo aberto por agrupamento. Um evento só é liberado quando se sabe que nada mais entrará nele; a ordem de saída é a da primeira linha.
 
-O grupo `inicio_fim` registra `fechamento`: `fim`, `limite`, `intervalo` ou `fim_do_log`. Um panic real costuma acabar em `fim_do_log`, porque a máquina para.
+O intervalo vence com qualquer linha do log, mesmo que a origem não escreva mais. Cada host é medido pelo próprio relógio, para que relógios diferentes não partam um grupo. Assim, ficam em memória só os eventos que vêm depois de um que ainda está aberto.
+
+O grupo `inicio_fim` registra `fechamento`: `fim`, `limite`, `intervalo` ou `fim_do_log`. Um panic real costuma acabar em `fim_do_log`, porque a máquina para. Se o log continuar depois do reinício, o fechamento é `intervalo`.
 
 ### 6. Regras
 Aplica a primeira que casar. Sem regra, o evento fica com categoria `NAO_RECONHECIDO` e a severidade do nível; sem nível, ou com nível fora da tabela, `INFO`.
