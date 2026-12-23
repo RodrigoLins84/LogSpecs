@@ -9,7 +9,7 @@
 
 ## Tarefas
 
-- [ ] 2.1 Validação por `contracts/regras.schema.json`
+- [x] 2.1 Validação por `contracts/regras.schema.json`
 - [ ] 2.2 Validações extras da tabela de códigos, com `caminho`, `codigo` e `mensagem`
 - [ ] 2.3 Aplicação por prioridade e ordem, com `quando`
 - [ ] 2.4 Severidade fixa e `DO_NIVEL`

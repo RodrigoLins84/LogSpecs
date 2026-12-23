@@ -39,7 +39,7 @@
         "tipo": { "const": "variavel" },
         "nome": { "$ref": "#/$defs/nomeVariavel" },
         "formato": { "enum": ["inteiro", "decimal", "palavra", "texto", "ip", "caminho", "duracao", "hexadecimal", "classe_java", "data_hora"] },
-        "mascara": { "type": "string", "description": "Obrigatória quando formato = data_hora. Ex.: HH:mm:ss,SSS" }
+        "mascara": { "type": "string", "minLength": 1, "description": "Obrigatória quando formato = data_hora. Ex.: HH:mm:ss,SSS" }
       },
       "if": { "properties": { "formato": { "const": "data_hora" } } },
       "then": { "required": ["mascara"] },

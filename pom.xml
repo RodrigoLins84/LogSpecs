@@ -19,6 +19,7 @@
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.6</surefire-plugin.version>
         <re2j.version>1.9</re2j.version>
+        <json-schema-validator.version>2.0.8</json-schema-validator.version>
     </properties>
 
     <dependencyManagement>
@@ -84,6 +85,12 @@
             <artifactId>re2j</artifactId>
             <version>${re2j.version}</version>
         </dependency>
+        <!-- Validação pelo contracts/regras.schema.json (decisão D18) -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit</artifactId>
@@ -110,6 +117,19 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- O schema tem uma cópia só, em contracts/ -->
+            <resource>
+                <directory>contracts</directory>
+                <targetPath>contracts</targetPath>
+                <includes>
+                    <include>regras.schema.json</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
