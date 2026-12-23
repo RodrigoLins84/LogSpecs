@@ -48,7 +48,7 @@ Conforme `02-regras-json.md`. Cada origem tem no máximo um grupo aberto por agr
 O grupo `inicio_fim` registra `fechamento`: `fim`, `limite`, `intervalo` ou `fim_do_log`. Um panic real costuma acabar em `fim_do_log`, porque a máquina para.
 
 ### 6. Regras
-Aplica a primeira que casar. Sem regra, o evento fica com categoria `NAO_RECONHECIDO` e a severidade do nível, se houver.
+Aplica a primeira que casar. Sem regra, o evento fica com categoria `NAO_RECONHECIDO` e a severidade do nível; sem nível, ou com nível fora da tabela, `INFO`.
 
 ### 7. Heartbeats
 `limite = intervaloSegundos + toleranciaSegundos`. Para cada série (host mais `chave`):

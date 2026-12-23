@@ -1,0 +1,36 @@
+package logspec.motor.regra;
+
+import java.util.Map;
+import java.util.Optional;
+import logspec.motor.ConjuntoRegrasCompilado;
+import logspec.motor.cabecalho.CorpoReconhecido;
+import logspec.motor.leitura.Registro;
+import logspec.motor.modelo.Regra;
+import logspec.motor.modelo.Severidade;
+
+/** Transforma registros em eventos. Todo registro vira evento: o que não casa com regra sai como não reconhecido. */
+public final class ClassificadorEventos {
+
+    private final ConjuntoRegrasCompilado regras;
+
+    public ClassificadorEventos(ConjuntoRegrasCompilado regras) {
+        this.regras = regras;
+    }
+
+    /** Para um registro que não faz parte de um grupo. */
+    public Evento classificar(Registro registro) {
+        return classificar(registro, regras.cabecalhos().reconhecer(registro.processo(), registro.corpo()), null);
+    }
+
+    /** @param agrupamento id do agrupamento que o registro abriu, ou nulo */
+    public Evento classificar(Registro registro, CorpoReconhecido corpo, String agrupamento) {
+        Optional<RegraAplicada> aplicada = regras.regras().aplicar(registro.processo(), corpo, agrupamento);
+        if (aplicada.isEmpty()) {
+            Severidade severidade = corpo.severidade() == null ? Severidade.INFO : corpo.severidade();
+            return new Evento(registro, corpo.mensagem(), corpo.nivel(), null, Evento.NAO_RECONHECIDO, severidade, Map.of());
+        }
+        Regra regra = aplicada.get().regra();
+        return new Evento(registro, corpo.mensagem(), corpo.nivel(), regra.id(), regra.categoria(),
+                aplicada.get().severidade(corpo.severidade()), aplicada.get().campos());
+    }
+}
