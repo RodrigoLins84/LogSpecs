@@ -6,15 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.LongStream;
 import logspec.motor.ConjuntoRegrasCompilado;
+import logspec.motor.agrupamento.Agrupador;
 import logspec.motor.leitura.FonteLinhas;
 import logspec.motor.leitura.LeitorRegistros;
 import logspec.motor.modelo.Severidade;
@@ -22,10 +27,8 @@ import logspec.regras.LeitorRegras;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Classifica o log de exemplo inteiro, ainda sem agrupamento (sprint 3). */
+/** Agrupa e classifica o log de exemplo inteiro. */
 class ClassificadorEventosTest {
-
-    private static final List<String> DEPENDEM_DE_AGRUPAMENTO = List.of("excecao_java", "kernel_falha");
 
     private static JsonNode esperado;
     private static List<Evento> eventos;
@@ -33,18 +36,18 @@ class ClassificadorEventosTest {
     @BeforeAll
     static void classificarOExemplo() throws IOException {
         esperado = new ObjectMapper().readTree(Path.of("examples/syslog-orangepi.esperado.json").toFile());
-        ClassificadorEventos classificador = new ClassificadorEventos(ConjuntoRegrasCompilado.compilar(
-                new LeitorRegras().ler(Files.readString(Path.of("examples/orangepi.regras.json")))));
         eventos = new ArrayList<>();
+        Agrupador agrupador = new Agrupador(ConjuntoRegrasCompilado.compilar(
+                new LeitorRegras().ler(Files.readString(Path.of("examples/orangepi.regras.json")))), eventos::add);
         LeitorRegistros.ler(List.of(FonteLinhas.deArquivo(Path.of("examples/syslog-orangepi.log"))),
-                LocalDate.of(2026, 9, 8), registro -> eventos.add(classificador.classificar(registro)));
+                LocalDate.of(2026, 9, 8), agrupador::receber);
+        agrupador.concluir();
     }
 
     @Test
     void contagensPorRegraIguaisAoEsperado() {
         Map<String, Integer> esperadas = new TreeMap<>();
         esperado.get("porRegra").properties().forEach(e -> esperadas.put(e.getKey(), e.getValue().asInt()));
-        esperadas.keySet().removeAll(DEPENDEM_DE_AGRUPAMENTO);
 
         Map<String, Integer> contagens = new TreeMap<>();
         eventos.stream().filter(Evento::reconhecido).forEach(e -> contagens.merge(e.regra(), 1, Integer::sum));
@@ -53,8 +56,44 @@ class ClassificadorEventosTest {
     }
 
     @Test
-    void nenhumRegistroSePerde() {
-        assertEquals(esperado.at("/totais/linhas").asInt(), eventos.size());
+    void nenhumaLinhaSePerdeNemSeRepete() {
+        List<Long> linhas = eventos.stream().flatMap(e -> e.linhas().stream()).sorted().toList();
+
+        assertEquals(LongStream.rangeClosed(1, esperado.at("/totais/linhas").asLong()).boxed().toList(), linhas);
+        assertEquals(esperado.at("/totais/eventos").asInt(), eventos.size());
+        assertEquals(esperado.at("/totais/reconhecidos").asLong(), eventos.stream().filter(Evento::reconhecido).count());
+    }
+
+    @Test
+    void contagensPorSeveridadeIguaisAoEsperado() {
+        Map<String, Integer> esperadas = new TreeMap<>();
+        esperado.get("porSeveridade").properties().forEach(e -> esperadas.put(e.getKey(), e.getValue().asInt()));
+
+        Map<String, Integer> contagens = new TreeMap<>();
+        eventos.forEach(e -> contagens.merge(e.severidade().name(), 1, Integer::sum));
+
+        assertEquals(esperadas, contagens);
+    }
+
+    @Test
+    void gruposIguaisAoEsperado() {
+        ArrayNode grupos = new ObjectMapper().createArrayNode();
+        eventos.stream().filter(e -> e.agrupamento() != null).forEach(e -> {
+            ObjectNode grupo = grupos.addObject()
+                    .put("agrupamento", e.agrupamento())
+                    .put("regra", e.regra())
+                    .put("severidade", e.severidade().name())
+                    .put("de", e.registro().horario().toString())
+                    .put("quantidadeLinhas", e.linhas().size());
+            // Int, como o Jackson lê do arquivo: os nós de int e de long não são iguais.
+            e.linhas().forEach(linha -> grupo.withArray("linhas").add(linha.intValue()));
+            e.campos().forEach(grupo.putObject("campos")::put);
+            if (e.fechamento() != null) {
+                grupo.put("fechamento", e.fechamento().name().toLowerCase(Locale.ROOT));
+            }
+        });
+
+        assertEquals(esperado.get("grupos"), grupos);
     }
 
     @Test

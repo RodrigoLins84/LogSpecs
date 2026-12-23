@@ -10,7 +10,7 @@
 ## Tarefas
 
 - [x] 3.1 Modo `continuacao`
-- [ ] 3.2 Modo `inicio_fim`, com `fechamento`
+- [x] 3.2 Modo `inicio_fim`, com `fechamento`
 - [x] 3.3 Separação por host, processo e PID
 - [ ] 3.4 Limites de linhas e de intervalo
 - [x] 3.5 Campos capturados nas continuações

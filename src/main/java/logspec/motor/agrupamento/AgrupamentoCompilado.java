@@ -13,10 +13,14 @@ public final class AgrupamentoCompilado {
 
     private final Agrupamento agrupamento;
     private final List<PadraoCompilado> continuacao;
+    private final List<PadraoCompilado> inicio;
+    private final List<PadraoCompilado> fim;
 
     public AgrupamentoCompilado(Agrupamento agrupamento) {
         this.agrupamento = agrupamento;
         this.continuacao = compilar(agrupamento.continuacao());
+        this.inicio = compilar(agrupamento.inicio());
+        this.fim = compilar(agrupamento.fim());
     }
 
     String id() {
@@ -34,6 +38,14 @@ public final class AgrupamentoCompilado {
     /** O primeiro trecho de {@code continuacao} que casar. */
     Optional<Casamento> continuacao(String corpo) {
         return primeiro(continuacao, corpo);
+    }
+
+    boolean inicia(String mensagem) {
+        return primeiro(inicio, mensagem).isPresent();
+    }
+
+    boolean termina(String mensagem) {
+        return primeiro(fim, mensagem).isPresent();
     }
 
     private static List<PadraoCompilado> compilar(List<Trecho> trechos) {

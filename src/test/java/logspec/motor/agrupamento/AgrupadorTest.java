@@ -25,6 +25,10 @@ class AgrupadorTest {
     private static final String JAVA = "standalone.sh[10]: ";
     private static final String ERRO = JAVA + "21:00:00,000 ERROR [a.B] (t1) Falhou: java.lang.IllegalStateException: x";
 
+    private static final String KERNEL = "kernel: [1.5] ";
+    private static final String OOPS = KERNEL + "Unable to handle kernel paging request";
+    private static final String FIM = KERNEL + "---[ end trace 1 ]---";
+
     private final List<Evento> eventos = new ArrayList<>();
 
     @Test
@@ -95,6 +99,41 @@ class AgrupadorTest {
 
         assertEquals("NAO_RECONHECIDO", eventos.getFirst().categoria());
         assertEquals(Map.of("causa", "a.Causa"), eventos.getFirst().campos());
+    }
+
+    @Test
+    void inicioFimRecebeTudoDaOrigemAteOFim() throws IOException {
+        agrupar(em(0, OOPS), em(0, KERNEL + "qualquer coisa"), em(0, "CRON[1]: x"), em(0, "kernel: sem cabeçalho interno"),
+                em(0, FIM), em(0, KERNEL + "depois"));
+
+        assertLinhas(List.of(1L, 2L, 4L, 5L), List.of(3L), List.of(6L));
+        assertEquals("kernel_falha", eventos.get(0).regra());
+        assertEquals(Fechamento.FIM, eventos.get(0).fechamento());
+        assertNull(eventos.get(1).fechamento());
+        assertNull(eventos.get(2).agrupamento());
+    }
+
+    @Test
+    void grupoDoKernelSemFimFechaComFimDoLog() throws IOException {
+        agrupar(em(0, OOPS), em(0, KERNEL + "Call trace:"));
+
+        assertLinhas(List.of(1L, 2L));
+        assertEquals(Fechamento.FIM_DO_LOG, eventos.getFirst().fechamento());
+    }
+
+    @Test
+    void grupoDoKernelComUmaLinhaSoContinuaSendoGrupo() throws IOException {
+        agrupar(em(0, OOPS));
+
+        assertEquals("falha_kernel", eventos.getFirst().agrupamento());
+        assertEquals("kernel_falha", eventos.getFirst().regra());
+    }
+
+    @Test
+    void stackTraceNaoTemFechamento() throws IOException {
+        agrupar(em(0, ERRO), em(0, JAVA + "#011at a.B.c(B.java:1)"));
+
+        assertNull(eventos.getFirst().fechamento());
     }
 
     private void assertLinhas(List<?>... esperadas) {

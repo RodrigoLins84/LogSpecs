@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import logspec.motor.agrupamento.Fechamento;
 import logspec.motor.leitura.Linha;
 import logspec.motor.leitura.Registro;
 import logspec.motor.modelo.Severidade;
@@ -21,6 +22,7 @@ import logspec.motor.modelo.Severidade;
  * @param regra id da regra que casou, ou nulo se nenhuma casou
  * @param categoria a da regra, ou {@link #NAO_RECONHECIDO}
  * @param campos variáveis das continuações do grupo e do padrão da regra
+ * @param fechamento por que o grupo {@code inicio_fim} fechou; nulo nos outros eventos
  */
 public record Evento(
         Registro registro,
@@ -31,7 +33,8 @@ public record Evento(
         String regra,
         String categoria,
         Severidade severidade,
-        Map<String, String> campos) {
+        Map<String, String> campos,
+        Fechamento fechamento) {
 
     public static final String NAO_RECONHECIDO = "NAO_RECONHECIDO";
 
