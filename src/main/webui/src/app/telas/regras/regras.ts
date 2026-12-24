@@ -1,22 +1,46 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
+import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
+import { InputText } from 'primeng/inputtext';
 import { Listbox } from 'primeng/listbox';
+import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
 import { Splitter } from 'primeng/splitter';
 import { TabsModule } from 'primeng/tabs';
+import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
 
 import { Api } from '../../api/api';
-import { listarConjuntos, obterVersao } from '../../api/functions';
+import {
+  listarConjuntos,
+  listarVersoes,
+  obterVersao,
+  salvarVersao,
+  validarRegras,
+} from '../../api/functions';
+import { Versao } from '../../api/models';
+import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando, Erro } from '../../compartilhado/estado';
+import { instante } from '../../compartilhado/formatos';
+import { distribuir, ProblemaDoItem, Validacao } from './blocos/problemas';
 import { Alteracao, Edicao, ItemEditado, Layout } from './edicao';
 import { EditorBlocos } from './editor-blocos';
+import { Historico } from './historico';
 import { ConjuntoRegras, Item, TipoItem, TIPOS } from './modelo';
 import { TEXTOS } from './modelos';
 import { ComSaida } from './saida';
+
+const ESPERA_PARA_VALIDAR = 400;
 
 @Component({
   selector: 'app-regras',
@@ -27,7 +51,10 @@ import { ComSaida } from './saida';
     EditorBlocos,
     Erro,
     FormsModule,
+    Historico,
+    InputText,
     Listbox,
+    Message,
     Select,
     Splitter,
     TabsModule,
@@ -40,6 +67,7 @@ import { ComSaida } from './saida';
 export class Regras implements ComSaida {
   private readonly api = inject(Api);
   private readonly confirmacao = inject(ConfirmationService);
+  private readonly destruicao = inject(DestroyRef);
 
   protected readonly tipos = TIPOS;
   protected readonly textos = TEXTOS;
@@ -48,27 +76,24 @@ export class Regras implements ComSaida {
   protected readonly conjuntoId = linkedSignal<string | undefined>(() =>
     this.conjuntos.hasValue() ? this.conjuntos.value()[0]?.id : undefined,
   );
-  private readonly aberto = computed(() =>
-    this.conjuntos.hasValue()
-      ? this.conjuntos.value().find((c) => c.id === this.conjuntoId())
-      : undefined,
-  );
+  /** A versão atual do conjunto. O número vem do servidor: outra janela pode ter salvado. */
   protected readonly versao = rxResource({
-    params: () => {
-      const conjunto = this.aberto();
-      return conjunto && { id: conjunto.id, numero: conjunto.versaoAtual.numero };
-    },
-    stream: ({ params }) => this.api.invoke(obterVersao, params),
+    params: () => this.conjuntoId(),
+    stream: ({ params: id }) =>
+      this.api
+        .invoke(listarVersoes, { id })
+        .pipe(switchMap(([atual]) => this.api.invoke(obterVersao, { id, numero: atual.numero }))),
   });
-  protected readonly edicao = linkedSignal<Edicao | undefined>(() => {
-    if (!this.versao.hasValue()) {
-      return undefined;
-    }
-    const { numero, regras, layout } = this.versao.value();
-    return new Edicao(numero, regras as ConjuntoRegras, layout as Layout | undefined);
-  });
+  protected readonly edicao = linkedSignal<Edicao | undefined>(() =>
+    this.versao.hasValue() ? edicaoDe(this.versao.value()) : undefined,
+  );
+  /** Versão antiga, só para leitura. A edição continua guardada enquanto ela está na tela. */
+  protected readonly antiga = linkedSignal<
+    Edicao | undefined,
+    { edicao: Edicao; descricao: string } | undefined
+  >({ source: this.edicao, computation: () => undefined });
   /** O que está na tela. */
-  protected readonly visivel = computed(() => this.edicao());
+  protected readonly visivel = computed(() => this.antiga()?.edicao ?? this.edicao());
 
   protected readonly tipo = signal<TipoItem>('regras');
   /** Item escolhido em cada aba. Sem escolha, vale o primeiro. */
@@ -84,15 +109,155 @@ export class Regras implements ComSaida {
     this.itens().findIndex((i) => i.chave === this.atual()?.chave),
   );
   protected readonly opcoes = computed(() =>
-    this.itens().map(({ chave, json }) => {
+    this.itens().map((item) => {
+      const { chave, json } = item;
       const nome = ('nome' in json && json.nome) || json.id || '(sem id)';
       const detalhes = [
         ...(nome === json.id ? [] : [json.id]),
         ...('ativa' in json && json.ativa === false ? ['inativa'] : []),
       ];
-      return { chave, nome, detalhe: detalhes.join(' · ') };
+      const erro = this.temErro(item);
+      return {
+        chave,
+        nome,
+        detalhe: detalhes.join(' · '),
+        erro,
+        rotulo: nome + (erro ? ', com erro' : ''),
+      };
     }),
   );
+
+  private readonly validacao = toSignal(
+    toObservable(computed(() => this.edicao()?.conjunto())).pipe(
+      debounceTime(ESPERA_PARA_VALIDAR),
+      switchMap((conjunto) => (conjunto ? this.validar(conjunto) : of(undefined))),
+    ),
+  );
+  protected readonly falhaAoValidar = computed(() => {
+    const validacao = this.validacao();
+    return validacao && 'erro' in validacao ? mensagemDeErro(validacao.erro) : undefined;
+  });
+  protected readonly problemasGerais = computed(() => {
+    const validacao = this.validacao();
+    return validacao && 'gerais' in validacao ? validacao.gerais : [];
+  });
+  /** Quantos problemas impedem salvar. */
+  protected readonly impedimentos = computed(() => {
+    const validacao = this.validacao();
+    const locais = TIPOS.flatMap((t) => this.edicao()?.itens(t) ?? []).map(
+      (i) => i.problemas.length,
+    );
+    return locais.reduce(
+      (soma, n) => soma + n,
+      validacao && 'erros' in validacao ? validacao.erros : 0,
+    );
+  });
+  /** Itens com erro em cada aba. */
+  protected readonly comErro = computed(
+    () =>
+      Object.fromEntries(
+        TIPOS.map((t) => [
+          t,
+          (this.visivel()?.itens(t) ?? []).filter((i) => this.temErro(i)).length,
+        ]),
+      ) as Record<TipoItem, number>,
+  );
+
+  protected readonly comentario = signal('');
+  protected readonly salvando = signal(false);
+  protected readonly aviso = signal<{ texto: string; erro: boolean } | undefined>(undefined);
+  protected readonly historico = signal(false);
+
+  private validar(conjunto: ConjuntoRegras) {
+    const chaves = untracked(
+      () =>
+        Object.fromEntries(
+          TIPOS.map((t) => [t, (this.edicao()?.itens(t) ?? []).map((i) => i.chave)]),
+        ) as Record<TipoItem, number[]>,
+    );
+    return this.api.invoke(validarRegras, { body: conjunto }).pipe(
+      map(({ problemas }): Validacao => distribuir(problemas, chaves)),
+      catchError((erro: unknown) => of<Validacao>({ erro })),
+    );
+  }
+
+  protected problemasDe(item: ItemEditado): readonly ProblemaDoItem[] {
+    const validacao = this.validacao();
+    return (validacao && 'porItem' in validacao && validacao.porItem.get(item.chave)) || [];
+  }
+
+  private temErro(item: ItemEditado): boolean {
+    return item.problemas.length > 0 || this.problemasDe(item).some((p) => !p.aviso);
+  }
+
+  protected salvar(): void {
+    const [edicao, id] = [this.edicao(), this.conjuntoId()];
+    if (!edicao || !id || this.salvando()) {
+      return;
+    }
+    const conjunto = edicao.conjunto();
+    const comentario = this.comentario().trim();
+    this.salvando.set(true);
+    this.aviso.set(undefined);
+    this.api
+      .invoke(salvarVersao, {
+        id,
+        body: {
+          versaoBase: edicao.numero(),
+          regras: conjunto,
+          layout: edicao.layout(),
+          ...(comentario ? { comentario } : {}),
+        },
+      })
+      .pipe(takeUntilDestroyed(this.destruicao))
+      .subscribe({
+        next: ({ numero }) => {
+          edicao.salva(numero, conjunto);
+          this.salvando.set(false);
+          this.comentario.set('');
+          this.aviso.set({ texto: `Versão ${numero} salva.`, erro: false });
+        },
+        error: (e: unknown) => {
+          this.salvando.set(false);
+          this.aviso.set({ texto: mensagemDeErro(e), erro: true });
+        },
+      });
+  }
+
+  protected abrirVersao(numero: number): void {
+    const id = this.conjuntoId();
+    this.historico.set(false);
+    this.aviso.set(undefined);
+    if (!id || numero === this.edicao()?.numero()) {
+      this.antiga.set(undefined);
+      return;
+    }
+    this.api
+      .invoke(obterVersao, { id, numero })
+      .pipe(takeUntilDestroyed(this.destruicao))
+      .subscribe({
+        next: (versao) => {
+          if (id === this.conjuntoId()) {
+            this.antiga.set({
+              edicao: edicaoDe(versao),
+              descricao: `Versão ${numero}, de ${instante(versao.criadoEm)}, só para leitura.`,
+            });
+          }
+        },
+        error: (e: unknown) => this.aviso.set({ texto: mensagemDeErro(e), erro: true }),
+      });
+  }
+
+  /** Traz a versão aberta para a edição. Só vira uma versão nova ao salvar. */
+  protected async usarVersao(antiga: Edicao): Promise<void> {
+    const edicao = this.edicao();
+    if (!edicao || (edicao.mudou() && !(await this.confirmarDescarte()))) {
+      return;
+    }
+    // Uma versão mais nova que a da edição, salva em outra janela, passa a ser a base.
+    const base = antiga.numero() > edicao.numero() ? antiga : edicao;
+    this.edicao.set(new Edicao(base.numero(), base.original(), antiga.layout(), antiga.original()));
+  }
 
   protected escolher(chave: number | null): void {
     this.escolhas.update((e) => ({ ...e, [this.tipo()]: chave }));
@@ -133,7 +298,7 @@ export class Regras implements ComSaida {
 
   protected async descartar(): Promise<void> {
     if (await this.confirmarDescarte()) {
-      this.conjuntos.reload();
+      this.aviso.set(undefined);
       this.versao.reload();
     }
   }
@@ -171,4 +336,8 @@ export class Regras implements ComSaida {
       }),
     );
   }
+}
+
+function edicaoDe({ numero, regras, layout }: Versao): Edicao {
+  return new Edicao(numero, regras as ConjuntoRegras, layout as Layout | undefined);
 }

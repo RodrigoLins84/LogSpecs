@@ -40,3 +40,7 @@ app-editor-blocos {
 .escolha {
   padding: 1rem;
 }
+
+.erros {
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+}

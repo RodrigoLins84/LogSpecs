@@ -12,20 +12,74 @@
           ariaLabel="Conjunto de regras"
         />
       }
-      <span class="discreto">Versão {{ e.numero() }}</span>
-      @if (e.mudou()) {
-        <span role="status">Mudanças não salvas</span>
+      <p-button
+        [label]="'Versão ' + e.numero()"
+        icon="pi pi-history"
+        severity="secondary"
+        [text]="true"
+        [ariaLabel]="'Versão ' + e.numero() + '. Abrir o histórico'"
+        (onClick)="historico.set(true)"
+      />
+      @if (e.mudou() && !antiga()) {
+        <span role="status">
+          @if (impedimentos(); as n) {
+            {{ n === 1 ? '1 problema impede' : n + ' problemas impedem' }} salvar
+          } @else {
+            Mudanças não salvas
+          }
+        </span>
+        <input
+          pInputText
+          [(ngModel)]="comentario"
+          maxlength="200"
+          placeholder="Comentário, opcional"
+          aria-label="Comentário da versão"
+        />
         <p-button
           label="Descartar"
           icon="pi pi-undo"
           severity="secondary"
           [outlined]="true"
+          [disabled]="salvando()"
           (onClick)="descartar()"
+        />
+      }
+      @if (!antiga()) {
+        <p-button
+          label="Salvar"
+          icon="pi pi-save"
+          [loading]="salvando()"
+          [disabled]="!e.mudou() || impedimentos() > 0"
+          (onClick)="salvar()"
         />
       }
     </div>
   }
 </div>
+
+@if (aviso(); as a) {
+  <p-message [severity]="a.erro ? 'error' : 'success'" [text]="a.texto" />
+}
+@if (falhaAoValidar(); as falha) {
+  <p-message severity="warn">Não foi possível validar as regras. {{ falha }}</p-message>
+}
+@for (p of problemasGerais(); track $index) {
+  <p-message [severity]="p.aviso ? 'warn' : 'error'">{{ p.caminho }}: {{ p.mensagem }}</p-message>
+}
+@if (antiga(); as a) {
+  <p-message severity="info">
+    <span class="acoes">
+      {{ a.descricao }}
+      <p-button label="Usar esta versão" size="small" (onClick)="usarVersao(a.edicao)" />
+      <p-button
+        label="Voltar à edição"
+        size="small"
+        severity="secondary"
+        (onClick)="antiga.set(undefined)"
+      />
+    </span>
+  </p-message>
+}
 
 @if (conjuntos.error(); as erro) {
   <app-erro [erro]="erro" (tentar)="conjuntos.reload()" />
@@ -37,7 +91,12 @@
   <p-tabs [value]="tipo()" (valueChange)="abrirAba($event)">
     <p-tablist>
       @for (t of tipos; track t) {
-        <p-tab [value]="t">{{ textos[t].aba }}</p-tab>
+        <p-tab [value]="t">
+          {{ textos[t].aba }}
+          @if (comErro()[t]; as n) {
+            <span class="erros">({{ n }} com erro)</span>
+          }
+        </p-tab>
       }
     </p-tablist>
   </p-tabs>
@@ -49,45 +108,52 @@
   >
     <ng-template #panel>
       <section class="lista" [attr.aria-label]="textos[tipo()].aba">
-        <div class="botoes">
-          @for (c of textos[tipo()].criar; track c.botao) {
-            <p-button [label]="c.botao" icon="pi pi-plus" size="small" (onClick)="criar(c.json)" />
-          }
-          @if (atual(); as i) {
-            <p-button
-              icon="pi pi-arrow-up"
-              size="small"
-              severity="secondary"
-              [text]="true"
-              ariaLabel="Subir na lista"
-              [disabled]="posicao() === 0"
-              (onClick)="mover(i, -1)"
-            />
-            <p-button
-              icon="pi pi-arrow-down"
-              size="small"
-              severity="secondary"
-              [text]="true"
-              ariaLabel="Descer na lista"
-              [disabled]="posicao() === itens().length - 1"
-              (onClick)="mover(i, 1)"
-            />
-            <p-button
-              icon="pi pi-trash"
-              size="small"
-              severity="danger"
-              [text]="true"
-              ariaLabel="Excluir o item aberto"
-              (onClick)="excluir(i)"
-            />
-          }
-        </div>
+        @if (!antiga()) {
+          <div class="botoes">
+            @for (c of textos[tipo()].criar; track c.botao) {
+              <p-button
+                [label]="c.botao"
+                icon="pi pi-plus"
+                size="small"
+                (onClick)="criar(c.json)"
+              />
+            }
+            @if (atual(); as i) {
+              <p-button
+                icon="pi pi-arrow-up"
+                size="small"
+                severity="secondary"
+                [text]="true"
+                ariaLabel="Subir na lista"
+                [disabled]="posicao() === 0"
+                (onClick)="mover(i, -1)"
+              />
+              <p-button
+                icon="pi pi-arrow-down"
+                size="small"
+                severity="secondary"
+                [text]="true"
+                ariaLabel="Descer na lista"
+                [disabled]="posicao() === itens().length - 1"
+                (onClick)="mover(i, 1)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                size="small"
+                severity="danger"
+                [text]="true"
+                ariaLabel="Excluir o item aberto"
+                (onClick)="excluir(i)"
+              />
+            }
+          </div>
+        }
         @if (itens().length === 0) {
           <p class="discreto">{{ textos[tipo()].vazio }}</p>
         } @else {
           <p-listbox
             [options]="opcoes()"
-            optionLabel="nome"
+            optionLabel="rotulo"
             optionValue="chave"
             [ngModel]="atual()?.chave"
             (ngModelChange)="escolher($event)"
@@ -97,7 +163,12 @@
           >
             <ng-template #item let-o>
               <span class="opcao">
-                <span>{{ o.nome }}</span>
+                <span>
+                  @if (o.erro) {
+                    <i class="pi pi-times-circle erros" aria-hidden="true"></i>
+                  }
+                  {{ o.nome }}
+                </span>
                 <span class="discreto">{{ o.detalhe }}</span>
               </span>
             </ng-template>
@@ -108,7 +179,13 @@
     <ng-template #panel>
       <!-- Um editor por item: a chave nunca se repete, nem entre versões. -->
       @for (i of atual() ? [atual()!] : []; track i.chave) {
-        <app-editor-blocos [item]="i" [conjunto]="v.conjunto()" (alterado)="alterar(i, $event)" />
+        <app-editor-blocos
+          [item]="i"
+          [conjunto]="v.conjunto()"
+          [problemas]="antiga() ? [] : problemasDe(i)"
+          [somenteLeitura]="!!antiga()"
+          (alterado)="alterar(i, $event)"
+        />
       } @empty {
         <p class="escolha discreto">Escolha ou crie um item na lista.</p>
       }
@@ -118,4 +195,12 @@
   <app-carregando />
 }
 
+@if (historico()) {
+  <app-historico
+    [conjuntoId]="conjuntoId()!"
+    [aberta]="visivel()!.numero()"
+    (abrir)="abrirVersao($event)"
+    (fechar)="historico.set(false)"
+  />
+}
 <p-confirmdialog />

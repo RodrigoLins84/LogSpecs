@@ -31,12 +31,14 @@ let ultimaChave = 0;
 
 /** Um conjunto de regras em edição, a partir de uma versão salva. */
 export class Edicao {
-  private readonly original;
   private readonly base;
   private readonly listas;
 
   /** Número da versão de que a edição partiu. */
   readonly numero;
+
+  /** A versão salva de que a edição partiu. */
+  readonly original;
 
   /** O JSON a validar e salvar. Só muda quando o conteúdo muda. */
   readonly conjunto;
