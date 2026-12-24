@@ -70,6 +70,13 @@ describe('PainelTeste', () => {
     await atualizar();
   });
 
+  /** Para os testes que não olham o resultado: o pedido sai sozinho depois da espera. */
+  async function responderAoTeste(): Promise<void> {
+    await atualizar(450);
+    http.expectOne('/api/regras/testar').flush(resultado('a'));
+    await atualizar();
+  }
+
   afterEach(() => http.verify());
 
   it('traz as linhas não reconhecidas da análise concluída mais nova', async () => {
@@ -86,10 +93,12 @@ describe('PainelTeste', () => {
     expect(tela.componentInstance.texto()).toBe('a\nb');
     expect(texto()).toContain('Vieram os primeiros 2 de 9 eventos.');
     expect(document.querySelector('[role=dialog]')).toBeNull();
+    await responderAoTeste();
   });
 
   it('avisa quando não há eventos e mantém as linhas do painel', async () => {
     tela.componentRef.setInput('texto', 'minha linha');
+    await responderAoTeste();
     await clicar('Trazer de uma análise');
     http.expectOne('/api/analises').flush([analise('nova', 'CONCLUIDA')]);
     await atualizar();

@@ -192,7 +192,7 @@ export class EditorBlocos {
       collapse: false,
       comments: false,
       trashcan: false,
-      zoom: { controls: true, wheel: false, startScale: 0.9, minScale: 0.4, maxScale: 2 },
+      zoom: { controls: true, wheel: false, startScale: 0.8, minScale: 0.4, maxScale: 2 },
       move: { scrollbars: true, drag: true, wheel: true },
     });
     definirContexto(workspace, () => this.conjunto());

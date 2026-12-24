@@ -107,6 +107,7 @@ export type Medida = Required<
       min-width: 0;
     }
     section {
+      position: relative;
       display: flex;
       flex: 1;
       flex-direction: column;

@@ -12,6 +12,8 @@
 }
 
 .lista {
+  /* Sem isto, os textos ocultos do PrimeNG escapam da rolagem e esticam a página. */
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
