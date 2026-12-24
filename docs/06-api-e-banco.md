@@ -2,9 +2,19 @@
 
 ## Banco
 
-`contracts/banco.sql` é a migração `V1`. Mudanças posteriores entram como novas migrações do Flyway. Os eventos são gravados em lotes de 1.000.
+`contracts/banco.sql` é a migração `V1`. Mudanças posteriores entram como novas migrações do Flyway. Os eventos são gravados em lotes de 1.000, em uma transação por análise: ou fica o resultado inteiro, ou nada.
+
+A `V2` acrescenta `analise.relatorio_texto` e `evento.linhas` (os números das linhas do grupo), troca `analise.relatorio` para `json`, que guarda a ordem das distribuições, e `ocorrencias_perdidas` para `bigint`.
+
+`evento.texto` tem uma linha por linha do log, sem o cabeçalho do syslog, na ordem de `evento.linhas`.
 
 Salvar regras cria sempre uma versão nova. Uma análise aponta para a versão usada, então resultados antigos continuam explicáveis.
+
+O nome do conjunto é o campo `nome` das regras. Salvar com outro nome renomeia o conjunto. Se não houver nenhum conjunto ao iniciar, o aplicativo cria o de `examples/orangepi.regras.json`.
+
+## Fila
+
+As análises rodam uma por vez, na ordem de chegada. A fila é a própria tabela `analise`. Ao iniciar, as que estavam em `PROCESSANDO` viram `FALHOU`, com o motivo, e as que estavam em `NA_FILA` continuam na fila.
 
 ## API
 
@@ -12,27 +22,28 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado a par
 
 | Método e caminho | Função |
 |---|---|
-| `GET /conjuntos` · `POST /conjuntos` | Lista e cria conjuntos |
+| `GET /conjuntos` · `POST /conjuntos` | Lista e cria conjuntos. Criar já grava a versão 1 |
 | `GET /conjuntos/{id}/versoes` · `GET /conjuntos/{id}/versoes/{n}` | Histórico |
 | `POST /conjuntos/{id}/versoes` | Salva nova versão. Recebe `versaoBase`; responde 409 se ela não for a atual |
-| `POST /regras/validar` | Valida sem salvar |
-| `POST /regras/testar` | Aplica regras a até 500 linhas; devolve eventos, campos com posição e regra vencedora |
-| `POST /regras/sugerir-heartbeat` | Intervalo e tolerância sugeridos para uma regra em uma análise |
+| `POST /regras/validar` | Valida sem salvar. O corpo é o próprio JSON de regras; responde 200 mesmo com erros |
+| `POST /regras/testar` | Aplica regras a até 500 linhas; devolve eventos, campos, regra vencedora e `destaques`: a posição de cada campo na linha já sem cores ANSI, em unidades UTF-16 |
+| `POST /regras/sugerir-heartbeat` | Intervalo e tolerância sugeridos para uma regra em uma análise. Responde 422 se não houver repetições suficientes |
 | `POST /analises` | Envio `multipart`: arquivos, versão das regras, data de referência. Responde 202 |
-| `GET /analises` · `GET /analises/{id}` · `DELETE /analises/{id}` | Lista, situação e exclusão (apaga também os arquivos) |
-| `POST /analises/{id}/reprocessar` | Nova análise dos mesmos arquivos com outra versão das regras |
-| `GET /analises/{id}/eventos` | Página com filtros: severidade, categoria, regra, processo, período, texto, só não reconhecidos |
+| `GET /analises` · `GET /analises/{id}` · `DELETE /analises/{id}` | Lista, situação e exclusão. Os arquivos saem com a última análise que os usa. Excluir uma análise em `PROCESSANDO` responde 409 |
+| `POST /analises/{id}/reprocessar` | Nova análise dos mesmos arquivos com outra versão das regras. Os arquivos são compartilhados, não copiados |
+| `GET /analises/{id}/eventos` | Página com filtros: severidade, categoria, regra, processo, período, texto, só não reconhecidos. `pagina` a partir de 0 e `tamanho` de 1 a 200 |
 | `GET /analises/{id}/eventos/{eventoId}` | Detalhe com todas as linhas do grupo |
 | `GET /analises/{id}/relatorio` | Relatório compacto; `?formato=texto` para a versão em texto |
-| `GET /analises/{id}/heartbeats` | Ocorrências e falhas para a linha do tempo |
+| `GET /analises/{id}/heartbeats` | Para a linha do tempo: por série, primeira e última ocorrência, quantidade e falhas |
 | `POST /analises/{id}/relatorio-descritivo` | Gera com o modelo |
 | `GET /assistente/modelos` · `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Conexão com o LM Studio |
 | `POST /assistente/explicar` · `POST /assistente/sugerir-regra` | Funções 1 e 2 |
 
-Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver validação.
+Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver validação. Campo desconhecido ou repetido no pedido é erro. As consultas de resultado respondem 409 enquanto a análise não estiver `CONCLUIDA`.
 
 ## Cuidados
 
 - Nome do arquivo enviado é só rótulo. No disco, o nome é um UUID, dentro de `dados/arquivos`.
-- O limite de 200 MB vale também para o conteúdo descompactado do `.gz`, multiplicado por 10.
+- O limite de 200 MB vale também para o conteúdo descompactado do `.gz`, multiplicado por 10. O conteúdo é contado durante a leitura e nunca vai para o disco.
+- Um envio pode ter até 1 GB, somando os arquivos. Acima disso o servidor corta a conexão com 413, sem Problem Details. Uma linha com mais de 1 MB é recusada: na análise, ela ficaria inteira na memória.
 - O endereço do LM Studio aceita só `http` e `https`, sem seguir redirecionamentos.

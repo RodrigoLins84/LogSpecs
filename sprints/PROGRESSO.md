@@ -7,7 +7,7 @@
 | 2 | Motor: validação e aplicação das regras | concluído | 23/12/2026 | Sem pendências. Até o sprint 3, as linhas de stack trace e de falha do kernel saem como `NAO_RECONHECIDO`, uma a uma. Decisões D18 a D22 |
 | 3 | Motor: agrupamento de linhas | concluído | 23/12/2026 | Sem pendências. `grupos`, `porRegra` e `porSeveridade` iguais ao esperado. O log real não tem stack trace nem falha do kernel: esses casos só foram testados com o exemplo e com logs montados. Decisões D23 a D26 |
 | 4 | Motor: heartbeats, rajadas e relatório compacto | concluído | 23/12/2026 | Sem pendências. Saída idêntica ao esperado; 1 milhão de linhas com `-Xmx1g`. O sprint 5 precisa de uma migração para gravar o relatório em texto (D30). Decisões D27 a D31 |
-| 5 | API e persistência | pendente | | |
+| 5 | API e persistência | concluído | 23/12/2026 | Sem pendências nos critérios. No jar com `-Xmx1g`, 1 milhão de linhas em 33 s. Para o sprint 6: no OpenAPI, os campos das respostas não estão marcados como obrigatórios, então o cliente TypeScript os geraria como opcionais. A migração `V2` ainda não rodou no banco de `dados/postgres`; ela roda sozinha no próximo início. Decisões D32 a D38 |
 | 6 | Interface: análises e resultados | pendente | | |
 | 7 | Editor de blocos | pendente | | |
 | 8 | Teste ao vivo das regras | pendente | | |

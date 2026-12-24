@@ -33,6 +33,13 @@
 | D29 | Listas do relatório com no máximo 1.000 itens, e o que faltou em `cortados` | Um log grande pode ter centenas de milhares de não reconhecidos. Nada é cortado em silêncio |
 | D30 | O relatório em texto é gerado ao fim da análise, a partir do resultado em memória | O JSON esperado não tem as frases das regras `listar`. No sprint 5, o texto precisa ser gravado com a análise, em uma migração nova |
 | D31 | `analisar` roda antes de iniciar o Quarkus | O Flyway e o banco iniciariam junto com o aplicativo, e a linha de comando não precisa deles |
+| D32 | O nome do conjunto é o `nome` do JSON de regras | Dois nomes poderiam se contradizer, e o JSON é o que vale |
+| D33 | A tabela `analise` é a fila; no reinício, só as `PROCESSANDO` falham | As que estavam em `NA_FILA` não chegaram a começar, e os arquivos estão no disco |
+| D34 | Uma transação por análise, com JDBC para os eventos | Uma falha não deixa resultado pela metade. O Hibernate não agrupa inserções em tabelas com `identity` |
+| D35 | Análises reprocessadas compartilham os arquivos | Não copia centenas de MB. O arquivo sai do disco com a última análise que o usa |
+| D36 | `GET /heartbeats` traz o resumo de cada série, não cada ocorrência | Basta para a linha do tempo. A lista completa passaria de 10 MB em um log grande |
+| D37 | Linha com mais de 1 MB é recusada no envio | Um `.gz` pequeno com uma linha de 2 GB passaria pelo limite de tamanho e esgotaria a memória |
+| D38 | O caractere nulo vira `�` na limpeza do motor | O PostgreSQL não o aceita, e ele é comum em logs depois de uma queda de energia. Nas regras, é erro de validação |
 
 ## Pontos de atenção
 
