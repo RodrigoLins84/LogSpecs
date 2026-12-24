@@ -43,12 +43,16 @@ public final class VigiaHeartbeats {
         return vigiados.stream().flatMap(v -> v.falhas(log).stream()).toList();
     }
 
-    /** O nome do campo não pode ter ponto, então {@code campo.host} não se confunde com outra variável. */
-    private static Map<String, String> chave(Heartbeat heartbeat, Evento evento) {
+    /**
+     * Identifica uma série. Campos ausentes do evento ficam de fora.
+     *
+     * <p>O nome do campo não pode ter ponto, então {@code campo.host} não se confunde com outra variável.
+     */
+    public static Map<String, String> chave(List<String> campos, String host, Map<String, String> valores) {
         Map<String, String> chave = new LinkedHashMap<>();
-        chave.put(HOST, evento.registro().host());
-        for (String campo : heartbeat.chave()) {
-            String valor = evento.campos().get(campo);
+        chave.put(HOST, host);
+        for (String campo : campos) {
+            String valor = valores.get(campo);
             if (valor != null) {
                 chave.put(campo.equals(HOST) ? "campo." + HOST : campo, valor);
             }
@@ -80,7 +84,8 @@ public final class VigiaHeartbeats {
 
         void receber(Evento evento) {
             LocalDateTime horario = evento.registro().horario();
-            Serie serie = series.computeIfAbsent(chave(heartbeat, evento), c -> new Serie());
+            Serie serie = series.computeIfAbsent(
+                    chave(heartbeat.chave(), evento.registro().host(), evento.campos()), c -> new Serie());
             if (serie.ultima == null) {
                 serie.menor = horario;
                 serie.maior = horario;

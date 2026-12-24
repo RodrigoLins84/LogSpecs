@@ -52,6 +52,15 @@ final class Parametros {
         throw ErroApi.pedidoInvalido("\"" + nome + "\" precisa ser um número de " + minimo + " a " + maximo);
     }
 
+    /** @return falso se o parâmetro não vier */
+    static boolean logico(String nome, String valor) {
+        return switch (valor == null ? "" : valor) {
+            case "true" -> true;
+            case "false", "" -> false;
+            default -> throw ErroApi.pedidoInvalido("\"" + nome + "\" precisa ser true ou false");
+        };
+    }
+
     private static String exigir(String nome, String valor) {
         if (valor == null || valor.isBlank()) {
             throw ErroApi.pedidoInvalido("Falta o campo \"" + nome + "\"");
