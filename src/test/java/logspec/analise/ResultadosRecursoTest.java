@@ -145,6 +145,51 @@ class ResultadosRecursoTest {
     }
 
     @Test
+    void naoReconhecidosFicamJuntosQuandoSoOsNumerosMudam() {
+        String id = analisar(versao, """
+                Sep  7 10:00:00 h ntpd[1]: porta 80 fechada
+                Sep  7 10:00:01 h ntpd[1]: erro: disco 1 cheio
+                Sep  7 10:00:02 h ntpd[2]: porta 8080 fechada
+                Sep  7 10:00:03 h ntpd[2]: message repeated 3 times: [ porta 22 fechada]
+                Sep  7 10:00:04 h outro: porta 80 fechada
+                """.getBytes(StandardCharsets.UTF_8));
+        String endereco = "/api/analises/" + id + "/nao-reconhecidos";
+
+        int exemplo = given().get(endereco).then().statusCode(200)
+                .body("total", equalTo(3))
+                .body("itens.mensagem", contains("porta # fechada", "erro: disco # cheio", "porta # fechada"))
+                .body("itens.processo", contains("ntpd", "ntpd", "outro"))
+                .body("itens.eventos", contains(3, 1, 1))
+                .body("itens.ocorrencias", contains(5, 1, 1))
+                .body("itens[0].primeira", equalTo("2026-09-07T10:00:00"))
+                .body("itens[0].ultima", equalTo("2026-09-07T10:00:03"))
+                .extract().path("itens[0].exemploId");
+        given().get("/api/analises/" + id + "/eventos/" + exemplo).then().body("evento.linha", equalTo(1));
+        given().get(endereco + "?tamanho=2&pagina=1").then().body("itens", hasSize(1)).body("total", equalTo(3));
+        given().get(endereco + "?tamanho=2&pagina=9").then().body("itens", hasSize(0)).body("total", equalTo(3));
+        given().get(endereco + "?tamanho=201").then().statusCode(400);
+    }
+
+    @Test
+    void naoReconhecidosTrazemASeveridadeMaisGrave() {
+        String id = analisar(versao, """
+                Sep  7 10:00:00 h NetworkManager[1]: <info>  [1.1] sinal 10
+                Sep  7 10:00:01 h NetworkManager[1]: <warn>  [1.2] sinal 20
+                Sep  7 10:00:02 h NetworkManager[1]: <info>  [1.3] sinal 30
+                """.getBytes(StandardCharsets.UTF_8));
+        given().get("/api/analises/" + id + "/nao-reconhecidos").then()
+                .body("itens.mensagem", contains("sinal #")).body("itens.severidade", contains("AVISO"));
+    }
+
+    @Test
+    void naoReconhecidosDoExemplo() {
+        consultar("/nao-reconhecidos").body("total", equalTo(2))
+                .body("itens.processo", contains("sshd", "NetworkManager"))
+                .body("itens.severidade", contains("INFO", "AVISO"))
+                .body("itens[0].ocorrencias", equalTo(3));
+    }
+
+    @Test
     void detalheTrazTodasAsLinhasDoGrupo() {
         int id = consultar("/eventos?regra=excecao_java").extract().path("itens[0].id");
 
@@ -201,7 +246,7 @@ class ResultadosRecursoTest {
         try (var conexao = banco.getConnection(); var comando = conexao.createStatement()) {
             comando.execute("update analise set situacao = 'FALHOU' where id = '" + id + "'");
         }
-        for (String consulta : List.of("/eventos", "/relatorio", "/heartbeats")) {
+        for (String consulta : List.of("/eventos", "/nao-reconhecidos", "/relatorio", "/heartbeats")) {
             given().get("/api/analises/" + id + consulta).then().statusCode(409);
             given().get("/api/analises/" + UUID.randomUUID() + consulta).then().statusCode(404);
         }

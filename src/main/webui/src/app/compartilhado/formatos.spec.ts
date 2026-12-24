@@ -25,6 +25,10 @@ describe('formatos', () => {
     );
   });
 
+  it('mostra um horário só quando o período não tem duração', () => {
+    expect(periodoDoLog('2026-09-07T21:40:01', '2026-09-07T21:40:01')).toBe('07/09/2026 21:40:01');
+  });
+
   it('mede distâncias sem saltos de horário de verão', () => {
     expect(posicaoNoTempo('2018-11-04T01:00:00') - posicaoNoTempo('2018-11-03T23:00:00')).toBe(
       2 * 3_600_000,

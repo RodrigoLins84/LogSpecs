@@ -21,7 +21,7 @@ h2 {
   font-size: 1.15rem;
 }
 
-a:not(.p-button) {
+main a:not(.p-button) {
   /* A cor primária do tema é clara demais para texto sobre fundo branco. */
   color: light-dark(var(--p-primary-700), var(--p-primary-400));
 }

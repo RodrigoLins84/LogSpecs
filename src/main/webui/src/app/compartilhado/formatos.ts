@@ -20,9 +20,12 @@ export function horarioDoLog(valor: string): string {
   return partes ? `${partes[3]}/${partes[2]}/${partes[1]} ${partes[4]}` : valor;
 }
 
-/** Sem repetir a data quando o período cabe em um dia. */
+/** Sem repetir a data quando o período cabe em um dia, nem o horário quando é um só. */
 export function periodoDoLog(de: string, ate: string): string {
   const [inicio, fim] = [horarioDoLog(de), horarioDoLog(ate)];
+  if (inicio === fim) {
+    return inicio;
+  }
   return inicio.slice(0, 10) === fim.slice(0, 10)
     ? `${inicio} a ${fim.slice(11)}`
     : `${inicio} a ${fim}`;

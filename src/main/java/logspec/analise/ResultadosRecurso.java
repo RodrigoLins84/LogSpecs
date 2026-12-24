@@ -86,6 +86,22 @@ public class ResultadosRecurso {
     }
 
     @GET
+    @Path("/nao-reconhecidos")
+    @Operation(operationId = "listarNaoReconhecidos",
+            summary = "Mensagens que nenhuma regra reconheceu, agrupadas, da mais frequente para a menos",
+            description = "Ficam juntas as do mesmo processo que só diferem nos números, trocados por #")
+    public ConsultaEventos.PaginaDeMensagens naoReconhecidos(@PathParam("id") UUID id,
+            @RestQuery @Parameter(description = "A partir de 0",
+                    schema = @Schema(type = SchemaType.INTEGER, defaultValue = "0")) String pagina,
+            @RestQuery @Parameter(description = "De 1 a 200",
+                    schema = @Schema(type = SchemaType.INTEGER, defaultValue = "50")) String tamanho) {
+        int numero = Parametros.inteiro("pagina", pagina, 0, 0, Integer.MAX_VALUE);
+        int quantidade = Parametros.inteiro("tamanho", tamanho, TAMANHO_PADRAO, 1, TAMANHO_MAXIMO);
+        concluida(id, a -> null);
+        return eventos.naoReconhecidos(id, numero, quantidade);
+    }
+
+    @GET
     @Path("/relatorio")
     @Produces({MediaType.APPLICATION_JSON, MediaType.TEXT_PLAIN})
     @Operation(operationId = "obterRelatorio", summary = "Relatório compacto, em JSON ou em texto")

@@ -33,6 +33,7 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `POST /analises/{id}/reprocessar` | Nova análise dos mesmos arquivos com outra versão das regras. Os arquivos são compartilhados, não copiados |
 | `GET /analises/{id}/eventos` | Página com filtros: severidade, categoria, regra, processo, período, texto, só não reconhecidos. `pagina` a partir de 0 e `tamanho` de 1 a 200 |
 | `GET /analises/{id}/eventos/{eventoId}` | Detalhe com todas as linhas do grupo |
+| `GET /analises/{id}/nao-reconhecidos` | Página de mensagens não reconhecidas, agrupadas por processo e com os números trocados por `#`, da mais frequente para a menos. Cada grupo aponta para um evento de exemplo |
 | `GET /analises/{id}/relatorio` | Relatório compacto; `?formato=texto` para a versão em texto |
 | `GET /analises/{id}/heartbeats` | Para a linha do tempo: por série, primeira e última ocorrência, quantidade e falhas |
 | `POST /analises/{id}/relatorio-descritivo` | Gera com o modelo |

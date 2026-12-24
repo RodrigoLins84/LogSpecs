@@ -7,3 +7,16 @@ window.matchMedia ??= (media: string) =>
     addListener: () => undefined,
     removeListener: () => undefined,
   }) as MediaQueryList;
+
+// Nem ResizeObserver, usado pelas abas.
+window.ResizeObserver ??= class {
+  observe(): void {
+    // O jsdom não calcula tamanhos.
+  }
+  unobserve(): void {
+    // Idem.
+  }
+  disconnect(): void {
+    // Idem.
+  }
+};

@@ -1,0 +1,114 @@
+import { Component, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Button } from 'primeng/button';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+
+import { Api } from '../../api/api';
+import { listarNaoReconhecidos } from '../../api/functions';
+import { PaginaDeMensagens } from '../../api/models';
+import { Carregando, Erro } from '../../compartilhado/estado';
+import { EtiquetaSeveridade } from '../../compartilhado/etiquetas';
+import { numero, periodoDoLog, quantidade } from '../../compartilhado/formatos';
+import { DetalheEvento } from './detalhe-evento';
+import { Nomes } from './nomes';
+
+@Component({
+  selector: 'app-nao-reconhecidos',
+  imports: [Button, Carregando, DetalheEvento, Erro, EtiquetaSeveridade, TableModule],
+  template: `
+    @if (pagina.error(); as erro) {
+      <app-erro [erro]="erro" (tentar)="pagina.reload()" />
+    } @else if (visivel()) {
+      @let p = visivel()!;
+      @if (p.total === 0) {
+        <p>As regras reconheceram todos os eventos.</p>
+      } @else {
+        <p class="discreto">
+          {{ quantidade(p.total, 'mensagem diferente', 'mensagens diferentes') }}, da mais frequente
+          para a menos. Cada número foi trocado por <code>#</code>.
+        </p>
+        <p-table
+          [value]="p.itens"
+          dataKey="exemploId"
+          size="small"
+          [lazy]="true"
+          [lazyLoadOnInit]="false"
+          [paginator]="p.total > 50"
+          [first]="posicao().primeiro"
+          [rows]="posicao().tamanho"
+          [rowsPerPageOptions]="[50, 100, 200]"
+          [totalRecords]="p.total"
+          [loading]="pagina.isLoading()"
+          (onLazyLoad)="paginar($event)"
+        >
+          <ng-template #header>
+            <tr>
+              <th scope="col">Ocorrências</th>
+              <th scope="col">Severidade</th>
+              <th scope="col">Processo</th>
+              <th scope="col">Mensagem</th>
+              <th scope="col">Período</th>
+              <th scope="col"><span class="p-hidden-accessible">Ações</span></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-m>
+            <tr>
+              <td>{{ numero(m.ocorrencias) }}</td>
+              <td><app-severidade [severidade]="m.severidade" /></td>
+              <td>{{ m.processo }}</td>
+              <td class="log">{{ m.mensagem }}</td>
+              <td>{{ periodoDoLog(m.primeira, m.ultima) }}</td>
+              <td>
+                <p-button
+                  label="Ver exemplo"
+                  size="small"
+                  [text]="true"
+                  [ariaLabel]="'Ver exemplo de ' + m.processo + ': ' + m.mensagem"
+                  (onClick)="detalhe().abrir(m.exemploId)"
+                />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    } @else {
+      <app-carregando />
+    }
+    <app-detalhe-evento [analiseId]="analiseId()" [nomes]="nomes()" />
+  `,
+})
+export class NaoReconhecidos {
+  private readonly api = inject(Api);
+  readonly analiseId = input.required<string>();
+  readonly nomes = input.required<Nomes>();
+  protected readonly detalhe = viewChild.required(DetalheEvento);
+
+  protected readonly numero = numero;
+  protected readonly quantidade = quantidade;
+  protected readonly periodoDoLog = periodoDoLog;
+
+  protected readonly posicao = signal({ primeiro: 0, tamanho: 50 });
+  protected readonly pagina = rxResource({
+    params: () => ({
+      id: this.analiseId(),
+      pagina: Math.floor(this.posicao().primeiro / this.posicao().tamanho),
+      tamanho: this.posicao().tamanho,
+    }),
+    stream: ({ params }) => this.api.invoke(listarNaoReconhecidos, params),
+  });
+  protected readonly visivel = linkedSignal<
+    PaginaDeMensagens | undefined,
+    PaginaDeMensagens | undefined
+  >({
+    source: () => (this.pagina.hasValue() ? this.pagina.value() : undefined),
+    computation: (nova, anterior) => nova ?? anterior?.value,
+  });
+
+  protected paginar(evento: TableLazyLoadEvent): void {
+    const nova = { primeiro: evento.first ?? 0, tamanho: evento.rows ?? 50 };
+    const atual = this.posicao();
+    if (nova.primeiro !== atual.primeiro || nova.tamanho !== atual.tamanho) {
+      this.posicao.set(nova);
+    }
+  }
+}

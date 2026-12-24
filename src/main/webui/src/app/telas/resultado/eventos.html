@@ -1,0 +1,183 @@
+<form class="filtros" (ngSubmit)="filtrar()" aria-label="Filtros dos eventos">
+  <div class="campo">
+    <span id="rotulo-severidade" class="rotulo">Severidade</span>
+    <p-multiselect
+      name="severidade"
+      ariaLabelledBy="rotulo-severidade"
+      [options]="$any(severidades)"
+      optionLabel="nome"
+      optionValue="valor"
+      placeholder="Todas"
+      [filter]="false"
+      [showToggleAll]="false"
+      [showHeader]="false"
+      [ngModel]="rascunho().severidade"
+      (ngModelChange)="mudar({ severidade: $event ?? [] })"
+    />
+  </div>
+  <div class="campo">
+    <span id="rotulo-regra" class="rotulo">Regra</span>
+    <p-select
+      name="regra"
+      ariaLabelledBy="rotulo-regra"
+      [options]="regras()"
+      optionLabel="nome"
+      optionValue="valor"
+      placeholder="Todas"
+      [showClear]="true"
+      [ngModel]="rascunho().regra"
+      (ngModelChange)="mudar({ regra: $event })"
+    />
+  </div>
+  <div class="campo">
+    <span id="rotulo-categoria" class="rotulo">Categoria</span>
+    <p-select
+      name="categoria"
+      ariaLabelledBy="rotulo-categoria"
+      [options]="nomes().categorias"
+      optionLabel="nome"
+      optionValue="valor"
+      placeholder="Todas"
+      [showClear]="true"
+      [ngModel]="rascunho().categoria"
+      (ngModelChange)="mudar({ categoria: $event })"
+    />
+  </div>
+  <div class="campo">
+    <label for="filtro-processo">Processo</label>
+    <input
+      pInputText
+      id="filtro-processo"
+      name="processo"
+      placeholder="Nome exato, como sshd"
+      [ngModel]="rascunho().processo"
+      (ngModelChange)="mudar({ processo: $event })"
+    />
+  </div>
+  <div class="campo">
+    <label for="filtro-de">De</label>
+    <input
+      pInputText
+      type="datetime-local"
+      step="1"
+      id="filtro-de"
+      name="de"
+      [ngModel]="rascunho().de"
+      (ngModelChange)="mudar({ de: $event })"
+    />
+  </div>
+  <div class="campo">
+    <label for="filtro-ate">Até</label>
+    <input
+      pInputText
+      type="datetime-local"
+      step="1"
+      id="filtro-ate"
+      name="ate"
+      [ngModel]="rascunho().ate"
+      (ngModelChange)="mudar({ ate: $event })"
+    />
+  </div>
+  <div class="campo largo">
+    <label for="filtro-texto">Texto em qualquer linha do evento</label>
+    <input
+      pInputText
+      id="filtro-texto"
+      name="texto"
+      [ngModel]="rascunho().texto"
+      (ngModelChange)="mudar({ texto: $event })"
+    />
+  </div>
+  <div class="marcar">
+    <p-checkbox
+      inputId="filtro-nao-reconhecidos"
+      name="naoReconhecidos"
+      [binary]="true"
+      [ngModel]="rascunho().naoReconhecidos"
+      (ngModelChange)="mudar({ naoReconhecidos: $event })"
+    />
+    <label for="filtro-nao-reconhecidos">Só não reconhecidos</label>
+  </div>
+  <div class="marcar">
+    <p-button type="submit" label="Filtrar" icon="pi pi-filter" />
+    <p-button
+      label="Limpar"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="!filtrando()"
+      (onClick)="limpar()"
+    />
+  </div>
+</form>
+
+@if (pagina.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="pagina.reload()" />
+} @else if (visivel()) {
+  @let p = visivel()!;
+  <p role="status" class="discreto">
+    {{ quantidade(p.total, 'evento', 'eventos') }}{{ filtrando() ? ' com estes filtros' : '' }}
+  </p>
+  @if (p.total > 0) {
+    <p-table
+      [value]="p.itens"
+      dataKey="id"
+      size="small"
+      [lazy]="true"
+      [lazyLoadOnInit]="false"
+      [paginator]="true"
+      [first]="posicao().primeiro"
+      [rows]="posicao().tamanho"
+      [rowsPerPageOptions]="[50, 100, 200]"
+      [totalRecords]="p.total"
+      [loading]="pagina.isLoading()"
+      (onLazyLoad)="paginar($event)"
+    >
+      <ng-template #header>
+        <tr>
+          <th scope="col">Horário</th>
+          <th scope="col">Severidade</th>
+          <th scope="col">Processo</th>
+          <th scope="col">Regra</th>
+          <th scope="col">Mensagem</th>
+          <th scope="col">Linhas</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-e>
+        <tr>
+          <td class="junto">{{ horarioDoLog(e.ocorridoEm) }}</td>
+          <td><app-severidade [severidade]="e.severidade" /></td>
+          <td>{{ e.processo }}</td>
+          <td>{{ e.regra ? nomes().regra(e.regra) : 'Não reconhecido' }}</td>
+          <td class="log">
+            {{ e.mensagem }}
+            @if (e.repeticoes > 1) {
+              <span class="discreto">(repetida {{ e.repeticoes }} vezes)</span>
+            }
+          </td>
+          <td class="junto">
+            <p-button
+              size="small"
+              [text]="true"
+              [label]="quantidade(e.quantidadeLinhas, 'linha', 'linhas')"
+              [ariaLabel]="
+                'Ver ' +
+                quantidade(e.quantidadeLinhas, 'linha', 'linhas') +
+                ' do evento de ' +
+                horarioDoLog(e.ocorridoEm)
+              "
+              (onClick)="detalhe().abrir(e.id)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  } @else {
+    <p>
+      {{ filtrando() ? 'Mude ou limpe os filtros para ver eventos.' : 'O log não tem eventos.' }}
+    </p>
+  }
+} @else {
+  <app-carregando />
+}
+
+<app-detalhe-evento [analiseId]="analiseId()" [nomes]="nomes()" />

@@ -1,0 +1,69 @@
+<h1>Resultado</h1>
+
+@if (analise.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="analise.reload()" />
+} @else if (!analise.hasValue()) {
+  <app-carregando />
+} @else {
+  @let a = analise.value();
+  @if (descricao(); as d) {
+    <p class="discreto">
+      {{ d.arquivos }} · {{ a.situacao === 'CONCLUIDA' ? d.periodo + ' · ' : '' }}{{ d.regras }}
+    </p>
+  }
+  @switch (a.situacao) {
+    @case ('NA_FILA') {
+      <app-carregando texto="Na fila. A análise começa quando a anterior terminar." />
+    }
+    @case ('PROCESSANDO') {
+      <app-carregando texto="Processando o log. Esta tela se atualiza sozinha." />
+    }
+    @case ('FALHOU') {
+      <p-message severity="error" icon="pi pi-times-circle">
+        A análise falhou: {{ a.erro ?? 'motivo não informado' }}
+      </p-message>
+    }
+    @default {
+      <p-tabs [value]="abaAtual()" (valueChange)="abrir($event)">
+        <p-tablist>
+          @for (aba of abas; track aba.valor) {
+            <p-tab [value]="aba.valor">{{ aba.nome }}</p-tab>
+          }
+        </p-tablist>
+        <p-tabpanels>
+          <p-tabpanel value="resumo">
+            @if (abertas().has('resumo')) {
+              @if (relatorio.error(); as erro) {
+                <app-erro [erro]="erro" (tentar)="relatorio.reload()" />
+              } @else if (relatorio.hasValue()) {
+                <app-resumo
+                  [analiseId]="a.id"
+                  [relatorio]="relatorio.value()"
+                  [nomes]="nomes()"
+                  (verEventos)="verEventos($event)"
+                />
+              } @else {
+                <app-carregando />
+              }
+            }
+          </p-tabpanel>
+          <p-tabpanel value="eventos">
+            @if (abertas().has('eventos')) {
+              <app-eventos
+                [analiseId]="a.id"
+                [nomes]="nomes()"
+                [porRegra]="relatorio.hasValue() ? relatorio.value().porRegra : {}"
+                [(filtro)]="filtro"
+              />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="nao-reconhecidos">
+            @if (abertas().has('nao-reconhecidos')) {
+              <app-nao-reconhecidos [analiseId]="a.id" [nomes]="nomes()" />
+            }
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    }
+  }
+}

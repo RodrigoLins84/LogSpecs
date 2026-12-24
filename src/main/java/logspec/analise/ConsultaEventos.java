@@ -25,6 +25,10 @@ public class ConsultaEventos {
             id, arquivo_ordem, linha, quantidade_linhas, ocorrido_em, host, processo, pid, cabecalho_interno,
             agrupamento, regra, categoria, severidade, repeticoes, campos, mensagem""";
 
+    /** Na ordem usada pela consulta dos não reconhecidos. */
+    private static final List<Severidade> GRAVIDADES =
+            List.of(Severidade.INFO, Severidade.AVISO, Severidade.ERRO, Severidade.CRITICO);
+
     private final DataSource banco;
     private final ObjectMapper json;
 
@@ -64,6 +68,59 @@ public class ConsultaEventos {
 
     /** @param linhas todas as linhas do evento, sem o cabeçalho do syslog */
     public record EventoDetalhado(EventoResumido evento, List<LinhaDoEvento> linhas) {
+    }
+
+    /**
+     * Mensagens de um processo que só diferem nos números.
+     *
+     * @param mensagem com cada número trocado por {@code #}
+     * @param ocorrencias conta também as repetições que o syslog resumiu em uma linha
+     * @param severidade a mais grave do grupo
+     * @param exemploId primeiro evento do grupo
+     */
+    public record MensagemAgrupada(String processo, String mensagem, long eventos, long ocorrencias,
+            Severidade severidade, LocalDateTime primeira, LocalDateTime ultima, long exemploId) {
+    }
+
+    /** @param total de grupos, em todas as páginas */
+    public record PaginaDeMensagens(List<MensagemAgrupada> itens, long total, int pagina, int tamanho) {
+    }
+
+    /** Agrupa no banco: o relatório só guarda os primeiros não reconhecidos. Da mais frequente para a menos. */
+    PaginaDeMensagens naoReconhecidos(UUID analise, int pagina, int tamanho) {
+        String grupos = """
+                select processo, regexp_replace(mensagem, '[0-9]+', '#', 'g') padrao, count(*) eventos,
+                       sum(repeticoes) ocorrencias,
+                       max(array_position(array['INFO','AVISO','ERRO','CRITICO'], severidade)) gravidade,
+                       min(ocorrido_em) primeira, max(ocorrido_em) ultima, min(id) exemplo
+                from evento where analise_id = ? and regra is null group by 1, 2""";
+        try (Connection conexao = banco.getConnection()) {
+            List<MensagemAgrupada> itens = new ArrayList<>();
+            long total = 0;
+            try (PreparedStatement consulta = preparar(conexao, "select g.*, count(*) over () total from (" + grupos
+                    + ") g order by ocorrencias desc, exemplo limit ? offset ?",
+                    List.of(analise, tamanho, (long) pagina * tamanho));
+                    ResultSet l = consulta.executeQuery()) {
+                while (l.next()) {
+                    itens.add(new MensagemAgrupada(l.getString("processo"), l.getString("padrao"),
+                            l.getLong("eventos"), l.getLong("ocorrencias"),
+                            GRAVIDADES.get(l.getInt("gravidade") - 1), l.getObject("primeira", LocalDateTime.class),
+                            l.getObject("ultima", LocalDateTime.class), l.getLong("exemplo")));
+                    total = l.getLong("total");
+                }
+            }
+            if (itens.isEmpty() && pagina > 0) {
+                // Depois da última página não há linha para trazer o total.
+                try (PreparedStatement contagem = preparar(conexao, "select count(*) from (" + grupos + ") g",
+                        List.of(analise)); ResultSet l = contagem.executeQuery()) {
+                    l.next();
+                    total = l.getLong(1);
+                }
+            }
+            return new PaginaDeMensagens(itens, total, pagina, tamanho);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao agrupar os não reconhecidos", e);
+        }
     }
 
     Pagina pagina(UUID analise, Filtro filtro, int pagina, int tamanho) {

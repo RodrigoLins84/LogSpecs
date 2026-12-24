@@ -477,6 +477,39 @@
         "format" : "date-time",
         "examples" : [ "2022-03-10T12:15:50" ]
       },
+      "MensagemAgrupada" : {
+        "type" : "object",
+        "properties" : {
+          "processo" : {
+            "type" : "string"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "eventos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ocorrencias" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "severidade" : {
+            "$ref" : "#/components/schemas/Severidade"
+          },
+          "primeira" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ultima" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "exemploId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "eventos", "exemploId", "mensagem", "ocorrencias", "primeira", "processo", "severidade", "ultima" ]
+      },
       "NaoReconhecido" : {
         "type" : "object",
         "properties" : {
@@ -537,6 +570,30 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/EventoResumido"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "itens", "pagina", "tamanho", "total" ]
+      },
+      "PaginaDeMensagens" : {
+        "type" : "object",
+        "properties" : {
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MensagemAgrupada"
             }
           },
           "total" : {
@@ -1220,6 +1277,50 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/LinhaDoTempo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/nao-reconhecidos" : {
+      "get" : {
+        "summary" : "Mensagens que nenhuma regra reconheceu, agrupadas, da mais frequente para a menos",
+        "description" : "Ficam juntas as do mesmo processo que só diferem nos números, trocados por #",
+        "operationId" : "listarNaoReconhecidos",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "description" : "A partir de 0",
+          "schema" : {
+            "type" : "integer",
+            "default" : 0
+          },
+          "name" : "pagina",
+          "in" : "query"
+        }, {
+          "description" : "De 1 a 200",
+          "schema" : {
+            "type" : "integer",
+            "default" : 50
+          },
+          "name" : "tamanho",
+          "in" : "query"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaDeMensagens"
                 }
               }
             }

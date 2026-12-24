@@ -1,0 +1,196 @@
+<section aria-labelledby="titulo-atencao">
+  <h2 id="titulo-atencao">Exige atenção</h2>
+  @if (totalCriticos() + totalFalhas() + totalRajadas() === 0) {
+    <p-message severity="success" icon="pi pi-check">
+      Nenhum evento crítico, falha de heartbeat ou rajada.
+    </p-message>
+  }
+
+  @if (totalCriticos() > 0) {
+    <div class="alerta">
+      <h3>{{ quantidade(totalCriticos(), 'evento crítico', 'eventos críticos') }}</h3>
+      @if (criticos.error(); as erro) {
+        <app-erro [erro]="erro" (tentar)="criticos.reload()" />
+      } @else if (criticos.hasValue()) {
+        <ul>
+          @for (e of criticos.value().itens; track e.id) {
+            <li>
+              <span>{{ horarioDoLog(e.ocorridoEm) }}</span>
+              <span class="log">{{ e.processo }}: {{ e.mensagem }}</span>
+              <p-button
+                label="Ver linhas"
+                size="small"
+                [text]="true"
+                [ariaLabel]="'Ver linhas do evento crítico de ' + horarioDoLog(e.ocorridoEm)"
+                (onClick)="detalhe().abrir(e.id)"
+              />
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-carregando />
+      }
+      @if (totalCriticos() > PRIMEIROS) {
+        <p-button
+          label="Ver todos os críticos"
+          [link]="true"
+          (onClick)="verEventos.emit({ severidade: ['CRITICO'] })"
+        />
+      }
+    </div>
+  }
+
+  @if (totalFalhas() > 0) {
+    <div class="alerta">
+      <h3>{{ quantidade(totalFalhas(), 'falha de heartbeat', 'falhas de heartbeat') }}</h3>
+      <ul>
+        @for (f of falhas(); track $index) {
+          <li>
+            <span>
+              <strong>{{ f.nome }}</strong>{{ f.serie ? ' (' + f.serie + ')' : '' }}: {{ f.tipo }},
+              {{ f.periodo }}, {{ f.duracao }}, {{ f.perdidas
+              }}{{ f.logSemLinhas ? '. O log inteiro parou nesse período' : '' }}.
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (totalRajadas() > 0) {
+    <div class="alerta">
+      <h3>{{ quantidade(totalRajadas(), 'rajada', 'rajadas') }}</h3>
+      <p-table [value]="rajadas()" [paginator]="rajadas().length > 10" [rows]="10" size="small">
+        <ng-template #header>
+          <tr>
+            <th scope="col">Regra</th>
+            <th scope="col">Onde</th>
+            <th scope="col">Quantidade</th>
+            <th scope="col">Período</th>
+            <th scope="col"><span class="p-hidden-accessible">Ações</span></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-r>
+          <tr>
+            <td>{{ r.nome }}</td>
+            <td class="log">{{ r.detalhe }}</td>
+            <td>{{ r.vezes }}</td>
+            <td>{{ r.periodo }}</td>
+            <td>
+              <p-button
+                label="Ver eventos"
+                size="small"
+                [text]="true"
+                [ariaLabel]="'Ver eventos da rajada de ' + r.nome + ', ' + r.periodo"
+                (onClick)="verEventos.emit({ regra: r.regra, de: r.de, ate: r.ate })"
+              />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+</section>
+
+<section aria-labelledby="titulo-numeros">
+  <h2 id="titulo-numeros">Números</h2>
+  @if (cortes().length > 0) {
+    <p-message severity="info">
+      O relatório guarda só os primeiros itens de cada lista. Ficaram de fora:
+      {{ cortes().join('; ') }}. Os totais são exatos.
+    </p-message>
+  }
+  <dl class="totais">
+    <div>
+      <dt>Linhas</dt>
+      <dd>{{ numero(relatorio().totais.linhas) }}</dd>
+    </div>
+    <div>
+      <dt>Eventos</dt>
+      <dd>{{ numero(relatorio().totais.eventos) }}</dd>
+    </div>
+    <div>
+      <dt>Reconhecidos</dt>
+      <dd>{{ numero(relatorio().totais.reconhecidos) }}</dd>
+    </div>
+    <div>
+      <dt>Não reconhecidos</dt>
+      <dd>{{ numero(relatorio().totais.naoReconhecidos) }}</dd>
+    </div>
+    <div>
+      <dt>Linhas sem cabeçalho</dt>
+      <dd>{{ numero(relatorio().totais.linhasSemCabecalho) }}</dd>
+    </div>
+  </dl>
+
+  <h3>Eventos por severidade</h3>
+  <div class="etiquetas">
+    @for (s of severidades(); track s.valor) {
+      <button
+        type="button"
+        class="filtrar"
+        title="Ver estes eventos"
+        [disabled]="s.quantidade === 0"
+        (click)="verEventos.emit({ severidade: [s.valor] })"
+      >
+        <app-severidade [severidade]="s.valor" [quantidade]="s.quantidade" />
+      </button>
+    }
+  </div>
+
+  <div class="colunas">
+    <div>
+      <h3>Eventos por regra</h3>
+      <p-table [value]="regras()" [paginator]="regras().length > 20" [rows]="20" size="small">
+        <ng-template #header>
+          <tr>
+            <th scope="col">Regra</th>
+            <th scope="col" class="valor">Eventos</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-r>
+          <tr>
+            <td>
+              <p-button
+                [label]="r.nome"
+                [link]="true"
+                size="small"
+                (onClick)="verEventos.emit({ regra: r.id })"
+              />
+            </td>
+            <td class="valor">{{ numero(r.eventos) }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="2">Nenhuma regra reconheceu eventos.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    @for (d of distribuicoes(); track d.titulo) {
+      <div>
+        <h3>{{ d.titulo }}</h3>
+        <p-table [value]="d.valores" size="small">
+          <ng-template #header>
+            <tr>
+              <th scope="col">Valor</th>
+              <th scope="col" class="valor">Eventos</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-v>
+            <tr>
+              <td class="log">{{ v[0] }}</td>
+              <td class="valor">{{ numero(v[1]) }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        @if (d.outros > 0) {
+          <p class="discreto">E mais {{ quantidade(d.outros, 'valor', 'valores') }}.</p>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<app-detalhe-evento [analiseId]="analiseId()" [nomes]="nomes()" />
