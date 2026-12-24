@@ -9,8 +9,11 @@ import io.restassured.response.ValidatableResponse;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import logspec.motor.RegrasDeExemplo;
 
 /** Pedidos usados por mais de um teste da API. */
@@ -35,6 +38,43 @@ public final class Api {
         return given().contentType(ContentType.JSON)
                 .body(corpo instanceof String texto ? texto : JSON.valueToTree(corpo).toString())
                 .when().post(endereco).then();
+    }
+
+    public static ValidatableResponse enviarLog(String versao, String data, String nome, byte[] conteudo) {
+        return given().multiPart("arquivos", nome, conteudo)
+                .multiPart("versaoRegrasId", versao).multiPart("dataReferencia", data)
+                .when().post("/api/analises").then();
+    }
+
+    /** Envia, espera concluir e devolve o id da análise. */
+    public static String analisar(String versao, byte[] conteudo) {
+        String id = enviarLog(versao, "2026-09-08", "syslog", conteudo).statusCode(202).extract().path("id");
+        esperar(id, "CONCLUIDA");
+        return id;
+    }
+
+    public static byte[] logDeExemplo() {
+        try {
+            return Files.readAllBytes(Path.of("examples/syslog-orangepi.log"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static void esperar(String analise, String situacao) {
+        long limite = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        String atual;
+        do {
+            atual = given().get("/api/analises/" + analise).then().statusCode(200).extract().path("situacao");
+            if (atual.equals(situacao)) {
+                return;
+            }
+            if (atual.equals("CONCLUIDA") || atual.equals("FALHOU")) {
+                break;
+            }
+            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        } while (System.nanoTime() < limite);
+        throw new AssertionError("Esperava " + situacao + ", mas a análise está em " + atual);
     }
 
     /** @return o id da versão 1 */
