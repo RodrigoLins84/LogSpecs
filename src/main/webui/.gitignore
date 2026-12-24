@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Cliente gerado de contracts/openapi.json
+/src/app/api
+
 # Node
 /node_modules
 npm-debug.log

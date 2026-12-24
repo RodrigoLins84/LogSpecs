@@ -10,6 +10,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -22,9 +23,7 @@ class OpenApiTest {
 
     @Test
     void descreveTodosOsEndpointsComRespostaENomeUnico() throws Exception {
-        String documento = given().queryParam("format", "json").get("/q/openapi").then().statusCode(200)
-                .extract().asString();
-        Files.writeString(Path.of("target/openapi.json"), documento); // para examinar à mão
+        String documento = documento();
         Set<String> descritos = new TreeSet<>();
         Set<String> nomes = new HashSet<>();
         for (Map.Entry<String, JsonNode> caminho : Api.JSON.readTree(documento).get("paths").properties()) {
@@ -60,5 +59,63 @@ class OpenApiTest {
                 "GET /api/analises/{id}/eventos/{eventoId}",
                 "GET /api/analises/{id}/relatorio",
                 "GET /api/analises/{id}/heartbeats")), descritos);
+    }
+
+    /** O cliente é gerado sem subir o backend, a partir da cópia em contracts/. */
+    @Test
+    void copiaEmContractsEstaAtualizada() throws Exception {
+        Path gerado = Path.of("target/openapi.json");
+        Files.writeString(gerado, documento());
+
+        assertEquals(Files.readString(Path.of("contracts/openapi.json")), Files.readString(gerado),
+                "Se a mudança na API foi intencional: cp target/openapi.json contracts/openapi.json");
+    }
+
+    @Test
+    void camposQuePodemFaltarExistem() throws Exception {
+        JsonNode schemas = Api.JSON.readTree(documento()).at("/components/schemas");
+        CamposObrigatorios.PODEM_FALTAR.forEach((nome, campos) -> campos.forEach(
+                campo -> assertTrue(schemas.path(nome).path("properties").has(campo), nome + "." + campo)));
+    }
+
+    /** Um campo marcado como obrigatório que faltasse quebraria a interface sem aviso do compilador. */
+    @Test
+    void respostasTrazemOsCamposObrigatorios() throws Exception {
+        JsonNode documento = Api.JSON.readTree(documento());
+        String versao = Api.criarConjunto(Api.regras());
+        String analise = "/api/analises/" + Api.analisar(versao, Api.logDeExemplo());
+        int evento = given().get(analise + "/eventos?naoReconhecidos=true").then().extract().path("itens[0].id");
+        String vazia = "/api/analises/" + Api.analisar(versao, new byte[0]);
+
+        for (String endereco : List.of("/api/analises", "/api/conjuntos", analise, analise + "/eventos",
+                analise + "/eventos/" + evento, analise + "/relatorio", analise + "/heartbeats", vazia,
+                vazia + "/relatorio", vazia + "/heartbeats", "/api/analises/nao-e-uuid")) {
+            String modelo = endereco.replaceAll("[0-9a-f-]{36}", "{id}").replaceAll("eventos/\\d+", "eventos/{eventoId}");
+            JsonNode schema = endereco.endsWith("nao-e-uuid")
+                    ? documento.at("/components/schemas/ProblemaHttp")
+                    : documento.path("paths").path(modelo).at("/get/responses/200/content/application~1json/schema");
+            assertTrue(!schema.isMissingNode(), modelo);
+            conferir(documento, schema, Api.JSON.readTree(given().get(endereco).asString()), endereco);
+        }
+    }
+
+    private static void conferir(JsonNode documento, JsonNode schema, JsonNode valor, String onde) {
+        if (schema.has("$ref")) {
+            conferir(documento, documento.at(schema.get("$ref").asText().substring(1)), valor, onde);
+            return;
+        }
+        schema.path("required").forEach(campo -> assertTrue(valor.has(campo.asText()), onde + "." + campo.asText()));
+        for (Map.Entry<String, JsonNode> campo : schema.path("properties").properties()) {
+            if (valor.has(campo.getKey())) {
+                conferir(documento, campo.getValue(), valor.get(campo.getKey()), onde + "." + campo.getKey());
+            }
+        }
+        if (schema.has("items")) {
+            valor.forEach(item -> conferir(documento, schema.get("items"), item, onde + "[]"));
+        }
+    }
+
+    private static String documento() {
+        return given().queryParam("format", "json").get("/q/openapi").then().statusCode(200).extract().asString();
     }
 }

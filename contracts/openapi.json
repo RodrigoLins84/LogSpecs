@@ -1,0 +1,1614 @@
+{
+  "openapi" : "3.1.0",
+  "tags" : [ {
+    "name" : "Análises"
+  }, {
+    "name" : "Conjuntos de regras"
+  }, {
+    "name" : "Regras"
+  }, {
+    "name" : "Resultados"
+  } ],
+  "components" : {
+    "schemas" : {
+      "Analise" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "situacao" : {
+            "$ref" : "#/components/schemas/Situacao"
+          },
+          "erro" : {
+            "type" : "string"
+          },
+          "dataReferencia" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "regras" : {
+            "$ref" : "#/components/schemas/VersaoUsada"
+          },
+          "arquivos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Arquivo"
+            }
+          },
+          "inicioLog" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "fimLog" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "criadaEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "concluidaEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "totais" : {
+            "$ref" : "#/components/schemas/Totais"
+          },
+          "porSeveridade" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "arquivos", "criadaEm", "dataReferencia", "id", "regras", "situacao" ]
+      },
+      "Arquivo" : {
+        "type" : "object",
+        "properties" : {
+          "ordem" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "nome", "ordem", "sha256", "tamanho" ]
+      },
+      "Codigo" : {
+        "type" : "string",
+        "enum" : [ "JSON_INVALIDO", "SCHEMA", "ID_REPETIDO", "VARIAVEL_REPETIDA", "REFERENCIA_INEXISTENTE", "PADRAO_SEM_ANCORA", "HEARTBEAT_REGRA_INATIVA", "REGRA_ENCOBERTA" ]
+      },
+      "Conjunto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "versaoAtual" : {
+            "$ref" : "#/components/schemas/ResumoVersao"
+          }
+        },
+        "required" : [ "criadoEm", "id", "nome", "versaoAtual" ]
+      },
+      "Destaque" : {
+        "type" : "object",
+        "properties" : {
+          "linha" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "campo" : {
+            "type" : "string"
+          },
+          "inicio" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fim" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "campo", "fim", "inicio", "linha" ]
+      },
+      "Envio" : {
+        "type" : "object",
+        "required" : [ "arquivos", "versaoRegrasId", "dataReferencia" ],
+        "properties" : {
+          "arquivos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "binary"
+            },
+            "description" : "Do mais antigo para o mais novo. Até 200 MB cada, em texto ou .gz"
+          },
+          "versaoRegrasId" : {
+            "type" : "string",
+            "description" : "Id da versão das regras",
+            "format" : "uuid"
+          },
+          "dataReferencia" : {
+            "type" : "string",
+            "description" : "AAAA-MM-DD. Limite para descobrir o ano dos horários sem ano",
+            "format" : "date"
+          }
+        }
+      },
+      "EventoDetalhado" : {
+        "type" : "object",
+        "properties" : {
+          "evento" : {
+            "$ref" : "#/components/schemas/EventoResumido"
+          },
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LinhaDoEvento"
+            }
+          }
+        },
+        "required" : [ "evento", "linhas" ]
+      },
+      "EventoResumido" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "arquivo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "linha" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quantidadeLinhas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ocorridoEm" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "host" : {
+            "type" : "string"
+          },
+          "processo" : {
+            "type" : "string"
+          },
+          "pid" : {
+            "type" : "string"
+          },
+          "cabecalhoInterno" : {
+            "type" : "string"
+          },
+          "agrupamento" : {
+            "type" : "string"
+          },
+          "regra" : {
+            "type" : "string"
+          },
+          "categoria" : {
+            "type" : "string"
+          },
+          "severidade" : {
+            "$ref" : "#/components/schemas/Severidade"
+          },
+          "repeticoes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "campos" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "mensagem" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "arquivo", "campos", "categoria", "host", "id", "linha", "mensagem", "ocorridoEm", "processo", "quantidadeLinhas", "repeticoes", "severidade" ]
+      },
+      "EventoTestado" : {
+        "type" : "object",
+        "properties" : {
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "regra" : {
+            "type" : "string"
+          },
+          "categoria" : {
+            "type" : "string"
+          },
+          "severidade" : {
+            "$ref" : "#/components/schemas/Severidade"
+          },
+          "cabecalhoInterno" : {
+            "type" : "string"
+          },
+          "agrupamento" : {
+            "type" : "string"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "campos" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "destaques" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Destaque"
+            }
+          }
+        },
+        "required" : [ "campos", "categoria", "destaques", "linhas", "mensagem", "severidade" ]
+      },
+      "Falha" : {
+        "type" : "object",
+        "properties" : {
+          "tipo" : {
+            "type" : "string"
+          },
+          "chave" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "segundos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ocorrenciasPerdidas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "logSemLinhas" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "ate", "chave", "de", "logSemLinhas", "ocorrenciasPerdidas", "segundos", "tipo" ]
+      },
+      "FalhaDeHeartbeat" : {
+        "type" : "object",
+        "properties" : {
+          "heartbeat" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "chave" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "segundos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ocorrenciasPerdidas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "logSemLinhas" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "ate", "chave", "de", "heartbeat", "logSemLinhas", "ocorrenciasPerdidas", "segundos", "tipo" ]
+      },
+      "Grupo" : {
+        "type" : "object",
+        "properties" : {
+          "agrupamento" : {
+            "type" : "string"
+          },
+          "regra" : {
+            "type" : "string"
+          },
+          "severidade" : {
+            "$ref" : "#/components/schemas/Severidade"
+          },
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "quantidadeLinhas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "arquivo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "campos" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "fechamento" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "agrupamento", "campos", "de", "linhas", "quantidadeLinhas", "severidade" ]
+      },
+      "HeartbeatObservado" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "regra" : {
+            "type" : "string"
+          },
+          "severidade" : {
+            "$ref" : "#/components/schemas/Severidade"
+          },
+          "intervaloSegundos" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "toleranciaSegundos" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "series" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Serie"
+            }
+          },
+          "falhas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Falha"
+            }
+          }
+        },
+        "required" : [ "falhas", "id", "intervaloSegundos", "nome", "regra", "series", "severidade", "toleranciaSegundos" ]
+      },
+      "Instant" : {
+        "type" : "string",
+        "format" : "date-time",
+        "examples" : [ "2022-03-10T16:15:50Z" ]
+      },
+      "LinhaDoEvento" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "texto" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "numero", "texto" ]
+      },
+      "LinhaDoTempo" : {
+        "type" : "object",
+        "properties" : {
+          "inicioLog" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "fimLog" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "heartbeats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HeartbeatObservado"
+            }
+          },
+          "falhasCortadas" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "falhasCortadas", "heartbeats" ]
+      },
+      "LinhaTestada" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "texto" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "numero", "texto" ]
+      },
+      "LocalDate" : {
+        "type" : "string",
+        "format" : "date",
+        "examples" : [ "2022-03-10" ]
+      },
+      "LocalDateTime" : {
+        "type" : "string",
+        "format" : "date-time",
+        "examples" : [ "2022-03-10T12:15:50" ]
+      },
+      "NaoReconhecido" : {
+        "type" : "object",
+        "properties" : {
+          "arquivo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "linha" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "processo" : {
+            "type" : "string"
+          },
+          "severidade" : {
+            "$ref" : "#/components/schemas/Severidade"
+          },
+          "repeticoes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mensagem" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "linha", "mensagem", "processo", "repeticoes", "severidade" ]
+      },
+      "NovaVersao" : {
+        "type" : "object",
+        "required" : [ "versaoBase", "regras" ],
+        "properties" : {
+          "versaoBase" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "regras" : { },
+          "layout" : { },
+          "comentario" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NovoConjunto" : {
+        "type" : "object",
+        "required" : [ "regras" ],
+        "properties" : {
+          "regras" : { },
+          "layout" : { },
+          "comentario" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Pagina" : {
+        "type" : "object",
+        "properties" : {
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventoResumido"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "itens", "pagina", "tamanho", "total" ]
+      },
+      "PedidoDeSugestao" : {
+        "type" : "object",
+        "required" : [ "analiseId", "regra" ],
+        "properties" : {
+          "analiseId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "regra" : {
+            "type" : "string"
+          },
+          "chave" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PedidoDeTeste" : {
+        "type" : "object",
+        "required" : [ "regras", "linhas" ],
+        "properties" : {
+          "regras" : { },
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 500
+          },
+          "dataReferencia" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }
+      },
+      "Periodo" : {
+        "type" : "object",
+        "properties" : {
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          }
+        },
+        "required" : [ "ate", "de" ]
+      },
+      "ProblemaDeRegra" : {
+        "type" : "object",
+        "properties" : {
+          "caminho" : {
+            "type" : "string"
+          },
+          "codigo" : {
+            "$ref" : "#/components/schemas/Codigo"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "aviso" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aviso", "caminho", "codigo", "mensagem" ]
+      },
+      "ProblemaHttp" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "erros" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProblemaDeRegra"
+            }
+          }
+        },
+        "required" : [ "status", "title", "type" ]
+      },
+      "Rajada" : {
+        "type" : "object",
+        "properties" : {
+          "rajada" : {
+            "type" : "string"
+          },
+          "host" : {
+            "type" : "string"
+          },
+          "regra" : {
+            "type" : "string"
+          },
+          "campos" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "quantidade" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          }
+        },
+        "required" : [ "ate", "campos", "de", "host", "quantidade", "rajada", "regra" ]
+      },
+      "RelatorioCompacto" : {
+        "type" : "object",
+        "properties" : {
+          "totais" : {
+            "$ref" : "#/components/schemas/Totais"
+          },
+          "periodo" : {
+            "$ref" : "#/components/schemas/Periodo"
+          },
+          "porRegra" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "porSeveridade" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "distribuicoes" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "integer",
+                  "format" : "int64"
+                }
+              }
+            }
+          },
+          "grupos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Grupo"
+            }
+          },
+          "falhasHeartbeat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FalhaDeHeartbeat"
+            }
+          },
+          "rajadas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Rajada"
+            }
+          },
+          "naoReconhecidos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NaoReconhecido"
+            }
+          },
+          "cortados" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "distribuicoes", "falhasHeartbeat", "grupos", "naoReconhecidos", "porRegra", "porSeveridade", "rajadas", "totais" ]
+      },
+      "Reprocessamento" : {
+        "type" : "object",
+        "required" : [ "versaoRegrasId" ],
+        "properties" : {
+          "versaoRegrasId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "dataReferencia" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }
+      },
+      "ResumoVersao" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "comentario" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "criadoEm", "id", "numero" ]
+      },
+      "Serie" : {
+        "type" : "object",
+        "properties" : {
+          "chave" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "ocorrencias" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "primeira" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ultima" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          }
+        },
+        "required" : [ "chave", "ocorrencias", "primeira", "ultima" ]
+      },
+      "Severidade" : {
+        "type" : "string",
+        "enum" : [ "INFO", "AVISO", "ERRO", "CRITICO" ]
+      },
+      "Situacao" : {
+        "type" : "string",
+        "enum" : [ "NA_FILA", "PROCESSANDO", "CONCLUIDA", "FALHOU" ]
+      },
+      "Sugestao" : {
+        "type" : "object",
+        "properties" : {
+          "intervaloSegundos" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "toleranciaSegundos" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "ocorrencias" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "series" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "intervaloSegundos", "ocorrencias", "series", "toleranciaSegundos" ]
+      },
+      "Teste" : {
+        "type" : "object",
+        "properties" : {
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LinhaTestada"
+            }
+          },
+          "eventos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventoTestado"
+            }
+          },
+          "linhasSemCabecalho" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "eventos", "linhas", "linhasSemCabecalho" ]
+      },
+      "Totais" : {
+        "type" : "object",
+        "properties" : {
+          "linhas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "eventos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reconhecidos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "naoReconhecidos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "linhasSemCabecalho" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "eventos", "linhas", "linhasSemCabecalho", "naoReconhecidos", "reconhecidos" ]
+      },
+      "UUID" : {
+        "type" : "string",
+        "format" : "uuid",
+        "pattern" : "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+      },
+      "Validacao" : {
+        "type" : "object",
+        "properties" : {
+          "valido" : {
+            "type" : "boolean"
+          },
+          "problemas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProblemaDeRegra"
+            }
+          }
+        },
+        "required" : [ "problemas", "valido" ]
+      },
+      "Versao" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "conjuntoId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "comentario" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "regras" : { },
+          "layout" : { },
+          "avisos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProblemaDeRegra"
+            }
+          }
+        },
+        "required" : [ "conjuntoId", "criadoEm", "id", "numero", "regras" ]
+      },
+      "VersaoUsada" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "conjuntoId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "conjunto" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "conjunto", "conjuntoId", "id", "numero" ]
+      }
+    }
+  },
+  "paths" : {
+    "/api/analises" : {
+      "get" : {
+        "summary" : "Lista as análises, da mais nova para a mais antiga",
+        "operationId" : "listarAnalises",
+        "tags" : [ "Análises" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Analise"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Envia arquivos e põe a análise na fila",
+        "operationId" : "enviarAnalise",
+        "tags" : [ "Análises" ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Envio"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Na fila",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Analise"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "Arquivo grande demais, inclusive depois de descompactado",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/analises/{id}" : {
+      "get" : {
+        "summary" : "Situação de uma análise",
+        "operationId" : "obterAnalise",
+        "tags" : [ "Análises" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Analise"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "summary" : "Exclui a análise e os arquivos que só ela usa",
+        "operationId" : "excluirAnalise",
+        "tags" : [ "Análises" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Excluída"
+          },
+          "409" : {
+            "description" : "A análise está em processamento",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/eventos" : {
+      "get" : {
+        "summary" : "Página de eventos, em ordem de horário",
+        "description" : "Os filtros se somam. severidade pode se repetir: vale qualquer uma delas",
+        "operationId" : "listarEventos",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "description" : "Horário do log, inclusive",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "name" : "ate",
+          "in" : "query"
+        }, {
+          "name" : "categoria",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Horário do log, inclusive",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "name" : "de",
+          "in" : "query"
+        }, {
+          "description" : "Só os que nenhuma regra reconheceu",
+          "schema" : {
+            "type" : "boolean"
+          },
+          "name" : "naoReconhecidos",
+          "in" : "query"
+        }, {
+          "description" : "A partir de 0",
+          "schema" : {
+            "type" : "integer",
+            "default" : 0
+          },
+          "name" : "pagina",
+          "in" : "query"
+        }, {
+          "name" : "processo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "regra",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Severidade"
+            }
+          },
+          "name" : "severidade",
+          "in" : "query"
+        }, {
+          "description" : "De 1 a 200",
+          "schema" : {
+            "type" : "integer",
+            "default" : 50
+          },
+          "name" : "tamanho",
+          "in" : "query"
+        }, {
+          "description" : "Trecho de qualquer linha do evento, sem diferenciar maiúsculas",
+          "name" : "texto",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Pagina"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/eventos/{eventoId}" : {
+      "get" : {
+        "summary" : "Um evento, com todas as linhas do grupo",
+        "operationId" : "obterEvento",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "eventoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EventoDetalhado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/heartbeats" : {
+      "get" : {
+        "summary" : "Séries e falhas dos heartbeats, para a linha do tempo",
+        "description" : "Entre a primeira e a última ocorrência, a série está normal fora das falhas",
+        "operationId" : "obterHeartbeats",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LinhaDoTempo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/relatorio" : {
+      "get" : {
+        "summary" : "Relatório compacto, em JSON ou em texto",
+        "operationId" : "obterRelatorio",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "schema" : {
+            "type" : "string",
+            "default" : "json",
+            "enum" : [ "json", "texto" ]
+          },
+          "name" : "formato",
+          "in" : "query"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O relatório",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RelatorioCompacto"
+                }
+              },
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/reprocessar" : {
+      "post" : {
+        "summary" : "Cria uma análise nova dos mesmos arquivos, com outra versão das regras",
+        "operationId" : "reprocessarAnalise",
+        "tags" : [ "Análises" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Reprocessamento"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Na fila",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Analise"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/conjuntos" : {
+      "get" : {
+        "summary" : "Lista os conjuntos, com a versão atual de cada um",
+        "operationId" : "listarConjuntos",
+        "tags" : [ "Conjuntos de regras" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Conjunto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Cria um conjunto com a versão 1",
+        "description" : "O nome do conjunto é o campo \"nome\" das regras",
+        "operationId" : "criarConjunto",
+        "tags" : [ "Conjuntos de regras" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovoConjunto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "A versão 1",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Versao"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Já existe um conjunto com esse nome",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/conjuntos/{id}/versoes" : {
+      "get" : {
+        "summary" : "Histórico de versões, da mais nova para a mais antiga",
+        "operationId" : "listarVersoes",
+        "tags" : [ "Conjuntos de regras" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ResumoVersao"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Salva uma nova versão",
+        "description" : "Se o campo \"nome\" das regras mudar, o conjunto é renomeado",
+        "operationId" : "salvarVersao",
+        "tags" : [ "Conjuntos de regras" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovaVersao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "A versão nova",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Versao"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "versaoBase não é a versão atual, ou o nome já existe",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/conjuntos/{id}/versoes/{numero}" : {
+      "get" : {
+        "summary" : "Uma versão, com as regras",
+        "operationId" : "obterVersao",
+        "tags" : [ "Conjuntos de regras" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "numero",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Versao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/regras/sugerir-heartbeat" : {
+      "post" : {
+        "summary" : "Intervalo e tolerância sugeridos para vigiar uma regra, medidos em uma análise",
+        "operationId" : "sugerirHeartbeat",
+        "tags" : [ "Regras" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeSugestao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "A sugestão",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Sugestao"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "A análise não está concluída",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "A análise não tem repetições suficientes da regra",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/regras/testar" : {
+      "post" : {
+        "summary" : "Aplica regras a até 500 linhas de log",
+        "operationId" : "testarRegras",
+        "tags" : [ "Regras" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeTeste"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Eventos e destaques",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Teste"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Regras com erros, em erros[], ou linhas demais",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/regras/validar" : {
+      "post" : {
+        "summary" : "Valida um conjunto de regras",
+        "description" : "Responde 200 mesmo quando há erros: eles são o resultado",
+        "operationId" : "validarRegras",
+        "tags" : [ "Regras" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : { }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Validacao"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    }
+  },
+  "info" : {
+    "title" : "logspec",
+    "version" : "1"
+  }
+}

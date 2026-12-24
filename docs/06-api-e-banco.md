@@ -18,7 +18,7 @@ As análises rodam uma por vez, na ordem de chegada. A fila é a própria tabela
 
 ## API
 
-Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado a partir dela.
+Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `contracts/openapi.json`, antes de cada `npm start`, `build`, `test` e `lint`. Se a API mudar, o `OpenApiTest` falha até a cópia ser atualizada com `target/openapi.json`.
 
 | Método e caminho | Função |
 |---|---|

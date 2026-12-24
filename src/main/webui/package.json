@@ -4,10 +4,15 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "gerar-api": "ng-openapi-gen --config ng-openapi-gen.json",
+    "prestart": "npm run gerar-api",
     "start": "ng serve",
+    "prebuild": "npm run gerar-api",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "pretest": "npm run gerar-api",
     "test": "ng test",
+    "prelint": "npm run gerar-api",
     "lint": "eslint ."
   },
   "private": true,
@@ -34,6 +39,7 @@
     "angular-eslint": "21.4.0",
     "eslint": "10.17.0",
     "jsdom": "28.1.0",
+    "ng-openapi-gen": "1.1.1",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
