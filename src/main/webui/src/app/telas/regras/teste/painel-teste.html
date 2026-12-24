@@ -47,7 +47,9 @@
           @for (l of b.linhas; track l.numero) {
             <div class="linha log">
               <span class="numero">{{ l.numero }}</span>
-              <span class="texto">{{ l.texto }}</span>
+              <!-- Sem espaço entre os trechos: ele apareceria como parte da linha. -->
+              <!-- prettier-ignore -->
+              <span class="texto">@for (t of l.trechos; track $index) {@if (t.campo) {<mark [class]="t.cor" [title]="t.campo">{{ t.texto }}</mark>} @else {{{ t.texto }}}}</span>
             </div>
           }
           @if (b.evento; as e) {
@@ -59,6 +61,18 @@
                 <span>Nenhuma regra reconheceu</span>
               }
             </div>
+            @if (b.campos.length) {
+              <dl>
+                @for (c of b.campos; track c.nome) {
+                  <div>
+                    <dt>{{ c.nome }}</dt>
+                    <dd class="log">
+                      <mark [class]="c.cor">{{ c.valor }}</mark>
+                    </dd>
+                  </div>
+                }
+              </dl>
+            }
           } @else {
             <div class="situacao">Sem o cabeçalho do syslog: fora de qualquer evento</div>
           }

@@ -178,4 +178,25 @@ describe('PainelTeste', () => {
     await atualizar();
     expect(texto()).toContain('Reconhecida por Regra A');
   });
+
+  it('destaca o valor no lugar certo e mostra HTML do log como texto', async () => {
+    const linha = 'Sep  7 21:40:01 h p: <b>ação</b> 48';
+    tela.componentRef.setInput('texto', linha);
+    await atualizar(450);
+    const inicio = linha.indexOf('48');
+    http
+      .expectOne('/api/regras/testar')
+      .flush(
+        resultado(
+          linha,
+          evento({ destaques: [{ linha: 1, campo: 'valor', inicio, fim: inicio + 2 }] }),
+        ),
+      );
+    await atualizar();
+    expect(raiz().querySelector('.texto')?.textContent).toBe(linha);
+    expect(raiz().querySelector('.texto mark')?.textContent).toBe('48');
+    expect(raiz().querySelector('.texto mark')?.getAttribute('title')).toBe('valor');
+    expect(raiz().querySelector('dl')?.textContent).toContain('valor');
+    expect(raiz().querySelector('.texto b')).toBeNull();
+  });
 });

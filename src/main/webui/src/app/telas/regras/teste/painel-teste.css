@@ -76,3 +76,55 @@ li {
   gap: 0.5rem;
   margin-top: 0.4rem;
 }
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.4rem 0 0;
+}
+
+dl div {
+  display: flex;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+dt {
+  color: var(--p-text-muted-color);
+}
+
+dd {
+  margin: 0;
+  min-width: 0;
+}
+
+mark {
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+}
+
+.cor-0 {
+  background: light-dark(var(--p-yellow-200), var(--p-yellow-900));
+}
+
+.cor-1 {
+  background: light-dark(var(--p-sky-200), var(--p-sky-900));
+}
+
+.cor-2 {
+  background: light-dark(var(--p-green-200), var(--p-green-900));
+}
+
+.cor-3 {
+  background: light-dark(var(--p-pink-200), var(--p-pink-900));
+}
+
+.cor-4 {
+  background: light-dark(var(--p-violet-200), var(--p-violet-900));
+}
+
+.cor-5 {
+  background: light-dark(var(--p-orange-200), var(--p-orange-900));
+}
