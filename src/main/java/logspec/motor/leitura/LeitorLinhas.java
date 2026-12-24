@@ -63,7 +63,7 @@ public final class LeitorLinhas {
     }
 
     /** Reconhece o gzip pelos dois primeiros bytes, porque o nome do arquivo pode enganar. */
-    private static InputStream descompactar(InputStream bytes) throws IOException {
+    public static InputStream descompactar(InputStream bytes) throws IOException {
         BufferedInputStream entrada = new BufferedInputStream(bytes, TAMANHO_BLOCO);
         entrada.mark(2);
         boolean gzip = entrada.read() == 0x1F && entrada.read() == 0x8B;

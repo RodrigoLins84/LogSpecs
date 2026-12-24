@@ -27,6 +27,11 @@ class LeitorLinhasTest {
     }
 
     @Test
+    void trocaOCaractereNulo() throws IOException {
+        assertEquals(List.of(new Linha(0, 1, "a\uFFFD\uFFFDb")), ler(Fontes.texto("a\0\0b")));
+    }
+
+    @Test
     void ignoraLinhasEmBrancoSemPerderANumeracao() throws IOException {
         assertEquals(List.of(new Linha(0, 2, "a"), new Linha(0, 6, "b")),
                 ler(Fontes.texto("", "a", "   ", "#033[0m", "#011", "b", "")));

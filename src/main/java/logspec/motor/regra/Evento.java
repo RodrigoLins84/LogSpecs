@@ -17,6 +17,7 @@ import logspec.motor.modelo.Severidade;
  * @param registro o da primeira linha
  * @param juntados os outros registros do grupo, em ordem
  * @param agrupamento id do agrupamento, ou nulo se o evento não for um grupo
+ * @param cabecalhoInterno id do cabeçalho interno, ou nulo se nenhum casou
  * @param mensagem corpo sem o cabeçalho interno
  * @param nivel nível como está no log, ou nulo
  * @param regra id da regra que casou, ou nulo se nenhuma casou
@@ -28,6 +29,7 @@ public record Evento(
         Registro registro,
         List<Registro> juntados,
         String agrupamento,
+        String cabecalhoInterno,
         String mensagem,
         String nivel,
         String regra,

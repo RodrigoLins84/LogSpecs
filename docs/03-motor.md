@@ -16,6 +16,7 @@ UTF-8, com troca de bytes inválidos por `�`. Aceita `.gz`. Vários arquivos s
 ### 2. Limpeza
 - Remove cores ANSI, tanto com o byte ESC quanto na forma `#033[...m`, usada pelo rsyslog.
 - Troca `#011` por tabulação.
+- Troca o caractere nulo por `�`. Uma queda de energia pode deixar bytes zerados no log, e o PostgreSQL não os aceita.
 - Ignora linhas em branco.
 - O número da linha é sempre o do arquivo original.
 

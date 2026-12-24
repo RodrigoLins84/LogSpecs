@@ -33,13 +33,14 @@ public final class ClassificadorEventos {
         Optional<RegraAplicada> aplicada = regras.regras().aplicar(registro.processo(), corpo, agrupamento);
         if (aplicada.isEmpty()) {
             Severidade severidade = corpo.severidade() == null ? Severidade.INFO : corpo.severidade();
-            return new Evento(registro, juntados, agrupamento, corpo.mensagem(), corpo.nivel(),
+            return new Evento(registro, juntados, agrupamento, corpo.cabecalho(), corpo.mensagem(), corpo.nivel(),
                     null, Evento.NAO_RECONHECIDO, severidade, doGrupo, fechamento);
         }
         Map<String, String> campos = new LinkedHashMap<>(doGrupo);
         campos.putAll(aplicada.get().campos());
         Regra regra = aplicada.get().regra();
-        return new Evento(registro, juntados, agrupamento, corpo.mensagem(), corpo.nivel(), regra.id(), regra.categoria(),
+        return new Evento(registro, juntados, agrupamento, corpo.cabecalho(), corpo.mensagem(), corpo.nivel(),
+                regra.id(), regra.categoria(),
                 aplicada.get().severidade(corpo.severidade()), campos, fechamento);
     }
 }
