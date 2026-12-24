@@ -8,7 +8,7 @@
 | 3 | Motor: agrupamento de linhas | concluído | 23/12/2026 | Sem pendências. `grupos`, `porRegra` e `porSeveridade` iguais ao esperado. O log real não tem stack trace nem falha do kernel: esses casos só foram testados com o exemplo e com logs montados. Decisões D23 a D26 |
 | 4 | Motor: heartbeats, rajadas e relatório compacto | concluído | 23/12/2026 | Sem pendências. Saída idêntica ao esperado; 1 milhão de linhas com `-Xmx1g`. O sprint 5 precisa de uma migração para gravar o relatório em texto (D30). Decisões D27 a D31 |
 | 5 | API e persistência | concluído | 23/12/2026 | Sem pendências nos critérios. No jar com `-Xmx1g`, 1 milhão de linhas em 33 s. Para o sprint 6: no OpenAPI, os campos das respostas não estão marcados como obrigatórios, então o cliente TypeScript os geraria como opcionais. A migração `V2` ainda não rodou no banco de `dados/postgres`; ela roda sozinha no próximo início. Decisões D32 a D38 |
-| 6 | Interface: análises e resultados | pendente | | |
+| 6 | Interface: análises e resultados | concluído | 24/12/2026 | Sem pendências nos critérios, todos cobertos por `npm run e2e`. O passo do Playwright no CI ainda não rodou no GitHub. Explicar, Sugerir regra e a seleção de linhas em Não reconhecidos ficam para os sprints 9 e 10; o botão de reprocessar, para depois do editor. Regras e Configurações continuam vazias. Decisões D39 a D44 |
 | 7 | Editor de blocos | pendente | | |
 | 8 | Teste ao vivo das regras | pendente | | |
 | 9 | LM Studio: conexão e explicação | pendente | | |

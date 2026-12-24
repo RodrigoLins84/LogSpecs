@@ -9,19 +9,19 @@
 
 ## Tarefas
 
-- [ ] 6.1 Cliente TypeScript gerado do OpenAPI
-- [ ] 6.2 Telas Análises e Nova análise
-- [ ] 6.3 Resultado: Resumo, Eventos com detalhe do grupo, Não reconhecidos agrupados
-- [ ] 6.4 Linha do tempo de heartbeats em SVG e tabela equivalente
-- [ ] 6.5 Estados de carregando, vazio e erro em todas as telas
-- [ ] 6.6 Teste Playwright do fluxo principal
+- [x] 6.1 Cliente TypeScript gerado do OpenAPI
+- [x] 6.2 Telas Análises e Nova análise
+- [x] 6.3 Resultado: Resumo, Eventos com detalhe do grupo, Não reconhecidos agrupados
+- [x] 6.4 Linha do tempo de heartbeats em SVG e tabela equivalente
+- [x] 6.5 Estados de carregando, vazio e erro em todas as telas
+- [x] 6.6 Teste Playwright do fluxo principal
 
 ## Critérios de aceite
 
-- [ ] Enviar o log de exemplo pelo navegador e ver os 2 heartbeats interrompidos, o stack trace e a rajada
-- [ ] Uma linha de log com `<script>` aparece como texto
-- [ ] Tabela de 100 mil eventos navega sem travar
-- [ ] Fluxo principal funciona só com teclado
+- [x] Enviar o log de exemplo pelo navegador e ver os 2 heartbeats interrompidos, o stack trace e a rajada
+- [x] Uma linha de log com `<script>` aparece como texto
+- [x] Tabela de 100 mil eventos navega sem travar
+- [x] Fluxo principal funciona só com teclado
 
 ## Verificação
 

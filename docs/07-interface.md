@@ -4,7 +4,7 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 
 | Tela | Conteúdo | Componentes principais |
 |---|---|---|
-| **Análises** | Lista com situação, período e contagem por severidade; botão "Nova análise" | `p-table`, `p-tag` |
+| **Análises** | Lista com situação, período e contagem por severidade; botões "Nova análise" e excluir, com confirmação | `p-table`, `p-tag` |
 | **Nova análise** | Envio de arquivos com ordem ajustável, data de referência, conjunto e versão | `p-fileupload`, `p-datepicker`, `p-select` |
 | **Resultado** | Abas Resumo, Eventos, Heartbeats, Não reconhecidos | `p-tabs`, `p-table` com carregamento sob demanda |
 | **Regras** | Itens à esquerda, Blockly no centro, teste ao vivo à direita | `p-splitter`, `p-listbox` |
@@ -12,6 +12,7 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 
 ## Detalhes
 
+- **Análises e Resultado** se atualizam sozinhas enquanto houver análise na fila ou em processamento.
 - **Resumo:** primeiro o que exige atenção (críticos, heartbeats interrompidos, rajadas), depois os números.
 - **Eventos:** grupos mostram a quantidade de linhas e abrem o stack trace completo em fonte monoespaçada.
 - **Heartbeats:** uma linha do tempo por série. Barra contínua quando está normal, buraco vermelho na falha, cinza quando `logSemLinhas`. Cada buraco também aparece em uma tabela, para não depender só de cor.

@@ -40,6 +40,12 @@
 | D36 | `GET /heartbeats` traz o resumo de cada série, não cada ocorrência | Basta para a linha do tempo. A lista completa passaria de 10 MB em um log grande |
 | D37 | Linha com mais de 1 MB é recusada no envio | Um `.gz` pequeno com uma linha de 2 GB passaria pelo limite de tamanho e esgotaria a memória |
 | D38 | O caractere nulo vira `�` na limpeza do motor | O PostgreSQL não o aceita, e ele é comum em logs depois de uma queda de energia. Nas regras, é erro de validação |
+| D39 | Cliente TypeScript com `ng-openapi-gen` 1.1.1, gerado de `contracts/openapi.json` e fora do Git | Compila sem subir o backend. O `OpenApiTest` acusa a cópia desatualizada |
+| D40 | No OpenAPI, todo campo de resposta é obrigatório, menos os listados em `CamposObrigatorios` | A API não escreve campos nulos. Um teste confere as respostas reais |
+| D41 | `GET /analises/{id}/nao-reconhecidos` agrupa no banco, por processo | O relatório guarda só 1.000 não reconhecidos, e agrupar na tela daria contagens erradas |
+| D42 | O horário do log é tratado como texto na interface | Passar por `Date` aplicaria o fuso e o horário de verão do navegador |
+| D43 | Botão de excluir na lista de análises, com confirmação | Sem ele, os arquivos enviados só sairiam do disco pela API |
+| D44 | Playwright 1.66.1 (`npm run e2e`) contra o jar, com banco e pasta temporários e portas próprias; `@types/node` só para os tipos | Testa o que será usado, sem tocar em `dados/` nem no `quarkus:dev`. Fica fora do `./mvnw verify`, que não precisa de navegador |
 
 ## Pontos de atenção
 
