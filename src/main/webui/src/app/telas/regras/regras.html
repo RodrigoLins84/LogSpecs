@@ -196,7 +196,7 @@
           O teste ao vivo não calcula rajadas. Elas aparecem ao analisar um log.
         </p>
       } @else {
-        <app-painel-teste [(texto)]="linhasDeTeste" />
+        <app-painel-teste [conjunto]="v.conjunto()" [(texto)]="linhasDeTeste" />
       }
     </ng-template>
   </p-splitter>

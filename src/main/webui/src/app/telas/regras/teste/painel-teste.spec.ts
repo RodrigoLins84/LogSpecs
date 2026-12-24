@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
 
+import { ConjuntoRegras } from '../modelo';
 import { PainelTeste } from './painel-teste';
 
 const analise = (id: string, situacao: string) => ({
@@ -12,6 +13,28 @@ const analise = (id: string, situacao: string) => ({
   arquivos: [{ ordem: 0, nome: `${id}.log`, sha256: '', tamanho: 1 }],
   regras: { id: 'v', conjuntoId: 'c', conjunto: 'pi', numero: 1 },
   criadaEm: '2026-09-08T12:00:00Z',
+});
+
+const REGRAS = {
+  versao: '1.0',
+  nome: 'pi',
+  regras: [{ id: 'a', nome: 'Regra A', padrao: [] }],
+} as unknown as ConjuntoRegras;
+const LINHA = 'Sep  7 21:40:01 h p: lendo 48';
+const evento = (mudancas: object = {}) => ({
+  linhas: [1],
+  regra: 'a',
+  categoria: 'X',
+  severidade: 'INFO',
+  mensagem: 'lendo 48',
+  campos: { valor: '48' },
+  destaques: [{ linha: 1, campo: 'valor', inicio: 27, fim: 29 }],
+  ...mudancas,
+});
+const resultado = (texto: string, ...eventos: object[]) => ({
+  linhas: [{ numero: 1, texto }],
+  eventos,
+  linhasSemCabecalho: 0,
 });
 
 describe('PainelTeste', () => {
@@ -42,6 +65,7 @@ describe('PainelTeste', () => {
     });
     http = TestBed.inject(HttpTestingController);
     tela = TestBed.createComponent(PainelTeste);
+    tela.componentRef.setInput('conjunto', REGRAS);
     tela.componentRef.setInput('texto', '');
     await atualizar();
   });
@@ -82,5 +106,76 @@ describe('PainelTeste', () => {
     tela.componentRef.setInput('texto', 'a\n'.repeat(501));
     await atualizar();
     expect(texto()).toContain('São 501 linhas, e o teste aceita até 500');
+  });
+
+  it('testa as linhas com as regras em edição e diz qual reconheceu', async () => {
+    tela.componentRef.setInput('texto', `${LINHA}\n`);
+    await atualizar(450);
+    const pedido = http.expectOne('/api/regras/testar');
+    expect(pedido.request.body).toMatchObject({ regras: REGRAS, linhas: [LINHA] });
+    pedido.flush({
+      linhas: [
+        { numero: 1, texto: 'solta' },
+        { numero: 2, texto: LINHA },
+      ],
+      eventos: [evento({ linhas: [2] })],
+      linhasSemCabecalho: 1,
+    });
+    await atualizar();
+    expect(texto()).toContain('1soltaSem o cabeçalho do syslog');
+    expect(texto()).toContain('Reconhecida por Regra A');
+  });
+
+  it('digitar rápido só faz um pedido e nunca mostra um resultado antigo', async () => {
+    for (const parte of ['a', 'ab', 'abc']) {
+      tela.componentRef.setInput('texto', parte);
+      await atualizar(50);
+    }
+    await atualizar(450);
+    const primeiro = http.expectOne('/api/regras/testar');
+    expect(primeiro.request.body).toMatchObject({ linhas: ['abc'] });
+
+    // Mudou com o pedido no ar: ele é cancelado na hora.
+    tela.componentRef.setInput('texto', 'abcd');
+    await atualizar();
+    expect(primeiro.cancelled).toBe(true);
+    await atualizar(450);
+    http.expectOne('/api/regras/testar').flush(resultado('abcd', evento()));
+    await atualizar();
+    expect(texto()).toContain('Reconhecida por Regra A');
+
+    // Mudar as regras esconde o resultado antes mesmo de o pedido novo sair.
+    tela.componentRef.setInput('conjunto', { ...REGRAS, regras: [] });
+    await atualizar();
+    expect(texto()).not.toContain('Reconhecida');
+    expect(texto()).toContain('Testando…');
+    await atualizar(450);
+    http.expectOne('/api/regras/testar').flush(resultado('abcd', evento({ regra: undefined })));
+    await atualizar();
+    expect(texto()).toContain('Nenhuma regra reconheceu');
+  });
+
+  it('separa erro nas regras de falha no servidor', async () => {
+    tela.componentRef.setInput('texto', LINHA);
+    await atualizar(450);
+    http
+      .expectOne('/api/regras/testar')
+      .flush(
+        { detail: 'As regras têm erros', erros: [{ caminho: 'nome' }] },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await atualizar();
+    expect(texto()).toContain('Corrija para ver o teste');
+
+    tela.componentRef.setInput('conjunto', { ...REGRAS });
+    await atualizar(450);
+    http.expectOne('/api/regras/testar').error(new ProgressEvent('error'));
+    await atualizar();
+    expect(texto()).toContain('O servidor não respondeu');
+    await clicar('Tentar de novo');
+    await atualizar(450);
+    http.expectOne('/api/regras/testar').flush(resultado(LINHA, evento()));
+    await atualizar();
+    expect(texto()).toContain('Reconhecida por Regra A');
   });
 });

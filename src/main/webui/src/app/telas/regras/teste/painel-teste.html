@@ -30,6 +30,44 @@
   } @else if (origem(); as o) {
     <p class="discreto">{{ o }}</p>
   }
+
+  @if (falha(); as f) {
+    <p-message [severity]="f.deRegras ? 'warn' : 'error'">
+      <span class="botoes">
+        {{ f.texto }}
+        @if (!f.deRegras) {
+          <p-button label="Tentar de novo" size="small" (onClick)="tentarDeNovo()" />
+        }
+      </span>
+    </p-message>
+  } @else if (blocos(); as eventos) {
+    <ul aria-label="Resultado do teste">
+      @for (b of eventos; track b.chave) {
+        <li>
+          @for (l of b.linhas; track l.numero) {
+            <div class="linha log">
+              <span class="numero">{{ l.numero }}</span>
+              <span class="texto">{{ l.texto }}</span>
+            </div>
+          }
+          @if (b.evento; as e) {
+            <div class="situacao">
+              @if (nomeDaRegra(e); as nome) {
+                <span>Reconhecida por {{ nome }}</span>
+                <app-severidade [severidade]="e.severidade" />
+              } @else {
+                <span>Nenhuma regra reconheceu</span>
+              }
+            </div>
+          } @else {
+            <div class="situacao">Sem o cabeçalho do syslog: fora de qualquer evento</div>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (linhas().length && !demais()) {
+    <p class="discreto" role="status">Testando…</p>
+  }
 </section>
 
 @if (trazendo()) {

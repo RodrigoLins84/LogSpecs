@@ -34,3 +34,45 @@ textarea {
 .erros {
   color: light-dark(var(--p-red-600), var(--p-red-400));
 }
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 0.5rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+}
+
+.linha {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.numero {
+  min-width: 2ch;
+  color: var(--p-text-muted-color);
+  text-align: right;
+  user-select: none;
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  tab-size: 4;
+  white-space: pre-wrap;
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
