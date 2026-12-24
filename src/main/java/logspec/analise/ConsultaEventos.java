@@ -30,6 +30,8 @@ public class ConsultaEventos {
     private static final List<Severidade> GRAVIDADES =
             List.of(Severidade.INFO, Severidade.AVISO, Severidade.ERRO, Severidade.CRITICO);
 
+    private static final int MAXIMO_COMPARADO = 100;
+
     private final DataSource banco;
     private final ObjectMapper json;
 
@@ -89,38 +91,91 @@ public class ConsultaEventos {
 
     /** Agrupa no banco: o relatório só guarda os primeiros não reconhecidos. Da mais frequente para a menos. */
     PaginaDeMensagens naoReconhecidos(UUID analise, int pagina, int tamanho) {
-        String grupos = """
+        try (Connection conexao = banco.getConnection()) {
+            return mensagens(conexao, agrupados("analise_id = ? and regra is null"), List.of(analise), pagina, tamanho);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao agrupar os não reconhecidos", e);
+        }
+    }
+
+    /** @param condicao texto fixo do código, nunca do pedido */
+    private static String agrupados(String condicao) {
+        return """
                 select processo, regexp_replace(mensagem, '[0-9]+', '#', 'g') padrao, count(*) eventos,
                        sum(repeticoes) ocorrencias,
                        max(array_position(array['INFO','AVISO','ERRO','CRITICO'], severidade)) gravidade,
                        min(ocorrido_em) primeira, max(ocorrido_em) ultima, min(id) exemplo
-                from evento where analise_id = ? and regra is null group by 1, 2""";
+                from evento where\s""" + condicao + " group by 1, 2";
+    }
+
+    private static PaginaDeMensagens mensagens(Connection conexao, String grupos, List<Object> parametros, int pagina,
+            int tamanho) throws SQLException {
+        List<MensagemAgrupada> itens = new ArrayList<>();
+        long total = 0;
+        List<Object> valores = new ArrayList<>(parametros);
+        valores.add(tamanho);
+        valores.add((long) pagina * tamanho);
+        try (PreparedStatement consulta = preparar(conexao, "select g.*, count(*) over () total from (" + grupos
+                + ") g order by ocorrencias desc, exemplo limit ? offset ?", valores);
+                ResultSet l = consulta.executeQuery()) {
+            while (l.next()) {
+                itens.add(new MensagemAgrupada(l.getString("processo"), l.getString("padrao"),
+                        l.getLong("eventos"), l.getLong("ocorrencias"),
+                        GRAVIDADES.get(l.getInt("gravidade") - 1), l.getObject("primeira", LocalDateTime.class),
+                        l.getObject("ultima", LocalDateTime.class), l.getLong("exemplo")));
+                total = l.getLong("total");
+            }
+        }
+        if (itens.isEmpty() && pagina > 0) {
+            // Depois da última página não há linha para trazer o total.
+            try (PreparedStatement contagem = preparar(conexao, "select count(*) from (" + grupos + ") g", parametros);
+                    ResultSet l = contagem.executeQuery()) {
+                l.next();
+                total = l.getLong(1);
+            }
+        }
+        return new PaginaDeMensagens(itens, total, pagina, tamanho);
+    }
+
+    /**
+     * O que mudou nos não reconhecidos entre duas análises dos mesmos arquivos. Um evento é o mesmo se começa na
+     * mesma linha.
+     *
+     * @param antes quantos eventos não reconhecidos havia
+     * @param sairam mensagens de eventos que deixaram de ser não reconhecidos, da mais frequente para a menos
+     * @param entraram mensagens que passaram a ser não reconhecidas
+     * @param totalSairam de mensagens diferentes; a lista tem no máximo 100
+     */
+    public record Comparacao(long antes, long depois, List<MensagemAgrupada> sairam, long totalSairam,
+            List<MensagemAgrupada> entraram, long totalEntraram) {
+    }
+
+    Comparacao comparar(UUID antes, UUID depois) {
         try (Connection conexao = banco.getConnection()) {
-            List<MensagemAgrupada> itens = new ArrayList<>();
-            long total = 0;
-            try (PreparedStatement consulta = preparar(conexao, "select g.*, count(*) over () total from (" + grupos
-                    + ") g order by ocorrencias desc, exemplo limit ? offset ?",
-                    List.of(analise, tamanho, (long) pagina * tamanho));
-                    ResultSet l = consulta.executeQuery()) {
-                while (l.next()) {
-                    itens.add(new MensagemAgrupada(l.getString("processo"), l.getString("padrao"),
-                            l.getLong("eventos"), l.getLong("ocorrencias"),
-                            GRAVIDADES.get(l.getInt("gravidade") - 1), l.getObject("primeira", LocalDateTime.class),
-                            l.getObject("ultima", LocalDateTime.class), l.getLong("exemplo")));
-                    total = l.getLong("total");
-                }
-            }
-            if (itens.isEmpty() && pagina > 0) {
-                // Depois da última página não há linha para trazer o total.
-                try (PreparedStatement contagem = preparar(conexao, "select count(*) from (" + grupos + ") g",
-                        List.of(analise)); ResultSet l = contagem.executeQuery()) {
-                    l.next();
-                    total = l.getLong(1);
-                }
-            }
-            return new PaginaDeMensagens(itens, total, pagina, tamanho);
+            PaginaDeMensagens sairam = soNaPrimeira(conexao, antes, depois);
+            PaginaDeMensagens entraram = soNaPrimeira(conexao, depois, antes);
+            return new Comparacao(contarNaoReconhecidos(conexao, antes), contarNaoReconhecidos(conexao, depois),
+                    sairam.itens(), sairam.total(), entraram.itens(), entraram.total());
         } catch (SQLException e) {
-            throw new IllegalStateException("Falha ao agrupar os não reconhecidos", e);
+            throw new IllegalStateException("Falha ao comparar as análises", e);
+        }
+    }
+
+    private static PaginaDeMensagens soNaPrimeira(Connection conexao, UUID primeira, UUID segunda)
+            throws SQLException {
+        String grupos = agrupados("""
+                analise_id = ? and regra is null and not exists (
+                    select 1 from evento o where o.analise_id = ? and o.regra is null
+                        and o.arquivo_ordem = evento.arquivo_ordem and o.linha = evento.linha)""");
+        return mensagens(conexao, grupos, List.of(primeira, segunda), 0, MAXIMO_COMPARADO);
+    }
+
+    private static long contarNaoReconhecidos(Connection conexao, UUID analise) throws SQLException {
+        try (PreparedStatement consulta = preparar(conexao,
+                "select count(*) from evento where analise_id = ? and regra is null", List.of(analise));
+                ResultSet l = consulta.executeQuery()) {
+            l.next();
+            return l.getLong(1);
         }
     }
 

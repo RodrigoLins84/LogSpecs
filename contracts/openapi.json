@@ -84,6 +84,40 @@
         "type" : "string",
         "enum" : [ "JSON_INVALIDO", "SCHEMA", "ID_REPETIDO", "VARIAVEL_REPETIDA", "REFERENCIA_INEXISTENTE", "PADRAO_SEM_ANCORA", "HEARTBEAT_REGRA_INATIVA", "REGRA_ENCOBERTA" ]
       },
+      "Comparacao" : {
+        "type" : "object",
+        "properties" : {
+          "antes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "depois" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sairam" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MensagemAgrupada"
+            }
+          },
+          "totalSairam" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "entraram" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MensagemAgrupada"
+            }
+          },
+          "totalEntraram" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "antes", "depois", "entraram", "sairam", "totalEntraram", "totalSairam" ]
+      },
       "Conjunto" : {
         "type" : "object",
         "properties" : {
@@ -1171,6 +1205,51 @@
           },
           "409" : {
             "description" : "A análise está em processamento",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/comparacao" : {
+      "get" : {
+        "summary" : "Não reconhecidos que saíram e entraram em relação a outra análise dos mesmos arquivos",
+        "operationId" : "compararAnalises",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "description" : "Id da análise anterior",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "name" : "com",
+          "in" : "query"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "A comparação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Comparacao"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "As análises não têm os mesmos arquivos",
             "content" : {
               "application/problem+json" : {
                 "schema" : {

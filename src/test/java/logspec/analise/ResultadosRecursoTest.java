@@ -113,6 +113,25 @@ class ResultadosRecursoTest {
     }
 
     @Test
+    void comparaComOutraAnaliseDosMesmosArquivos() {
+        var semKernel = regras();
+        semKernel.withArray("regras").removeIf(r -> r.get("id").asText().equals("link_caiu"));
+        String anterior = analisar(criarConjunto(semKernel), logDeExemplo());
+        int caidas = JSON.valueToTree(consultar("/relatorio").extract().path("porRegra")).get("link_caiu").asInt();
+
+        consultar("/comparacao?com=" + anterior).body("antes", equalTo(2 + caidas)).body("depois", equalTo(2))
+                .body("sairam.eventos", contains(caidas)).body("sairam[0].processo", equalTo("kernel"))
+                .body("totalSairam", equalTo(1)).body("entraram", hasSize(0)).body("totalEntraram", equalTo(0));
+        given().get("/api/analises/" + anterior + "/comparacao?com=" + exemplo).then().statusCode(200)
+                .body("sairam", hasSize(0)).body("entraram.eventos", contains(caidas));
+
+        String outroLog = analisar(versao, "Sep  7 21:40:01 h p: a".getBytes(StandardCharsets.UTF_8));
+        given().get(endereco("/comparacao?com=" + outroLog)).then().statusCode(422);
+        given().get(endereco("/comparacao")).then().statusCode(400);
+        given().get(endereco("/comparacao?com=" + UUID.randomUUID())).then().statusCode(404);
+    }
+
+    @Test
     void cadaFiltro() {
         total("severidade=CRITICO", 1);
         total("severidade=CRITICO&severidade=ERRO", 6).body("itens.severidade", everyItem(is(oneOf("CRITICO", "ERRO"))));

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { TabsModule } from 'primeng/tabs';
 
@@ -10,11 +11,13 @@ import { Carregando, Erro } from '../../compartilhado/estado';
 import { pendente } from '../../compartilhado/etiquetas';
 import { periodoDoLog } from '../../compartilhado/formatos';
 import { recarregarEnquanto } from '../../compartilhado/recarga';
+import { Comparacao } from './comparacao';
 import { Eventos } from './eventos';
 import { Filtro, SEM_FILTRO } from './filtro';
 import { Heartbeats } from './heartbeats';
 import { NaoReconhecidos } from './nao-reconhecidos';
 import { Nomes } from './nomes';
+import { Reprocessar } from './reprocessar';
 import { Resumo } from './resumo';
 
 const ABAS = [
@@ -27,7 +30,19 @@ export type Aba = (typeof ABAS)[number]['valor'];
 
 @Component({
   selector: 'app-resultado',
-  imports: [Carregando, Erro, Eventos, Heartbeats, Message, NaoReconhecidos, Resumo, TabsModule],
+  imports: [
+    Button,
+    Carregando,
+    Comparacao,
+    Erro,
+    Eventos,
+    Heartbeats,
+    Message,
+    NaoReconhecidos,
+    Reprocessar,
+    Resumo,
+    TabsModule,
+  ],
   templateUrl: './resultado.html',
 })
 export class Resultado {
@@ -38,6 +53,8 @@ export class Resultado {
   readonly id = input.required<string>();
   /** Do endereço (`?aba=`), para recarregar a página na mesma aba. */
   readonly aba = input<string>();
+  /** Do endereço (`?comparar=`): a análise anterior, quando esta foi reprocessada. */
+  readonly comparar = input<string>();
 
   protected readonly abas = ABAS;
   protected readonly abaAtual = computed<Aba>(
@@ -49,12 +66,19 @@ export class Resultado {
     computation: ({ id, aba }, anterior) =>
       new Set([...(anterior?.source.id === id ? anterior.value : []), aba]),
   });
-  protected readonly filtro = signal<Filtro>(SEM_FILTRO);
+  protected readonly filtro = linkedSignal<string, Filtro>({
+    source: this.id,
+    computation: () => SEM_FILTRO,
+  });
+  protected readonly reprocessando = signal(false);
 
   protected readonly analise = rxResource({
     params: () => this.id(),
     stream: ({ params }) => this.api.invoke(obterAnalise, { id: params }),
   });
+  protected readonly emAndamento = computed(
+    () => this.analise.hasValue() && pendente(this.analise.value().situacao),
+  );
   private readonly concluida = computed(() => {
     const analise = this.analise.hasValue() ? this.analise.value() : undefined;
     return analise?.situacao === 'CONCLUIDA' ? analise : undefined;
@@ -85,11 +109,28 @@ export class Resultado {
   });
 
   constructor() {
-    recarregarEnquanto(this.analise, () => pendente(this.analise.value()?.situacao ?? 'FALHOU'));
+    recarregarEnquanto(this.analise, this.emAndamento);
   }
 
   protected abrir(aba: string | number | undefined): void {
-    void this.roteador.navigate([], { queryParams: { aba }, replaceUrl: true });
+    void this.roteador.navigate([], {
+      queryParams: { aba },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  protected abrirReprocessada(id: string): void {
+    this.reprocessando.set(false);
+    void this.roteador.navigate(['/analises', id], { queryParams: { comparar: this.id() } });
+  }
+
+  protected fecharComparacao(): void {
+    void this.roteador.navigate([], {
+      queryParams: { comparar: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected verEventos(filtro: Partial<Filtro>): void {

@@ -295,4 +295,50 @@ describe('Resultado', () => {
     await TestBed.inject(Router).navigateByUrl('/analises/a1?aba=eventos');
     http.expectNone((p) => p.url.includes('eventos'));
   });
+
+  it('reprocessa com a versão mais nova e compara com a análise anterior', async () => {
+    await abrir('/analises/a1?aba=nao-reconhecidos');
+    await responderRelatorioERegras();
+    const vazia = { itens: [], total: 0, pagina: 0, tamanho: 50 };
+    await responder('/api/analises/a1/nao-reconhecidos?pagina=0&tamanho=50', vazia);
+    const clicar = async (nome: string) => {
+      [...document.querySelectorAll('button')]
+        .find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === nome)
+        ?.click();
+      await atualizar();
+    };
+    await clicar('Reprocessar');
+    await responder('/api/conjuntos/c1/versoes', [
+      { id: 'v2', numero: 4, criadoEm: '2026-09-08T13:00:00Z' },
+      { id: 'v1', numero: 3, criadoEm: '2026-09-08T12:00:00Z' },
+    ]);
+    await clicar('Reprocessar agora');
+    const pedido = http.expectOne('/api/analises/a1/reprocessar');
+    expect(pedido.request.body).toEqual({ versaoRegrasId: 'v2' });
+    pedido.flush({ ...ANALISE, id: 'a2', situacao: 'NA_FILA' });
+    await atualizar();
+    expect(TestBed.inject(Router).url).toBe('/analises/a2?comparar=a1');
+
+    await responder('/api/analises/a2', { ...ANALISE, id: 'a2' });
+    await responder('/api/analises/a2/relatorio', { ...RELATORIO, porSeveridade: { INFO: 1 } });
+    await responder('/api/conjuntos/c1/versoes/3', { regras: { regras: [] } });
+    await responder('/api/analises/a2/comparacao?com=a1', {
+      antes: 2,
+      depois: 1,
+      sairam: [{ processo: 'NetworkManager', mensagem: ATAQUE, eventos: 1, exemploId: 7 }],
+      totalSairam: 1,
+      entraram: [],
+      totalEntraram: 0,
+    });
+    const comparacao = raiz().querySelector('app-comparacao');
+    expect(comparacao?.textContent).toContain('Não reconhecidos: de 2 para 1');
+    expect(comparacao?.textContent).toContain(ATAQUE);
+    expect(comparacao?.querySelector('img')).toBeNull();
+
+    // Trocar de aba não perde a comparação; fechar tira do endereço.
+    const roteador = TestBed.inject(Router);
+    await clicar('Fechar a comparação');
+    expect(roteador.url).toBe('/analises/a2');
+    expect(raiz().querySelector('app-comparacao')).toBeNull();
+  });
 });

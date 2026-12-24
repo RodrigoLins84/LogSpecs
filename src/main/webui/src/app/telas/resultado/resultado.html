@@ -1,4 +1,15 @@
-<h1>Resultado</h1>
+<div class="topo">
+  <h1>Resultado</h1>
+  @if (analise.hasValue() && !emAndamento()) {
+    <p-button
+      label="Reprocessar"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="reprocessando.set(true)"
+    />
+  }
+</div>
 
 @if (analise.error(); as erro) {
   <app-erro [erro]="erro" (tentar)="analise.reload()" />
@@ -27,6 +38,9 @@
       @if (versao.error(); as erro) {
         <p>Sem os nomes das regras, a tela mostra os códigos delas.</p>
         <app-erro [erro]="erro" (tentar)="versao.reload()" />
+      }
+      @if (comparar(); as anterior) {
+        <app-comparacao [analiseId]="a.id" [com]="anterior" (fechar)="fecharComparacao()" />
       }
       <p-tabs [value]="abaAtual()" (valueChange)="abrir($event)">
         <p-tablist>
@@ -76,4 +90,12 @@
       </p-tabs>
     }
   }
+}
+
+@if (reprocessando() && analise.hasValue()) {
+  <app-reprocessar
+    [analise]="analise.value()"
+    (criada)="abrirReprocessada($event)"
+    (fechar)="reprocessando.set(false)"
+  />
 }

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import logspec.erros.ErroApi;
+import logspec.erros.ProblemaHttp;
 import logspec.motor.modelo.Severidade;
 import logspec.relatorio.RelatorioCompacto;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -116,6 +117,29 @@ public class ResultadosRecurso {
         int quantidade = Parametros.inteiro("tamanho", tamanho, TAMANHO_PADRAO, 1, TAMANHO_MAXIMO);
         concluida(id, a -> null);
         return eventos.naoReconhecidos(id, numero, quantidade);
+    }
+
+    @GET
+    @Path("/comparacao")
+    @Operation(operationId = "compararAnalises",
+            summary = "Não reconhecidos que saíram e entraram em relação a outra análise dos mesmos arquivos")
+    @APIResponse(responseCode = "200", description = "A comparação", content = @Content(
+            mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ConsultaEventos.Comparacao.class)))
+    @APIResponse(responseCode = "422", description = "As análises não têm os mesmos arquivos",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    public ConsultaEventos.Comparacao comparacao(@PathParam("id") UUID id,
+            @RestQuery @Parameter(description = "Id da análise anterior", required = true,
+                    schema = @Schema(implementation = UUID.class)) String com) {
+        UUID anterior = Parametros.uuid("com", com);
+        if (!conteudos(id).equals(conteudos(anterior))) {
+            throw ErroApi.semResposta("Só dá para comparar análises dos mesmos arquivos, na mesma ordem");
+        }
+        return eventos.comparar(anterior, id);
+    }
+
+    private List<String> conteudos(UUID id) {
+        return concluida(id, a -> a.arquivos.stream().map(f -> f.sha256).toList());
     }
 
     @GET
