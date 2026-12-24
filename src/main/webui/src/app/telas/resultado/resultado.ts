@@ -12,6 +12,7 @@ import { periodoDoLog } from '../../compartilhado/formatos';
 import { recarregarEnquanto } from '../../compartilhado/recarga';
 import { Eventos } from './eventos';
 import { Filtro, SEM_FILTRO } from './filtro';
+import { Heartbeats } from './heartbeats';
 import { NaoReconhecidos } from './nao-reconhecidos';
 import { Nomes } from './nomes';
 import { Resumo } from './resumo';
@@ -19,13 +20,14 @@ import { Resumo } from './resumo';
 const ABAS = [
   { valor: 'resumo', nome: 'Resumo' },
   { valor: 'eventos', nome: 'Eventos' },
+  { valor: 'heartbeats', nome: 'Heartbeats' },
   { valor: 'nao-reconhecidos', nome: 'Não reconhecidos' },
 ] as const;
 export type Aba = (typeof ABAS)[number]['valor'];
 
 @Component({
   selector: 'app-resultado',
-  imports: [Carregando, Erro, Eventos, Message, NaoReconhecidos, Resumo, TabsModule],
+  imports: [Carregando, Erro, Eventos, Heartbeats, Message, NaoReconhecidos, Resumo, TabsModule],
   templateUrl: './resultado.html',
 })
 export class Resultado {

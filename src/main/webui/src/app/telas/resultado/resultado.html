@@ -41,6 +41,7 @@
                   [relatorio]="relatorio.value()"
                   [nomes]="nomes()"
                   (verEventos)="verEventos($event)"
+                  (verAba)="abrir($event)"
                 />
               } @else {
                 <app-carregando />
@@ -55,6 +56,11 @@
                 [porRegra]="relatorio.hasValue() ? relatorio.value().porRegra : {}"
                 [(filtro)]="filtro"
               />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="heartbeats">
+            @if (abertas().has('heartbeats')) {
+              <app-heartbeats [analiseId]="a.id" />
             }
           </p-tabpanel>
           <p-tabpanel value="nao-reconhecidos">

@@ -208,6 +208,45 @@ describe('Resultado', () => {
     expect(texto()).toContain('As regras reconheceram todos os eventos');
   });
 
+  it('desenha os heartbeats e repete cada falha na tabela', async () => {
+    await abrir('/analises/a1?aba=heartbeats');
+    await responderRelatorioERegras();
+    await responder('/api/analises/a1/heartbeats', {
+      inicioLog: ANALISE.inicioLog,
+      fimLog: ANALISE.fimLog,
+      falhasCortadas: 4,
+      heartbeats: [
+        {
+          id: 'hb',
+          nome: 'Leitura do pino',
+          regra: 'gpio',
+          severidade: 'ERRO',
+          intervaloSegundos: 11,
+          toleranciaSegundos: 5,
+          series: [
+            {
+              chave: { pino: '13' },
+              ocorrencias: 134,
+              primeira: ANALISE.inicioLog,
+              ultima: '2026-09-07T22:04:58',
+            },
+          ],
+          falhas: RELATORIO.falhasHeartbeat,
+        },
+      ],
+    });
+    const desenho = raiz().querySelector('svg[role=img]');
+    expect(desenho?.getAttribute('aria-label')).toBe(
+      'Linha do tempo de pino: 13: 134 ocorrências, 1 falha, na tabela abaixo',
+    );
+    expect(desenho?.querySelectorAll('.sem-linhas')).toHaveLength(1);
+    expect(desenho?.querySelector('title')?.textContent).toContain('Parou e não voltou');
+    const linha = raiz().querySelector('app-heartbeats tbody tr')?.textContent;
+    expect(linha).toContain('5 min 1 s');
+    expect(linha).toContain('O log inteiro parou');
+    expect(texto()).toContain('Outras 4');
+  });
+
   it('mostra o motivo da falha, sem abas nem consultas de resultado', async () => {
     await abrir('/analises/a1', { ...ANALISE, situacao: 'FALHOU', erro: 'Disco cheio' });
     expect(texto()).toContain('A análise falhou: Disco cheio');

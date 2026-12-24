@@ -44,6 +44,7 @@ export class Resumo {
   readonly relatorio = input.required<RelatorioCompacto>();
   readonly nomes = input.required<Nomes>();
   readonly verEventos = output<Partial<Filtro>>();
+  readonly verAba = output<string>();
   protected readonly detalhe = viewChild.required(DetalheEvento);
 
   protected readonly horarioDoLog = horarioDoLog;

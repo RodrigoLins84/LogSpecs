@@ -1,0 +1,66 @@
+.legenda {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.amostra {
+  width: 2rem;
+  height: 0.9rem;
+}
+
+.amostra.falha,
+.amostra.sem-linhas {
+  height: 0.45rem;
+}
+
+.normal {
+  fill: var(--p-green-500);
+  background: var(--p-green-500);
+}
+
+.falha {
+  fill: var(--p-red-500);
+  background: var(--p-red-500);
+}
+
+.sem-linhas {
+  fill: var(--p-gray-500);
+  background: var(--p-gray-500);
+}
+
+.fundo {
+  fill: var(--p-content-border-color);
+}
+
+.buraco {
+  fill: var(--p-content-background);
+}
+
+.faixa {
+  display: grid;
+  grid-template-columns: 18rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.2rem 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+}
+
+.eixo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}

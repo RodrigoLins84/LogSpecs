@@ -1,0 +1,109 @@
+@if (dados.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="dados.reload()" />
+} @else if (!dados.hasValue()) {
+  <app-carregando />
+} @else if (dados.value().heartbeats.length === 0) {
+  <p>As regras desta análise não têm heartbeats.</p>
+} @else if (marcas().length === 0) {
+  <p>O log não tem horários, então não há linha do tempo.</p>
+} @else {
+  <ul class="legenda" aria-label="Legenda">
+    <li><span class="amostra normal"></span> Normal</li>
+    <li><span class="amostra falha"></span> Falha: a tarefa parou</li>
+    <li><span class="amostra sem-linhas"></span> Falha: o log inteiro parou</li>
+  </ul>
+
+  @for (h of heartbeats(); track h.heartbeat.id) {
+    <section [attr.aria-labelledby]="'hb-' + h.heartbeat.id">
+      <h2 [id]="'hb-' + h.heartbeat.id">{{ h.heartbeat.nome }}</h2>
+      <p class="discreto">{{ h.ritmo }}</p>
+      @for (f of h.visiveis; track f.nome) {
+        <div class="faixa">
+          <span class="nome log">{{ f.nome || 'Nenhuma ocorrência' }}</span>
+          <svg
+            role="img"
+            [attr.aria-label]="f.descricao"
+            [attr.viewBox]="'0 0 ' + LARGURA + ' 24'"
+            preserveAspectRatio="none"
+          >
+            <rect class="fundo" x="0" y="11" [attr.width]="LARGURA" height="2" />
+            @if (f.normal; as n) {
+              <rect class="normal" y="4" height="16" [attr.x]="n.x" [attr.width]="n.largura" />
+            }
+            @for (t of f.falhas; track $index) {
+              <!-- Apaga a barra normal: a falha é um buraco, e não só outra cor -->
+              <rect class="buraco" y="0" height="24" [attr.x]="t.x" [attr.width]="t.largura" />
+              <rect
+                [class]="t.falha.logSemLinhas ? 'sem-linhas' : 'falha'"
+                y="8"
+                height="8"
+                [attr.x]="t.x"
+                [attr.width]="t.largura"
+              >
+                <svg:title>{{ tituloDaFalha(t.falha) }}</svg:title>
+              </rect>
+            }
+          </svg>
+        </div>
+      }
+      <div class="faixa" aria-hidden="true">
+        <span class="nome"></span>
+        <div class="eixo discreto">
+          @for (marca of marcas(); track $index) {
+            <span>{{ horarioDoLog(marca) }}</span>
+          }
+        </div>
+      </div>
+      @if (h.escondidas > 0) {
+        <p-button
+          [label]="'Mostrar mais (' + quantidade(h.escondidas, 'série', 'séries') + ')'"
+          [ariaLabel]="'Mostrar mais séries de ' + h.heartbeat.nome"
+          [link]="true"
+          (onClick)="mostrarMais(h.heartbeat.id)"
+        />
+      }
+    </section>
+  }
+
+  <section aria-labelledby="titulo-falhas">
+    <h2 id="titulo-falhas">Falhas</h2>
+    @if (dados.value().falhasCortadas > 0) {
+      <p-message severity="info">
+        A análise guarda no máximo 1.000 falhas. Outras {{ numero(dados.value().falhasCortadas) }}
+        não aparecem aqui nem nas linhas do tempo.
+      </p-message>
+    }
+    @if (falhas().length === 0) {
+      <p>Nenhuma falha.</p>
+    } @else {
+      <p-table [value]="falhas()" size="small" [paginator]="falhas().length > 20" [rows]="20">
+        <ng-template #header>
+          <tr>
+            <th scope="col">Heartbeat</th>
+            <th scope="col">Severidade</th>
+            <th scope="col">Série</th>
+            <th scope="col">Falha</th>
+            <th scope="col">De</th>
+            <th scope="col">Até</th>
+            <th scope="col">Duração</th>
+            <th scope="col">Ocorrências perdidas</th>
+            <th scope="col">O que parou</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-f>
+          <tr>
+            <td>{{ f.nome }}</td>
+            <td><app-severidade [severidade]="f.severidade" /></td>
+            <td class="log">{{ f.serie }}</td>
+            <td>{{ f.tipo }}</td>
+            <td>{{ f.de }}</td>
+            <td>{{ f.ate }}</td>
+            <td>{{ f.duracao }}</td>
+            <td>{{ f.perdidas }}</td>
+            <td>{{ f.parou }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+}
