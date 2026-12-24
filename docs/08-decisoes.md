@@ -46,6 +46,11 @@
 | D42 | O horário do log é tratado como texto na interface | Passar por `Date` aplicaria o fuso e o horário de verão do navegador |
 | D43 | Botão de excluir na lista de análises, com confirmação | Sem ele, os arquivos enviados só sairiam do disco pela API |
 | D44 | Playwright 1.66.1 (`npm run e2e`) contra o jar, com banco e pasta temporários e portas próprias; `@types/node` só para os tipos | Testa o que será usado, sem tocar em `dados/` nem no `quarkus:dev`. Fica fora do `./mvnw verify`, que não precisa de navegador |
+| D45 | `blockly` e `@blockly/field-multilineinput` 13.5.1, com ícones servidos pelo aplicativo | O campo de várias linhas saiu do núcleo do Blockly, e `um_de` tem um valor por linha. Por padrão, os ícones viriam de um site do Google |
+| D46 | `block.data` guarda o que o bloco não mostra, como um campo opcional escrito com o valor padrão | Sem isso, a ida e volta mudaria o JSON de itens que o usuário só abriu |
+| D47 | Bloco solto e condição repetida impedem salvar | Não têm lugar no JSON e sumiriam em silêncio |
+| D48 | Mudar um `id` não altera as referências a ele | A mudança ficaria escondida em outros itens. A validação aponta cada uma |
+| D49 | A tela Regras não cria nem renomeia conjuntos | Escolha do usuário no sprint 7. Pela API, isso já é possível |
 
 ## Pontos de atenção
 

@@ -17,6 +17,6 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 - **Eventos:** grupos mostram a quantidade de linhas e abrem o stack trace completo em fonte monoespaçada.
 - **Heartbeats:** uma linha do tempo por série. Barra contínua quando está normal, buraco vermelho na falha, cinza quando `logSemLinhas`. Cada buraco também aparece em uma tabela, para não depender só de cor.
 - **Não reconhecidos:** mensagens parecidas agrupadas (números trocados por `#`), da mais frequente para a menos. O usuário marca linhas e escolhe **Explicar** ou **Sugerir regra**.
-- **Regras:** botão "Salvar" cria versão. Sair com mudanças não salvas pede confirmação.
+- **Regras:** botão "Salvar" cria versão, com comentário opcional. Sair com mudanças não salvas pede confirmação. O histórico abre uma versão antiga só para leitura; "Usar esta versão" a traz para a edição.
 
 O Blockly é carregado só na tela Regras. Os componentes PrimeNG ficam nas telas e em `app/compartilhado`; serviços e conversões não dependem deles, para facilitar uma troca futura.

@@ -9,19 +9,19 @@
 
 ## Tarefas
 
-- [ ] 7.1 Definições dos blocos, tipos de conexão e textos em português
-- [ ] 7.2 `blocosParaJson` e `jsonParaBlocos`
-- [ ] 7.3 Tela Regras com lista, espaço de trabalho e abas por tipo
-- [ ] 7.4 Listas dinâmicas de cabeçalhos, agrupamentos, regras e variáveis
-- [ ] 7.5 Erros de validação marcados no bloco
-- [ ] 7.6 Salvar versão, histórico e abrir versão antiga
+- [x] 7.1 Definições dos blocos, tipos de conexão e textos em português
+- [x] 7.2 `blocosParaJson` e `jsonParaBlocos`
+- [x] 7.3 Tela Regras com lista, espaço de trabalho e abas por tipo
+- [x] 7.4 Listas dinâmicas de cabeçalhos, agrupamentos, regras e variáveis
+- [x] 7.5 Erros de validação marcados no bloco
+- [x] 7.6 Salvar versão, histórico e abrir versão antiga
 
 ## Critérios de aceite
 
-- [ ] Ida e volta idêntica para todos os itens de `orangepi.regras.json`
-- [ ] O mesmo com pelo menos 200 itens gerados ao acaso
-- [ ] Blocos incompatíveis não encaixam
-- [ ] Abrir, mudar uma prioridade e salvar altera só esse campo no JSON
+- [x] Ida e volta idêntica para todos os itens de `orangepi.regras.json`
+- [x] O mesmo com pelo menos 200 itens gerados ao acaso
+- [x] Blocos incompatíveis não encaixam
+- [x] Abrir, mudar uma prioridade e salvar altera só esse campo no JSON
 
 ## Verificação
 

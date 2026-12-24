@@ -24,18 +24,28 @@ Uma aba por tipo de item: **Regras**, **Cabeçalhos internos**, **Agrupamentos**
 | `ls_heartbeat` | Raiz | nome, id, regra, chave, intervalo, tolerância, severidade | item de `heartbeats` |
 | `ls_rajada` | Raiz | id, severidade mínima, janela, mínimo | item de `rajadas` |
 
-As conexões têm tipo (`Condicao`, `Elemento`, `Relatorio`, `Nivel`, `Trecho`), para que só encaixe o que faz sentido. Espaços no início e no fim de `ls_fixo` aparecem como `·`, porque fazem diferença.
+As conexões têm tipo (`Condicao`, `Elemento`, `Relatorio`, `Nivel`, `Trecho`), para que só encaixe o que faz sentido. Um bloco solto, ou uma condição repetida, é um problema marcado no bloco e impede salvar.
+
+Espaços no início e no fim de `ls_fixo` aparecem como `·`, porque fazem diferença.
 
 ## Conversão
 
 Duas funções puras em TypeScript:
 
 - `blocosParaJson(workspace)`
-- `jsonParaBlocos(item)`, que devolve o estado de serialização do Blockly
+- `jsonParaBlocos(tipo, item)`, que devolve o estado de serialização do Blockly
 
-Regra de ouro, testada com todos os itens do exemplo e também com itens gerados ao acaso: `blocosParaJson(jsonParaBlocos(x))` é igual a `x`.
+Regra de ouro, testada com todos os itens do exemplo e também com itens gerados ao acaso: `blocosParaJson(jsonParaBlocos(tipo, x))` é igual a `x`.
 
-O JSON é a fonte da verdade. `layout` guarda só as posições dos blocos e pode ser descartado. O código do bloco nunca é executado: não use os geradores de JavaScript do Blockly.
+O que o JSON distingue e o bloco não mostra fica em `block.data`: por exemplo, se `casar: "tudo"` estava escrito ou faltava. Nas listas separadas por vírgula, `\,` é uma vírgula que faz parte do valor.
+
+Uma referência a algo que não existe continua no campo, como `jboss (não existe)`. Mudar um `id` não altera quem o usa: a validação aponta.
+
+O JSON é a fonte da verdade. `layout` guarda só a posição do bloco raiz de cada item e pode ser descartado. O código do bloco nunca é executado: não use os geradores de JavaScript do Blockly.
+
+## Validação
+
+A cada mudança, com espera de 400 ms, a tela chama `POST /api/regras/validar`. O `caminho` de cada problema leva ao bloco mais específico que o contém. O item e a aba com erro também ficam marcados.
 
 ## Teste ao vivo
 
