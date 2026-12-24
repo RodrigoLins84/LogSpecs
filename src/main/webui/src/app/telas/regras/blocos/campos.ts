@@ -23,6 +23,12 @@ export class CampoTextoExato extends Blockly.FieldTextInput {
 export class CampoLinhas extends FieldMultilineInput {
   override maxDisplayLength = 120;
 
+  override initView(): void {
+    super.initView();
+    // O plugin não dá nome ao campo para o leitor de tela, como os outros campos fazem.
+    this.recomputeAriaContext();
+  }
+
   protected override getText_(): string | null {
     return this.isBeingEdited_
       ? super.getText_()
