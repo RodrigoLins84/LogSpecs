@@ -35,6 +35,24 @@ public final class PadraoCompilado {
         return Optional.of(new Casamento(Collections.unmodifiableMap(campos), matcher.end()));
     }
 
+    /** Onde está cada variável no texto; vazio se o padrão não casar. Só para mostrar: a análise não precisa disto. */
+    public Map<String, Posicao> posicoes(String texto) {
+        Matcher matcher = expressao.matcher(texto);
+        Map<String, Posicao> posicoes = new LinkedHashMap<>();
+        if (matcher.find()) {
+            for (int i = 0; i < variaveis.size(); i++) {
+                if (matcher.start(i + 1) >= 0) {
+                    posicoes.put(variaveis.get(i), new Posicao(matcher.start(i + 1), matcher.end(i + 1)));
+                }
+            }
+        }
+        return posicoes;
+    }
+
+    /** @param fim posição do primeiro caractere depois do valor */
+    public record Posicao(int inicio, int fim) {
+    }
+
     /** Nomes das variáveis, na ordem do padrão. */
     public List<String> variaveis() {
         return variaveis;

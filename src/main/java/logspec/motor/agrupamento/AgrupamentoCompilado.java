@@ -3,6 +3,7 @@ package logspec.motor.agrupamento;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import logspec.motor.modelo.Agrupamento;
 import logspec.motor.modelo.Trecho;
@@ -25,7 +26,7 @@ public final class AgrupamentoCompilado {
         this.fim = compilar(agrupamento.fim());
     }
 
-    String id() {
+    public String id() {
         return agrupamento.id();
     }
 
@@ -40,6 +41,12 @@ public final class AgrupamentoCompilado {
     /** O primeiro trecho de {@code continuacao} que casar. */
     Optional<Casamento> continuacao(String corpo) {
         return primeiro(continuacao, corpo);
+    }
+
+    /** Onde estão as variáveis do trecho de {@code continuacao} que casa com o corpo. */
+    public Map<String, PadraoCompilado.Posicao> posicoes(String corpo) {
+        return continuacao.stream().filter(t -> t.casar(corpo).isPresent()).findFirst()
+                .map(t -> t.posicoes(corpo)).orElse(Map.of());
     }
 
     boolean cheio(int linhas) {

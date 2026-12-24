@@ -2,6 +2,7 @@ package logspec.motor.regra;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import logspec.motor.cabecalho.CorpoReconhecido;
 import logspec.motor.modelo.Regra;
@@ -33,6 +34,12 @@ public final class AplicadorRegras {
             }
         }
         return Optional.empty();
+    }
+
+    /** Onde estão, na mensagem, as variáveis de uma regra que casou com ela. */
+    public Map<String, PadraoCompilado.Posicao> posicoes(String regra, String mensagem) {
+        return compiladas.stream().filter(c -> c.regra().id().equals(regra)).findFirst()
+                .map(c -> c.padrao().posicoes(mensagem)).orElse(Map.of());
     }
 
     private static boolean vale(Regra.Condicoes quando, String processo, String cabecalho, String agrupamento) {
