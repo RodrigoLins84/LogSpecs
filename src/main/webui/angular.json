@@ -22,8 +22,14 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/blockly/media",
+                "output": "blockly"
               }
             ],
+            "allowedCommonJsDependencies": ["blockly", "@blockly/field-multilineinput"],
             "styles": ["src/styles.css"]
           },
           "configurations": {
