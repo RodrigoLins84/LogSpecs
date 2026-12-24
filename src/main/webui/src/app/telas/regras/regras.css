@@ -1,0 +1,42 @@
+.acoes,
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+:host ::ng-deep .paineis {
+  height: calc(100vh - 13rem);
+  min-height: 25rem;
+}
+
+.lista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+.opcao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.opcao .discreto {
+  font-size: 0.85rem;
+}
+
+app-editor-blocos {
+  flex: 1;
+  min-width: 0;
+}
+
+.escolha {
+  padding: 1rem;
+}

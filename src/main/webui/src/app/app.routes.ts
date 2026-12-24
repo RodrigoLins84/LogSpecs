@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { confirmarSaida } from './telas/regras/saida';
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'analises' },
   {
@@ -21,6 +23,7 @@ export const routes: Routes = [
     path: 'regras',
     title: 'Regras · logspec',
     loadComponent: () => import('./telas/regras/regras').then((m) => m.Regras),
+    canDeactivate: [confirmarSaida],
   },
   {
     path: 'configuracoes',

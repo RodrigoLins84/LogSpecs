@@ -1,0 +1,121 @@
+<div class="topo">
+  <h1>Regras</h1>
+  @if (edicao(); as e) {
+    <div class="acoes">
+      @if (conjuntos.hasValue() && conjuntos.value().length > 1) {
+        <p-select
+          [options]="conjuntos.value()"
+          optionLabel="nome"
+          optionValue="id"
+          [(ngModel)]="conjuntoId"
+          [disabled]="e.mudou()"
+          ariaLabel="Conjunto de regras"
+        />
+      }
+      <span class="discreto">Versão {{ e.numero() }}</span>
+      @if (e.mudou()) {
+        <span role="status">Mudanças não salvas</span>
+        <p-button
+          label="Descartar"
+          icon="pi pi-undo"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="descartar()"
+        />
+      }
+    </div>
+  }
+</div>
+
+@if (conjuntos.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="conjuntos.reload()" />
+} @else if (versao.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="versao.reload()" />
+} @else if (conjuntos.hasValue() && conjuntos.value().length === 0) {
+  <p>Não há nenhum conjunto de regras. Reinicie o logspec para criar o de exemplo.</p>
+} @else if (visivel(); as v) {
+  <p-tabs [value]="tipo()" (valueChange)="abrirAba($event)">
+    <p-tablist>
+      @for (t of tipos; track t) {
+        <p-tab [value]="t">{{ textos[t].aba }}</p-tab>
+      }
+    </p-tablist>
+  </p-tabs>
+  <p-splitter
+    [panelSizes]="[24, 76]"
+    [minSizes]="[15, 50]"
+    styleClass="paineis"
+    [panelStyle]="{ 'min-width': '0' }"
+  >
+    <ng-template #panel>
+      <section class="lista" [attr.aria-label]="textos[tipo()].aba">
+        <div class="botoes">
+          @for (c of textos[tipo()].criar; track c.botao) {
+            <p-button [label]="c.botao" icon="pi pi-plus" size="small" (onClick)="criar(c.json)" />
+          }
+          @if (atual(); as i) {
+            <p-button
+              icon="pi pi-arrow-up"
+              size="small"
+              severity="secondary"
+              [text]="true"
+              ariaLabel="Subir na lista"
+              [disabled]="posicao() === 0"
+              (onClick)="mover(i, -1)"
+            />
+            <p-button
+              icon="pi pi-arrow-down"
+              size="small"
+              severity="secondary"
+              [text]="true"
+              ariaLabel="Descer na lista"
+              [disabled]="posicao() === itens().length - 1"
+              (onClick)="mover(i, 1)"
+            />
+            <p-button
+              icon="pi pi-trash"
+              size="small"
+              severity="danger"
+              [text]="true"
+              ariaLabel="Excluir o item aberto"
+              (onClick)="excluir(i)"
+            />
+          }
+        </div>
+        @if (itens().length === 0) {
+          <p class="discreto">{{ textos[tipo()].vazio }}</p>
+        } @else {
+          <p-listbox
+            [options]="opcoes()"
+            optionLabel="nome"
+            optionValue="chave"
+            [ngModel]="atual()?.chave"
+            (ngModelChange)="escolher($event)"
+            [metaKeySelection]="true"
+            scrollHeight="none"
+            [ariaLabel]="textos[tipo()].aba"
+          >
+            <ng-template #item let-o>
+              <span class="opcao">
+                <span>{{ o.nome }}</span>
+                <span class="discreto">{{ o.detalhe }}</span>
+              </span>
+            </ng-template>
+          </p-listbox>
+        }
+      </section>
+    </ng-template>
+    <ng-template #panel>
+      <!-- Um editor por item: a chave nunca se repete, nem entre versões. -->
+      @for (i of atual() ? [atual()!] : []; track i.chave) {
+        <app-editor-blocos [item]="i" [conjunto]="v.conjunto()" (alterado)="alterar(i, $event)" />
+      } @empty {
+        <p class="escolha discreto">Escolha ou crie um item na lista.</p>
+      }
+    </ng-template>
+  </p-splitter>
+} @else {
+  <app-carregando />
+}
+
+<p-confirmdialog />
