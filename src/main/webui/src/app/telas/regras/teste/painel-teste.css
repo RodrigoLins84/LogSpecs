@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+textarea {
+  flex-shrink: 0;
+  resize: vertical;
+}
+
+.erros {
+  color: light-dark(var(--p-red-600), var(--p-red-400));
+}

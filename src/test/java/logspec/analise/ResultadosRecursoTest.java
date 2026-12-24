@@ -95,6 +95,24 @@ class ResultadosRecursoTest {
     }
 
     @Test
+    void linhasOriginaisParaTestarRegras() {
+        String[] log = new String(logDeExemplo(), StandardCharsets.UTF_8).split("\n");
+        consultar("/linhas?naoReconhecidos=true").body("linhas", contains(log[190], log[274]))
+                .body("eventos", equalTo(2)).body("total", equalTo(2));
+        // O stack trace, sem a linha do CRON que está no meio dele.
+        consultar("/linhas?texto=java.net.ConnectException").body("linhas", hasSize(7))
+                .body("linhas[0]", equalTo(log[105])).body("total", equalTo(1));
+        consultar("/linhas?texto=nada disso").body("linhas", hasSize(0)).body("total", equalTo(0));
+        given().get("/api/analises/" + UUID.randomUUID() + "/linhas").then().statusCode(404);
+
+        String cor = "Sep  7 21:40:01 h p: \u001B[31mação\u001B[m";
+        String longo = analisar(versao, (cor + "\n").repeat(600).getBytes(StandardCharsets.UTF_8));
+        given().get("/api/analises/" + longo + "/linhas").then().statusCode(200)
+                .body("linhas", hasSize(500)).body("linhas", everyItem(equalTo(cor)))
+                .body("eventos", equalTo(500)).body("total", equalTo(600));
+    }
+
+    @Test
     void cadaFiltro() {
         total("severidade=CRITICO", 1);
         total("severidade=CRITICO&severidade=ERRO", 6).body("itens.severidade", everyItem(is(oneOf("CRITICO", "ERRO"))));

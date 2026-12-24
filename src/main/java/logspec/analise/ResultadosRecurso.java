@@ -36,13 +36,15 @@ public class ResultadosRecurso {
     private final EntityManager banco;
     private final ConsultaEventos eventos;
     private final ConsultaHeartbeats heartbeats;
+    private final ConsultaLinhas linhas;
 
     ResultadosRecurso(Analises analises, EntityManager banco, ConsultaEventos eventos,
-            ConsultaHeartbeats heartbeats) {
+            ConsultaHeartbeats heartbeats, ConsultaLinhas linhas) {
         this.analises = analises;
         this.banco = banco;
         this.eventos = eventos;
         this.heartbeats = heartbeats;
+        this.linhas = linhas;
     }
 
     @GET
@@ -83,6 +85,21 @@ public class ResultadosRecurso {
     @Operation(operationId = "obterEvento", summary = "Um evento, com todas as linhas do grupo")
     public ConsultaEventos.EventoDetalhado evento(@PathParam("id") UUID id, @PathParam("eventoId") long evento) {
         return eventos.detalhe(id, evento).orElseThrow(() -> ErroApi.naoEncontrado("Evento não encontrado"));
+    }
+
+    @GET
+    @Path("/linhas")
+    @Operation(operationId = "obterLinhas", summary = "Linhas originais dos primeiros eventos, para testar regras",
+            description = "Como estão no arquivo enviado, até 500, na ordem do log. Os filtros se somam")
+    public ConsultaLinhas.LinhasOriginais linhas(@PathParam("id") UUID id,
+            @RestQuery @Parameter(description = "Trecho de qualquer linha do evento, sem diferenciar maiúsculas")
+            String texto,
+            @RestQuery @Parameter(description = "Só os eventos que nenhuma regra reconheceu",
+                    schema = @Schema(type = SchemaType.BOOLEAN)) String naoReconhecidos) {
+        ConsultaEventos.Filtro filtro = new ConsultaEventos.Filtro(List.of(), null, null, null, null, null,
+                semNulo("texto", texto), Parametros.logico("naoReconhecidos", naoReconhecidos));
+        List<String> caminhos = concluida(id, a -> a.arquivos.stream().map(f -> f.caminho).toList());
+        return linhas.buscar(id, caminhos, filtro);
     }
 
     @GET

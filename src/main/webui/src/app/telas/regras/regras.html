@@ -101,8 +101,8 @@
     </p-tablist>
   </p-tabs>
   <p-splitter
-    [panelSizes]="[24, 76]"
-    [minSizes]="[15, 50]"
+    [panelSizes]="[18, 47, 35]"
+    [minSizes]="[12, 35, 20]"
     styleClass="paineis"
     [panelStyle]="{ 'min-width': '0' }"
   >
@@ -188,6 +188,15 @@
         />
       } @empty {
         <p class="escolha discreto">Escolha ou crie um item na lista.</p>
+      }
+    </ng-template>
+    <ng-template #panel>
+      @if (tipo() === 'rajadas') {
+        <p class="escolha discreto">
+          O teste ao vivo não calcula rajadas. Elas aparecem ao analisar um log.
+        </p>
+      } @else {
+        <app-painel-teste [(texto)]="linhasDeTeste" />
       }
     </ng-template>
   </p-splitter>

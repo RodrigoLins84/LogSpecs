@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -90,5 +91,15 @@ class LeitorLinhasTest {
         List<Linha> linhas = new ArrayList<>();
         LeitorLinhas.ler(List.of(fontes), linhas::add);
         return linhas;
+    }
+
+    @Test
+    void originaisVemSemLimpezaComONumeroCerto() throws IOException {
+        String log = "a\r\n\n\u001B[31mção#011\u001B[m\nd\n";
+
+        assertEquals(Map.of(1L, "a", 3L, "\u001B[31mção#011\u001B[m"),
+                LeitorLinhas.originais(Fontes.texto(log), List.of(3L, 1L, 99L)));
+        assertEquals(Map.of(4L, "d"), LeitorLinhas.originais(Fontes.bytes(Fontes.gzip(log)), List.of(4L)));
+        assertEquals(Map.of(), LeitorLinhas.originais(Fontes.texto(log), List.of()));
     }
 }

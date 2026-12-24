@@ -1,0 +1,37 @@
+<section aria-label="Teste ao vivo">
+  <div class="botoes">
+    <h2>Teste ao vivo</h2>
+    <p-button
+      label="Trazer de uma análise"
+      icon="pi pi-download"
+      size="small"
+      severity="secondary"
+      (onClick)="trazendo.set(true)"
+    />
+    @if (linhas().length) {
+      <p-button label="Limpar" size="small" [text]="true" (onClick)="editar('')" />
+    }
+  </div>
+  <textarea
+    pTextarea
+    class="log"
+    rows="5"
+    wrap="off"
+    spellcheck="false"
+    placeholder="Cole aqui linhas do syslog, com data, host e processo"
+    aria-label="Linhas de log para testar"
+    [ngModel]="texto()"
+    (ngModelChange)="editar($event)"
+  ></textarea>
+  @if (demais()) {
+    <p class="erros" role="alert">
+      São {{ contagem() }}, e o teste aceita até 500. Tire algumas para testar.
+    </p>
+  } @else if (origem(); as o) {
+    <p class="discreto">{{ o }}</p>
+  }
+</section>
+
+@if (trazendo()) {
+  <app-trazer-linhas (trazidas)="receber($event)" (fechar)="trazendo.set(false)" />
+}

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import logspec.motor.modelo.Severidade;
 
@@ -146,6 +147,30 @@ public class ConsultaEventos {
             return new Pagina(itens, total, pagina, tamanho);
         } catch (SQLException e) {
             throw new IllegalStateException("Falha ao consultar os eventos", e);
+        }
+    }
+
+    /** Onde está um evento nos arquivos. */
+    record Lugar(int arquivo, List<Long> linhas, int caracteres) {
+    }
+
+    /** Os primeiros eventos do filtro, na ordem do log. */
+    List<Lugar> lugares(UUID analise, Filtro filtro, int maximo) {
+        List<Object> valores = new ArrayList<>();
+        String onde = condicoes(analise, filtro, valores);
+        valores.add(maximo);
+        try (Connection conexao = banco.getConnection();
+                PreparedStatement consulta = preparar(conexao, "select arquivo_ordem, linhas, length(texto) from evento"
+                        + " where " + onde + " order by id limit ?", valores);
+                ResultSet l = consulta.executeQuery()) {
+            List<Lugar> lugares = new ArrayList<>();
+            while (l.next()) {
+                Integer[] numeros = (Integer[]) l.getArray(2).getArray();
+                lugares.add(new Lugar(l.getInt(1), Stream.of(numeros).map(Integer::longValue).toList(), l.getInt(3)));
+            }
+            return lugares;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao localizar os eventos", e);
         }
     }
 

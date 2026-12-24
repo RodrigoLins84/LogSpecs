@@ -467,6 +467,26 @@
         },
         "required" : [ "numero", "texto" ]
       },
+      "LinhasOriginais" : {
+        "type" : "object",
+        "properties" : {
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "eventos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "eventos", "linhas", "total" ]
+      },
       "LocalDate" : {
         "type" : "string",
         "format" : "date",
@@ -1277,6 +1297,48 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/LinhaDoTempo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/linhas" : {
+      "get" : {
+        "summary" : "Linhas originais dos primeiros eventos, para testar regras",
+        "description" : "Como estão no arquivo enviado, até 500, na ordem do log. Os filtros se somam",
+        "operationId" : "obterLinhas",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "description" : "Só os eventos que nenhuma regra reconheceu",
+          "schema" : {
+            "type" : "boolean"
+          },
+          "name" : "naoReconhecidos",
+          "in" : "query"
+        }, {
+          "description" : "Trecho de qualquer linha do evento, sem diferenciar maiúsculas",
+          "name" : "texto",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LinhasOriginais"
                 }
               }
             }

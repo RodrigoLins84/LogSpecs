@@ -39,6 +39,7 @@ import { Historico } from './historico';
 import { ConjuntoRegras, Item, TipoItem, TIPOS } from './modelo';
 import { TEXTOS } from './modelos';
 import { ComSaida } from './saida';
+import { PainelTeste } from './teste/painel-teste';
 
 const ESPERA_PARA_VALIDAR = 400;
 
@@ -55,6 +56,7 @@ const ESPERA_PARA_VALIDAR = 400;
     InputText,
     Listbox,
     Message,
+    PainelTeste,
     Select,
     Splitter,
     TabsModule,
@@ -162,6 +164,9 @@ export class Regras implements ComSaida {
         ]),
       ) as Record<TipoItem, number>,
   );
+
+  /** Linhas do teste ao vivo. */
+  protected readonly linhasDeTeste = signal('');
 
   protected readonly comentario = signal('');
   protected readonly salvando = signal(false);
