@@ -5,10 +5,13 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.UUID;
 import logspec.erros.ErroApi;
+import logspec.erros.ProblemaHttp;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -47,9 +50,13 @@ public class ConjuntosRecurso {
 
     @POST
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "A versão 1",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ConjuntosDeRegras.Versao.class)))
     @Operation(operationId = "criarConjunto", summary = "Cria um conjunto com a versão 1",
             description = "O nome do conjunto é o campo \"nome\" das regras")
-    @APIResponse(responseCode = "409", description = "Já existe um conjunto com esse nome")
+    @APIResponse(responseCode = "409", description = "Já existe um conjunto com esse nome",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public ConjuntosDeRegras.Versao criar(NovoConjunto pedido) {
         exigir(pedido);
         return conjuntos.criar(
@@ -73,9 +80,13 @@ public class ConjuntosRecurso {
     @POST
     @Path("/{id}/versoes")
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "A versão nova",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ConjuntosDeRegras.Versao.class)))
     @Operation(operationId = "salvarVersao", summary = "Salva uma nova versão",
             description = "Se o campo \"nome\" das regras mudar, o conjunto é renomeado")
-    @APIResponse(responseCode = "409", description = "versaoBase não é a versão atual, ou o nome já existe")
+    @APIResponse(responseCode = "409", description = "versaoBase não é a versão atual, ou o nome já existe",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public ConjuntosDeRegras.Versao salvar(@PathParam("id") UUID id, NovaVersao pedido) {
         exigir(pedido);
         if (pedido.versaoBase() == null) {

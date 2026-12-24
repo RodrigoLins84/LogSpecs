@@ -3,10 +3,13 @@ package logspec.analise;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.UUID;
 import logspec.erros.ErroApi;
+import logspec.erros.ProblemaHttp;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -30,10 +33,15 @@ public class SugestaoRecurso {
     }
 
     @POST
+    @APIResponse(responseCode = "200", description = "A sugestão",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ConsultaHeartbeats.Sugestao.class)))
     @Operation(operationId = "sugerirHeartbeat",
             summary = "Intervalo e tolerância sugeridos para vigiar uma regra, medidos em uma análise")
-    @APIResponse(responseCode = "409", description = "A análise não está concluída")
-    @APIResponse(responseCode = "422", description = "A análise não tem repetições suficientes da regra")
+    @APIResponse(responseCode = "409", description = "A análise não está concluída",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    @APIResponse(responseCode = "422", description = "A análise não tem repetições suficientes da regra",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public ConsultaHeartbeats.Sugestao sugerir(PedidoDeSugestao pedido) {
         if (pedido == null || pedido.analiseId() == null || pedido.regra() == null) {
             throw ErroApi.pedidoInvalido("Informe \"analiseId\" e \"regra\"");

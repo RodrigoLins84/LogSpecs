@@ -12,7 +12,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import logspec.erros.ErroApi;
+import logspec.erros.ProblemaHttp;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -54,8 +56,12 @@ public class AnalisesRecurso {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @ResponseStatus(202)
+    @APIResponse(responseCode = "202", description = "Na fila",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = Analises.Analise.class)))
     @Operation(operationId = "enviarAnalise", summary = "Envia arquivos e põe a análise na fila")
-    @APIResponse(responseCode = "413", description = "Arquivo grande demais, inclusive depois de descompactado")
+    @APIResponse(responseCode = "413", description = "Arquivo grande demais, inclusive depois de descompactado",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public Analises.Analise enviar(Envio envio) throws IOException {
         if (envio.arquivos == null || envio.arquivos.isEmpty()) {
             throw ErroApi.pedidoInvalido("Envie ao menos um arquivo, no campo \"arquivos\"");
@@ -84,7 +90,8 @@ public class AnalisesRecurso {
     @Path("/{id}")
     @Operation(operationId = "excluirAnalise", summary = "Exclui a análise e os arquivos que só ela usa")
     @APIResponse(responseCode = "204", description = "Excluída")
-    @APIResponse(responseCode = "409", description = "A análise está em processamento")
+    @APIResponse(responseCode = "409", description = "A análise está em processamento",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public void excluir(@PathParam("id") UUID id) {
         analises.excluir(id);
     }
@@ -92,6 +99,9 @@ public class AnalisesRecurso {
     @POST
     @Path("/{id}/reprocessar")
     @ResponseStatus(202)
+    @APIResponse(responseCode = "202", description = "Na fila",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = Analises.Analise.class)))
     @Operation(operationId = "reprocessarAnalise",
             summary = "Cria uma análise nova dos mesmos arquivos, com outra versão das regras")
     public Analises.Analise reprocessar(@PathParam("id") UUID id, Reprocessamento pedido) {

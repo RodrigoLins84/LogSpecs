@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 import logspec.erros.ErroApi;
 import logspec.erros.ProblemaDeRegra;
+import logspec.erros.ProblemaHttp;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -50,8 +51,12 @@ public class RegrasRecurso {
 
     @POST
     @Path("/testar")
+    @APIResponse(responseCode = "200", description = "Eventos e destaques",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = TestadorRegras.Teste.class)))
     @Operation(operationId = "testarRegras", summary = "Aplica regras a até 500 linhas de log")
-    @APIResponse(responseCode = "400", description = "Regras com erros, em erros[], ou linhas demais")
+    @APIResponse(responseCode = "400", description = "Regras com erros, em erros[], ou linhas demais",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public TestadorRegras.Teste testar(PedidoDeTeste pedido) {
         if (pedido == null || pedido.regras() == null || pedido.regras().isNull() || pedido.linhas() == null) {
             throw ErroApi.pedidoInvalido("Informe \"regras\" e \"linhas\"");

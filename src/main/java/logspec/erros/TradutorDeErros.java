@@ -13,7 +13,6 @@ import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 /** Transforma as exceções da API em Problem Details. */
 public class TradutorDeErros {
 
-    private static final String TIPO = "application/problem+json";
     private static final Logger LOG = Logger.getLogger(TradutorDeErros.class);
 
     @ServerExceptionMapper
@@ -60,7 +59,7 @@ public class TradutorDeErros {
         Response.Status conhecida = Response.Status.fromStatusCode(situacao);
         String titulo = situacao == 422 ? "Unprocessable Content"
                 : conhecida == null ? "Erro " + situacao : conhecida.getReasonPhrase();
-        return Response.status(situacao).type(TIPO)
+        return Response.status(situacao).type(ProblemaHttp.TIPO)
                 .entity(new ProblemaHttp("about:blank", titulo, situacao, detalhe, erros)).build();
     }
 }

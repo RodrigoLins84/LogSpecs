@@ -20,8 +20,8 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import logspec.erros.ErroApi;
 import logspec.motor.modelo.Severidade;
-import logspec.motor.resultado.ResultadoAnalise.Totais;
 import logspec.regras.VersaoSalva;
+import logspec.relatorio.RelatorioCompacto.Totais;
 import org.jboss.logging.Logger;
 
 /** Cria, consulta, reprocessa e exclui análises. */
