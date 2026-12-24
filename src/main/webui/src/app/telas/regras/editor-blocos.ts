@@ -22,6 +22,7 @@ import { blocoDoCaminho, explicar, ProblemaDoItem } from './blocos/problemas';
 import { tema } from './blocos/tema';
 import { Alteracao, ItemEditado } from './edicao';
 import { ConjuntoRegras, TipoItem } from './modelo';
+import type { Medida } from './teste/assistente-heartbeat';
 
 /**
  * Espaço de trabalho de um item. Lê o item só ao ser criado: depois, os blocos é que mandam. Para abrir outro item, a
@@ -154,6 +155,25 @@ export class EditorBlocos {
     if (workspace && bloco) {
       workspace.centerOnBlock(id);
       Blockly.getFocusManager().focusNode(bloco);
+    }
+  }
+
+  /** Põe os valores no bloco do heartbeat, como se fossem digitados. Um só desfazer volta todos. */
+  preencherHeartbeat({ regra, chave, intervaloSegundos, toleranciaSegundos }: Medida): void {
+    const bloco = this.workspace()
+      ?.getTopBlocks(false)
+      .find((b) => b.type === 'ls_heartbeat');
+    if (!bloco) {
+      return;
+    }
+    Blockly.Events.setGroup(true);
+    try {
+      bloco.setFieldValue(regra, 'REGRA');
+      bloco.setFieldValue(chave.join(','), 'CHAVE');
+      bloco.setFieldValue(intervaloSegundos, 'INTERVALO');
+      bloco.setFieldValue(toleranciaSegundos, 'TOLERANCIA');
+    } finally {
+      Blockly.Events.setGroup(false);
     }
   }
 

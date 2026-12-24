@@ -64,8 +64,15 @@ public class ConsultaHeartbeats {
             long ocorrenciasPerdidas, boolean logSemLinhas) {
     }
 
-    /** @param series quantas séries independentes a chave separou */
-    public record Sugestao(double intervaloSegundos, double toleranciaSegundos, long ocorrencias, int series) {
+    /**
+     * @param series quantas séries independentes a chave separou
+     * @param menorSegundos menor distância entre duas ocorrências seguidas da mesma série
+     * @param maiorSegundos maior distância
+     * @param distancias quantas foram medidas
+     * @param acimaDoLimite quantas passam do intervalo mais a tolerância sugeridos
+     */
+    public record Sugestao(double intervaloSegundos, double toleranciaSegundos, long ocorrencias, int series,
+            double menorSegundos, double maiorSegundos, int distancias, long acimaDoLimite) {
     }
 
     LinhaDoTempo linhaDoTempo(UUID analise, String regras, LocalDateTime inicio, LocalDateTime fim) {
@@ -120,11 +127,12 @@ public class ConsultaHeartbeats {
                 throw ErroApi.semResposta("Nenhum evento da regra \"" + regra + "\" tem o campo \"" + campo + "\"");
             }
         }
-        SugestaoIntervalo sugestao = SugestaoIntervalo.sugerir(series.values()).orElseThrow(() -> ErroApi.semResposta(
+        SugestaoIntervalo.Medicao medicao = SugestaoIntervalo.medir(series.values()).orElseThrow(() -> ErroApi.semResposta(
                 "Não há repetições suficientes para medir o intervalo: cada série precisa de ao menos duas "
                         + "ocorrências em horários diferentes"));
-        return new Sugestao(
-                sugestao.intervaloSegundos(), sugestao.toleranciaSegundos(), ocorrencias, series.size());
+        return new Sugestao(medicao.sugestao().intervaloSegundos(), medicao.sugestao().toleranciaSegundos(),
+                ocorrencias, series.size(), medicao.menor(), medicao.maior(), medicao.distancias(),
+                medicao.acimaDoLimite());
     }
 
     private List<Serie> series(Connection conexao, UUID analise, Heartbeat heartbeat) throws SQLException {

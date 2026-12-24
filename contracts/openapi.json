@@ -925,9 +925,25 @@
           "series" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "menorSegundos" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "maiorSegundos" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "distancias" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "acimaDoLimite" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
-        "required" : [ "intervaloSegundos", "ocorrencias", "series", "toleranciaSegundos" ]
+        "required" : [ "acimaDoLimite", "distancias", "intervaloSegundos", "maiorSegundos", "menorSegundos", "ocorrencias", "series", "toleranciaSegundos" ]
       },
       "Teste" : {
         "type" : "object",

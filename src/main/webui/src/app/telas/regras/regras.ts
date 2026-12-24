@@ -6,6 +6,7 @@ import {
   linkedSignal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -36,9 +37,10 @@ import { distribuir, ProblemaDoItem, Validacao } from './blocos/problemas';
 import { Alteracao, Edicao, ItemEditado, Layout } from './edicao';
 import { EditorBlocos } from './editor-blocos';
 import { Historico } from './historico';
-import { ConjuntoRegras, Item, TipoItem, TIPOS } from './modelo';
+import { ConjuntoRegras, Heartbeat, Item, TipoItem, TIPOS } from './modelo';
 import { TEXTOS } from './modelos';
 import { ComSaida } from './saida';
+import { AssistenteHeartbeat, Medida } from './teste/assistente-heartbeat';
 import { PainelTeste } from './teste/painel-teste';
 
 const ESPERA_PARA_VALIDAR = 400;
@@ -46,6 +48,7 @@ const ESPERA_PARA_VALIDAR = 400;
 @Component({
   selector: 'app-regras',
   imports: [
+    AssistenteHeartbeat,
     Button,
     Carregando,
     ConfirmDialog,
@@ -165,6 +168,12 @@ export class Regras implements ComSaida {
       ) as Record<TipoItem, number>,
   );
 
+  private readonly editor = viewChild(EditorBlocos);
+  /** O heartbeat aberto, para o assistente. */
+  protected readonly heartbeat = computed(() => {
+    const item = this.atual();
+    return item?.tipo === 'heartbeats' ? (item.json as Heartbeat) : undefined;
+  });
   /** Linhas do teste ao vivo. */
   protected readonly linhasDeTeste = signal('');
 
@@ -279,6 +288,10 @@ export class Regras implements ComSaida {
 
   protected alterar(item: ItemEditado, alteracao: Alteracao): void {
     this.edicao()?.alterar(item, alteracao);
+  }
+
+  protected usarMedida(medida: Medida): void {
+    this.editor()?.preencherHeartbeat(medida);
   }
 
   protected mover(item: ItemEditado, passo: -1 | 1): void {

@@ -47,6 +47,13 @@ class SugestaoIntervaloTest {
     }
 
     @Test
+    void medicaoMostraOsExtremosEQuantasVirariamFalha() {
+        assertEquals(Optional.of(new SugestaoIntervalo.Medicao(new SugestaoIntervalo(10, 5), 9, 480, 5, 1)),
+                SugestaoIntervalo.medir(List.of(serie(0, 10, 20, 500, 510, 519))));
+        assertEquals(0, SugestaoIntervalo.medir(List.of(serie(0, 10, 20, 35))).orElseThrow().acimaDoLimite());
+    }
+
+    @Test
     void quantidadeParUsaAMediaDasDuasDoMeio() {
         assertEquals(Optional.of(new SugestaoIntervalo(11.5, 5.75)), sugerir(serie(0, 11, 23)));
     }

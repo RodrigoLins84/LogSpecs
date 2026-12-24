@@ -195,6 +195,17 @@
         <p class="escolha discreto">
           O teste ao vivo não calcula rajadas. Elas aparecem ao analisar um log.
         </p>
+      } @else if (tipo() === 'heartbeats') {
+        @if (heartbeat(); as hb) {
+          <app-assistente-heartbeat
+            [conjunto]="v.conjunto()"
+            [heartbeat]="hb"
+            [somenteLeitura]="!!antiga()"
+            (aceita)="usarMedida($event)"
+          />
+        } @else {
+          <p class="escolha discreto">Crie um heartbeat para medir o intervalo dele.</p>
+        }
       } @else {
         <app-painel-teste
           [conjunto]="v.conjunto()"

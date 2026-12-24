@@ -133,7 +133,8 @@ class RegrasRecursoTest {
 
         sugerir(analise, "gpio_leitura", List.of("pino")).statusCode(200)
                 .body("intervaloSegundos", equalTo(11.0f)).body("toleranciaSegundos", equalTo(5.5f))
-                .body("ocorrencias", equalTo(134)).body("series", equalTo(1));
+                .body("ocorrencias", equalTo(134)).body("series", equalTo(1))
+                .body("distancias", equalTo(133)).body("acimaDoLimite", equalTo(0));
         sugerir(analise, "gpio_leitura", List.of("nao_existe")).statusCode(422)
                 .body("detail", containsString("nao_existe"));
         sugerir(analise, "nao_existe", List.of()).statusCode(422);
