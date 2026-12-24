@@ -1,3 +1,4 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -7,7 +8,11 @@ import { App } from './app';
 import { appConfig } from './app.config';
 
 describe('App', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: appConfig.providers }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    }),
+  );
 
   it('mostra o menu com as telas', async () => {
     const tela = TestBed.createComponent(App);

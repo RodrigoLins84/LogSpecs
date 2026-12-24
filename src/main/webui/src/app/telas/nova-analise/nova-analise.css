@@ -1,0 +1,38 @@
+form {
+  max-width: 48rem;
+}
+
+.arquivos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.arquivos li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.nome {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1.25rem;
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+.acoes {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}

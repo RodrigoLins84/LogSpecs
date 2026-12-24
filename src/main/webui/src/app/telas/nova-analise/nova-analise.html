@@ -1,0 +1,166 @@
+<div class="topo"><h1>Nova análise</h1></div>
+
+@if (conjuntos.error(); as falha) {
+  <app-erro [erro]="falha" (tentar)="conjuntos.reload()" />
+} @else if (!conjuntos.hasValue()) {
+  <app-carregando />
+} @else if (conjuntos.value().length === 0) {
+  <p>
+    Não há nenhum conjunto de regras. Crie um na tela <strong>Regras</strong> antes de analisar.
+  </p>
+} @else {
+  <form (ngSubmit)="enviar()">
+    <section aria-labelledby="titulo-arquivos">
+      <h2 id="titulo-arquivos">Arquivos de log</h2>
+      <p class="discreto">
+        Em texto ou <code>.gz</code>, até 200 MB cada. Deixe do mais antigo para o mais novo.
+      </p>
+      <p-fileupload
+        #seletor
+        [multiple]="true"
+        [customUpload]="true"
+        [showUploadButton]="false"
+        [showCancelButton]="false"
+        chooseLabel="Escolher arquivos"
+        [disabled]="progresso() !== undefined"
+        (onSelect)="escolher($event, seletor)"
+      >
+        <ng-template #content>
+          @if (arquivos().length === 0) {
+            <p class="discreto">Você também pode arrastar os arquivos para cá.</p>
+          } @else {
+            <ol class="arquivos">
+              @for (arquivo of arquivos(); track arquivo; let i = $index) {
+                <li #item>
+                  <span class="nome">{{ i + 1 }}. {{ arquivo.name }}</span>
+                  <span class="discreto">{{ tamanho(arquivo.size) }}</span>
+                  <p-button
+                    class="subir"
+                    icon="pi pi-arrow-up"
+                    [text]="true"
+                    [ariaLabel]="'Subir ' + arquivo.name"
+                    [disabled]="i === 0 || progresso() !== undefined"
+                    (onClick)="mudarPosicao(i, -1)"
+                  />
+                  <p-button
+                    class="descer"
+                    icon="pi pi-arrow-down"
+                    [text]="true"
+                    [ariaLabel]="'Descer ' + arquivo.name"
+                    [disabled]="i === arquivos().length - 1 || progresso() !== undefined"
+                    (onClick)="mudarPosicao(i, 1)"
+                  />
+                  <p-button
+                    class="remover"
+                    icon="pi pi-times"
+                    severity="danger"
+                    [text]="true"
+                    [ariaLabel]="'Remover ' + arquivo.name"
+                    [disabled]="progresso() !== undefined"
+                    (onClick)="remover(i)"
+                  />
+                </li>
+              }
+            </ol>
+          }
+        </ng-template>
+      </p-fileupload>
+      <div role="status" class="p-hidden-accessible">{{ anuncio() }}</div>
+      <div role="alert">
+        @for (recusa of recusas(); track recusa) {
+          <p-message severity="warn" [text]="recusa" />
+        }
+        @if (tentou() && faltas().arquivos; as falta) {
+          <p-message severity="error" [text]="falta" />
+        }
+      </div>
+    </section>
+
+    <section class="campo">
+      <label for="data-referencia">Data de referência</label>
+      <p-datepicker
+        inputId="data-referencia"
+        name="dataReferencia"
+        [showIcon]="true"
+        [showOnFocus]="false"
+        [disabled]="progresso() !== undefined"
+        [ngModel]="dataReferencia()"
+        (ngModelChange)="dataReferencia.set($event)"
+      />
+      <small class="discreto">
+        O syslog não grava o ano. Informe o dia em que o log foi copiado, ou qualquer dia pouco
+        depois da última linha.
+      </small>
+      @if (tentou() && faltas().data; as falta) {
+        <p-message severity="error" [text]="falta" />
+      }
+    </section>
+
+    <section class="campo">
+      <label id="rotulo-conjunto" for="conjunto">Conjunto de regras</label>
+      <p-select
+        inputId="conjunto"
+        ariaLabelledBy="rotulo-conjunto"
+        name="conjunto"
+        [options]="conjuntos.value()"
+        optionLabel="nome"
+        optionValue="id"
+        [disabled]="progresso() !== undefined"
+        [ngModel]="conjuntoId()"
+        (ngModelChange)="conjuntoId.set($event)"
+      />
+    </section>
+
+    <section class="campo">
+      <label id="rotulo-versao" for="versao">Versão das regras</label>
+      @if (versoes.error(); as falha) {
+        <app-erro [erro]="falha" (tentar)="versoes.reload()" />
+      } @else {
+        <p-select
+          inputId="versao"
+          ariaLabelledBy="rotulo-versao"
+          name="versao"
+          [options]="opcoesDeVersao()"
+          optionLabel="nome"
+          optionValue="id"
+          [loading]="versoes.isLoading()"
+          [disabled]="progresso() !== undefined"
+          [ngModel]="versaoId()"
+          (ngModelChange)="versaoId.set($event)"
+        />
+        @if (tentou() && !versoes.isLoading() && faltas().versao; as falta) {
+          <p-message severity="error" [text]="falta" />
+        }
+      }
+    </section>
+
+    <div role="alert">
+      @if (erro(); as texto) {
+        <p-message severity="error" [text]="texto" />
+      }
+    </div>
+
+    @if (progresso() !== undefined) {
+      <p-progressbar [value]="progresso()" aria-label="Progresso do envio" />
+      @if (progresso() === 100) {
+        <p role="status">Arquivos enviados. O servidor está conferindo o conteúdo…</p>
+      }
+    }
+    <div class="acoes">
+      <p-button
+        type="submit"
+        label="Analisar"
+        icon="pi pi-play"
+        [loading]="progresso() !== undefined"
+      />
+      @if (enviando()) {
+        <p-button
+          label="Cancelar envio"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="cancelar()"
+        />
+      }
+    </div>
+  </form>
+}
