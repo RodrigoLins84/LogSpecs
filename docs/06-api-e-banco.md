@@ -26,14 +26,16 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /conjuntos/{id}/versoes` · `GET /conjuntos/{id}/versoes/{n}` | Histórico |
 | `POST /conjuntos/{id}/versoes` | Salva nova versão. Recebe `versaoBase`; responde 409 se ela não for a atual |
 | `POST /regras/validar` | Valida sem salvar. O corpo é o próprio JSON de regras; responde 200 mesmo com erros |
-| `POST /regras/testar` | Aplica regras a até 500 linhas; devolve eventos, campos, regra vencedora e `destaques`: a posição de cada campo na linha já sem cores ANSI, em unidades UTF-16 |
-| `POST /regras/sugerir-heartbeat` | Intervalo e tolerância sugeridos para uma regra em uma análise. Responde 422 se não houver repetições suficientes |
+| `POST /regras/testar` | Aplica regras a até 500 linhas; devolve eventos, campos, regra vencedora e `destaques`: a posição de cada campo na linha já sem cores ANSI, em unidades UTF-16. Com `regra`, o id da que está em edição, diz também onde ela casa mas outra vence |
+| `POST /regras/sugerir-heartbeat` | Intervalo e tolerância sugeridos para uma regra em uma análise, com o menor e o maior intervalo medidos e quantos passariam do limite. Responde 422 se não houver repetições suficientes |
 | `POST /analises` | Envio `multipart`: arquivos, versão das regras, data de referência. Responde 202 |
 | `GET /analises` · `GET /analises/{id}` · `DELETE /analises/{id}` | Lista, situação e exclusão. Os arquivos saem com a última análise que os usa. Excluir uma análise em `PROCESSANDO` responde 409 |
 | `POST /analises/{id}/reprocessar` | Nova análise dos mesmos arquivos com outra versão das regras. Os arquivos são compartilhados, não copiados |
 | `GET /analises/{id}/eventos` | Página com filtros: severidade, categoria, regra, processo, período, texto, só não reconhecidos. `pagina` a partir de 0 e `tamanho` de 1 a 200 |
 | `GET /analises/{id}/eventos/{eventoId}` | Detalhe com todas as linhas do grupo |
 | `GET /analises/{id}/nao-reconhecidos` | Página de mensagens não reconhecidas, agrupadas por processo e com os números trocados por `#`, da mais frequente para a menos. Cada grupo aponta para um evento de exemplo |
+| `GET /analises/{id}/linhas` | Linhas originais dos primeiros eventos, para testar regras: até 500, lidas do arquivo enviado. Filtros `texto` e `naoReconhecidos` |
+| `GET /analises/{id}/comparacao?com={outra}` | Não reconhecidos que saíram e entraram em relação a outra análise. Um evento é o mesmo se começa na mesma linha. Responde 422 se os arquivos não forem os mesmos |
 | `GET /analises/{id}/relatorio` | Relatório compacto; `?formato=texto` para a versão em texto |
 | `GET /analises/{id}/heartbeats` | Para a linha do tempo: por série, primeira e última ocorrência, quantidade e falhas |
 | `POST /analises/{id}/relatorio-descritivo` | Gera com o modelo |

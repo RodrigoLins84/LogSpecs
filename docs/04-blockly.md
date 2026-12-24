@@ -56,4 +56,14 @@ Ao lado dos blocos há um painel com linhas de log coladas ou trazidas de uma an
 - os erros de validação, marcados no bloco correspondente;
 - qual outra regra venceu, se for o caso.
 
+O pedido leva o `id` da regra aberta. Se ela casa com um evento que outra venceu, ou se está inativa, a resposta traz em `regraTestada` o que ela extrairia, e é isso que o painel destaca.
+
+Uma mudança cancela o pedido anterior na hora e esconde o resultado dele: só aparece a resposta às linhas e regras que estão na tela. Com erros de validação, não há teste.
+
 O teste usa o motor do servidor. Não reimplemente as regras em TypeScript.
+
+As linhas trazidas de uma análise vêm do arquivo original, até 500. Por padrão, só as dos eventos não reconhecidos. O teste não calcula rajadas nem falhas de heartbeat.
+
+## Assistente de heartbeat
+
+Na aba **Heartbeats**, o painel mede uma regra em uma análise concluída: menor intervalo, o do meio (mediana), o maior e quantos passariam do limite sugerido. **Usar a sugestão** preenche regra, séries, intervalo e tolerância no bloco, e um só desfazer volta tudo. Vale o que a análise reconheceu: uma regra nova só aparece depois de salvar e reprocessar.

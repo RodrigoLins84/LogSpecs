@@ -51,6 +51,11 @@
 | D47 | Bloco solto e condição repetida impedem salvar | Não têm lugar no JSON e sumiriam em silêncio |
 | D48 | Mudar um `id` não altera as referências a ele | A mudança ficaria escondida em outros itens. A validação aponta cada uma |
 | D49 | A tela Regras não cria nem renomeia conjuntos | Escolha do usuário no sprint 7. Pela API, isso já é possível |
+| D50 | As linhas para teste são lidas do arquivo enviado, por `GET /analises/{id}/linhas` | O banco guarda o texto sem o cabeçalho do syslog e sem as cores, e o teste precisa da linha inteira |
+| D51 | `/regras/testar` recebe a regra em edição e diz onde ela casa mas perde | Só com a vencedora, o usuário não saberia se a regra dele está errada ou se outra veio antes |
+| D52 | A análise a comparar fica no endereço (`?comparar=`), e não no banco | Dispensa migração e sobrevive a recarregar a página. Em troca, ao abrir a análise pela lista, a comparação não aparece |
+| D53 | A comparação casa os eventos por arquivo e primeira linha | Os arquivos são os mesmos. Comparar mensagens confundiria eventos iguais em horários diferentes |
+| D54 | Blocos com escala inicial de 0,8 | Com três painéis em 1280 px, a regra inteira ainda cabe na área de trabalho |
 
 ## Pontos de atenção
 

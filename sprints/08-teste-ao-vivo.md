@@ -8,18 +8,18 @@
 
 ## Tarefas
 
-- [ ] 8.1 Painel de linhas, com colar e trazer de uma análise
-- [ ] 8.2 Chamada a `/regras/testar` com espera e cancelamento da anterior
-- [ ] 8.3 Destaque das variáveis no texto
-- [ ] 8.4 Indicação de outra regra vencedora
-- [ ] 8.5 Assistente de heartbeat: escolher regra, ver intervalos medidos e aceitar a sugestão
-- [ ] 8.6 Reprocessar uma análise com a versão nova e comparar os não reconhecidos
+- [x] 8.1 Painel de linhas, com colar e trazer de uma análise
+- [x] 8.2 Chamada a `/regras/testar` com espera e cancelamento da anterior
+- [x] 8.3 Destaque das variáveis no texto
+- [x] 8.4 Indicação de outra regra vencedora
+- [x] 8.5 Assistente de heartbeat: escolher regra, ver intervalos medidos e aceitar a sugestão
+- [x] 8.6 Reprocessar uma análise com a versão nova e comparar os não reconhecidos
 
 ## Critérios de aceite
 
-- [ ] Criar do zero a regra para `dhcp4 (eth0): request timed out`, salvar, reprocessar e ver os não reconhecidos caírem de 2 para 1
-- [ ] O destaque fica na posição certa em linhas com acento e com cores ANSI
-- [ ] Digitar rápido não mostra resultado antigo
+- [x] Criar do zero a regra para `dhcp4 (eth0): request timed out`, salvar, reprocessar e ver os não reconhecidos caírem de 2 para 1
+- [x] O destaque fica na posição certa em linhas com acento e com cores ANSI
+- [x] Digitar rápido não mostra resultado antigo
 
 ## Verificação
 
