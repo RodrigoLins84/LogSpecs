@@ -18,7 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /** Validação e teste de regras, sem salvar nada. */
-@Path("/api/regras")
+@Path("/regras")
 @Tag(name = "Regras")
 public class RegrasRecurso {
 

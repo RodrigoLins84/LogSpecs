@@ -25,7 +25,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jboss.resteasy.reactive.RestQuery;
 
 /** Resultado de uma análise concluída. Antes disso, responde 409. */
-@Path("/api/analises/{id}")
+@Path("/analises/{id}")
 @Tag(name = "Resultados")
 public class ResultadosRecurso {
 

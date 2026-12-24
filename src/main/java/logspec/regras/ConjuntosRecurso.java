@@ -17,7 +17,7 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jboss.resteasy.reactive.ResponseStatus;
 
-@Path("/api/conjuntos")
+@Path("/conjuntos")
 @Tag(name = "Conjuntos de regras")
 public class ConjuntosRecurso {
 

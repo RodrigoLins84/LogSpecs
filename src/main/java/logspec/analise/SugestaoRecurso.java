@@ -15,7 +15,7 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /** Fica aqui, e não em {@code regras}, porque mede os eventos de uma análise. */
-@Path("/api/regras/sugerir-heartbeat")
+@Path("/regras/sugerir-heartbeat")
 @Tag(name = "Regras")
 public class SugestaoRecurso {
 
