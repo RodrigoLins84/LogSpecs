@@ -199,4 +199,36 @@ describe('PainelTeste', () => {
     expect(raiz().querySelector('dl')?.textContent).toContain('valor');
     expect(raiz().querySelector('.texto b')).toBeNull();
   });
+
+  it('diz quando a regra aberta casa mas outra venceu, e destaca o que ela extrairia', async () => {
+    const nova = { id: 'nova', nome: 'Nova', padrao: [] };
+    tela.componentRef.setInput('regra', 'nova');
+    tela.componentRef.setInput('texto', LINHA);
+    const testar = async (mudanca: object, corpo: object) => {
+      tela.componentRef.setInput('conjunto', {
+        ...REGRAS,
+        regras: [...REGRAS.regras, { ...nova, ...mudanca }],
+      });
+      await atualizar(450);
+      const pedido = http.expectOne('/api/regras/testar');
+      expect(pedido.request.body).toMatchObject({ regra: 'nova' });
+      pedido.flush(resultado(LINHA, corpo));
+      await atualizar();
+    };
+    const preterida = {
+      campos: { lido: '48' },
+      destaques: [{ linha: 1, campo: 'lido', inicio: 26, fim: 28 }],
+    };
+    await testar({}, evento({ regraTestada: preterida }));
+    expect(texto()).toContain('Esta regra casa, mas "Regra A" venceu');
+    expect(texto()).toContain('Esta regra reconheceu 0 de 1 evento.');
+    expect(raiz().querySelector('.texto mark')?.getAttribute('title')).toBe('lido');
+
+    await testar({ ativa: false }, evento({ regra: undefined, regraTestada: preterida }));
+    expect(texto()).toContain('mas está inativa. Nenhuma regra reconheceu');
+
+    await testar({}, evento({ regra: 'nova' }));
+    expect(texto()).toContain('Reconhecida por esta regra');
+    expect(texto()).toContain('Esta regra reconheceu 1 de 1 evento.');
+  });
 });

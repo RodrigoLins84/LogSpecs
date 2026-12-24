@@ -41,6 +41,9 @@
       </span>
     </p-message>
   } @else if (blocos(); as eventos) {
+    @if (placar(); as p) {
+      <p role="status">{{ p }}</p>
+    }
     <ul aria-label="Resultado do teste">
       @for (b of eventos; track b.chave) {
         <li>
@@ -54,11 +57,12 @@
           }
           @if (b.evento; as e) {
             <div class="situacao">
-              @if (nomeDaRegra(e); as nome) {
-                <span>Reconhecida por {{ nome }}</span>
+              @if (e.regraTestada) {
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              }
+              <span>{{ situacao(e) }}</span>
+              @if (e.regra) {
                 <app-severidade [severidade]="e.severidade" />
-              } @else {
-                <span>Nenhuma regra reconheceu</span>
               }
             </div>
             @if (b.campos.length) {

@@ -24,6 +24,7 @@ const ESPERA_PARA_TESTAR = 400;
 interface Pedido {
   linhas: string[];
   conjunto: ConjuntoRegras;
+  regra?: string;
 }
 
 /** Guarda o pedido junto, para saber se ainda é o que está na tela. */
@@ -41,6 +42,8 @@ export class PainelTeste {
 
   /** As regras em edição. */
   readonly conjunto = input.required<ConjuntoRegras>();
+  /** Id da regra aberta, se for uma regra. */
+  readonly regra = input<string>();
   /** As linhas, uma por linha. Ficam com a tela, para não sumirem ao trocar de aba. */
   readonly texto = model.required<string>();
 
@@ -55,7 +58,7 @@ export class PainelTeste {
 
   private readonly pedido = computed<Pedido | undefined>(() =>
     this.linhas().length && !this.demais()
-      ? { linhas: this.linhas(), conjunto: this.conjunto() }
+      ? { linhas: this.linhas(), conjunto: this.conjunto(), regra: this.regra() }
       : undefined,
   );
   private readonly tentativa = signal(0);
@@ -93,15 +96,40 @@ export class PainelTeste {
   });
 
   private testar(pedido: Pedido) {
-    const { conjunto: regras, linhas } = pedido;
-    return this.api.invoke(testarRegras, { body: { regras, linhas } }).pipe(
-      map((teste): Resposta => ({ pedido, teste })),
-      catchError((erro: unknown) => of<Resposta>({ pedido, erro })),
-    );
+    const { conjunto: regras, linhas, regra } = pedido;
+    return this.api
+      .invoke(testarRegras, { body: { regras, linhas, ...(regra ? { regra } : {}) } })
+      .pipe(
+        map((teste): Resposta => ({ pedido, teste })),
+        catchError((erro: unknown) => of<Resposta>({ pedido, erro })),
+      );
   }
 
-  protected nomeDaRegra({ regra }: EventoTestado): string | undefined {
-    return regra && (this.conjunto().regras.find((r) => r.id === regra)?.nome || regra);
+  /** Em quantos eventos a regra aberta venceu. */
+  protected readonly placar = computed(() => {
+    const [regra, blocos] = [this.regra(), this.blocos()];
+    if (!regra || !blocos) {
+      return undefined;
+    }
+    const eventos = blocos.flatMap((b) => b.evento ?? []);
+    const venceu = eventos.filter((e) => e.regra === regra).length;
+    return `Esta regra reconheceu ${venceu} de ${quantidade(eventos.length, 'evento', 'eventos')}.`;
+  });
+
+  protected situacao(evento: EventoTestado): string {
+    const { regra, regraTestada } = evento;
+    const regras = this.conjunto().regras;
+    const nome = regra && (regras.find((r) => r.id === regra)?.nome || regra);
+    const vencedora = nome ? `Reconhecida por ${nome}` : 'Nenhuma regra reconheceu';
+    if (regra && regra === this.regra()) {
+      return 'Reconhecida por esta regra';
+    }
+    if (!regraTestada) {
+      return vencedora;
+    }
+    return regras.find((r) => r.id === this.regra())?.ativa === false
+      ? `Esta regra casa, mas está inativa. ${vencedora}`
+      : `Esta regra casa, mas "${nome}" venceu, porque é testada antes`;
   }
 
   protected tentarDeNovo(): void {

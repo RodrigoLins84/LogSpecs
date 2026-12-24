@@ -263,6 +263,9 @@
             "items" : {
               "$ref" : "#/components/schemas/Destaque"
             }
+          },
+          "regraTestada" : {
+            "$ref" : "#/components/schemas/RegraPreterida"
           }
         },
         "required" : [ "campos", "categoria", "destaques", "linhas", "mensagem", "severidade" ]
@@ -661,6 +664,9 @@
             },
             "maxItems" : 500
           },
+          "regra" : {
+            "type" : "string"
+          },
           "dataReferencia" : {
             "$ref" : "#/components/schemas/LocalDate"
           }
@@ -751,6 +757,24 @@
           }
         },
         "required" : [ "ate", "campos", "de", "host", "quantidade", "rajada", "regra" ]
+      },
+      "RegraPreterida" : {
+        "type" : "object",
+        "properties" : {
+          "campos" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "destaques" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Destaque"
+            }
+          }
+        },
+        "required" : [ "campos", "destaques" ]
       },
       "RelatorioCompacto" : {
         "type" : "object",

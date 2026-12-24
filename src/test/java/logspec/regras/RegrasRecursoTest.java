@@ -75,6 +75,35 @@ class RegrasRecursoTest {
     }
 
     @Test
+    void dizSeARegraEmTesteCasaMasOutraVenceu() {
+        String linha = "Sep  7 21:40:01 h standalone.sh[1]: \u001B[32m21:40:01,123 INFO  [br.Gpio] (ação) "
+                + "lendo 48 para pino 13";
+        ObjectNode regras = regras();
+        ObjectNode nova = regras.withArray("regras").addObject();
+        nova.put("id", "nova").put("nome", "Nova").put("categoria", "X").put("severidade", "INFO")
+                .put("prioridade", "baixa").put("casar", "inicio");
+        nova.withArray("padrao").addObject().put("tipo", "fixo").put("texto", "lendo ");
+        nova.withArray("padrao").addObject().put("tipo", "variavel").put("nome", "lido").put("formato", "inteiro");
+        for (boolean ativa : List.of(true, false)) {
+            nova.put("ativa", ativa);
+            JsonPath teste = enviarJson("/api/regras/testar",
+                    Map.of("regras", regras, "linhas", List.of(linha), "regra", "nova")).statusCode(200)
+                    .body("eventos[0].regra", equalTo("gpio_leitura")).extract().jsonPath();
+            assertEquals(Map.of("lido", "48"), teste.getMap("eventos[0].regraTestada.campos"));
+            assertEquals("48", teste.getString("linhas[0].texto").substring(
+                    teste.getInt("eventos[0].regraTestada.destaques[0].inicio"),
+                    teste.getInt("eventos[0].regraTestada.destaques[0].fim")));
+        }
+        // A que venceu, a que não casa e a que não existe.
+        for (String regra : List.of("gpio_leitura", "link_caiu")) {
+            enviarJson("/api/regras/testar", Map.of("regras", regras, "linhas", List.of(linha), "regra", regra))
+                    .statusCode(200).body("eventos[0].regraTestada", nullValue());
+        }
+        enviarJson("/api/regras/testar", Map.of("regras", regras, "linhas", List.of(linha), "regra", "nao_existe"))
+                .statusCode(400).body("detail", containsString("nao_existe"));
+    }
+
+    @Test
     void nenhumaLinhaSomeDoTeste() {
         enviarJson("/api/regras/testar", Map.of("regras", regras(), "dataReferencia", "2026-09-08",
                 "linhas", List.of("sem cabeçalho", "", "Sep  7 10:00:00 h outro: a"))).statusCode(200)

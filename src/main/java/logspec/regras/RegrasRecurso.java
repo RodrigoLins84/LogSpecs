@@ -10,6 +10,7 @@ import java.util.List;
 import logspec.erros.ErroApi;
 import logspec.erros.ProblemaDeRegra;
 import logspec.erros.ProblemaHttp;
+import logspec.motor.modelo.Regra;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -30,10 +31,14 @@ public class RegrasRecurso {
     public record Validacao(boolean valido, List<ProblemaDeRegra> problemas) {
     }
 
-    /** @param dataReferencia limite para descobrir o ano dos horários sem ano; se faltar, vale hoje */
+    /**
+     * @param regra id da regra em edição, para saber se ela casa com eventos que outra venceu; pode faltar
+     * @param dataReferencia limite para descobrir o ano dos horários sem ano; se faltar, vale hoje
+     */
     public record PedidoDeTeste(
             @Schema(implementation = Object.class, required = true) JsonNode regras,
             @Schema(required = true, maxItems = MAXIMO_DE_LINHAS) List<String> linhas,
+            String regra,
             LocalDate dataReferencia) {
     }
 
@@ -71,7 +76,10 @@ public class RegrasRecurso {
         if (!regras.valido()) {
             throw ErroApi.regrasInvalidas(regras.problemas());
         }
+        Regra regra = pedido.regra() == null ? null : regras.conjunto().regras().stream()
+                .filter(r -> r.id().equals(pedido.regra())).findFirst()
+                .orElseThrow(() -> ErroApi.pedidoInvalido("Não existe a regra \"" + pedido.regra() + "\""));
         LocalDate data = pedido.dataReferencia() == null ? LocalDate.now() : pedido.dataReferencia();
-        return TestadorRegras.testar(regras.conjunto(), pedido.linhas(), data);
+        return TestadorRegras.testar(regras.conjunto(), pedido.linhas(), data, regra);
     }
 }

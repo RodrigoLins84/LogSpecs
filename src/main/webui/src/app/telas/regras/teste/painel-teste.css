@@ -128,3 +128,7 @@ mark {
 .cor-5 {
   background: light-dark(var(--p-orange-200), var(--p-orange-900));
 }
+
+.pi-exclamation-triangle {
+  color: light-dark(var(--p-orange-600), var(--p-orange-400));
+}

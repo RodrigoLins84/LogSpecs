@@ -59,4 +59,9 @@ public record Regra(
         padrao = Listas.copiar(padrao);
         relatorio = relatorio == null ? Relatorio.CONTAR : relatorio;
     }
+
+    /** A mesma regra, ligada: para testar uma que ainda está inativa. */
+    public Regra comoAtiva() {
+        return new Regra(id, nome, true, categoria, severidade, prioridade, quando, casar, padrao, relatorio);
+    }
 }

@@ -23,13 +23,16 @@ export interface Bloco {
   evento?: EventoTestado;
 }
 
+/** Se a regra em teste casa mas perdeu para outra, interessa o que ela extrairia. */
+const extraido = (evento: EventoTestado) => evento.regraTestada ?? evento;
+
 /** Agrupa as linhas por evento, na ordem do log. Nenhuma linha some: as sem cabeçalho vêm em um bloco próprio. */
 export function agrupar({ linhas, eventos }: Teste): Bloco[] {
   const textos = new Map(linhas.map((l) => [l.numero, l.texto]));
   const usadas = new Set(eventos.flatMap((e) => e.linhas));
   const soltas = linhas.filter((l) => !usadas.has(l.numero)).map((l) => l.numero);
   // A mesma variável tem a mesma cor em todos os eventos.
-  const nomes = [...new Set(eventos.flatMap((e) => e.destaques.map((d) => d.campo)))];
+  const nomes = [...new Set(eventos.flatMap((e) => extraido(e).destaques.map((d) => d.campo)))];
   const cor = (campo: string) => {
     const i = nomes.indexOf(campo);
     return i < 0 ? undefined : `cor-${i % CORES}`;
@@ -46,8 +49,8 @@ export function agrupar({ linhas, eventos }: Teste): Bloco[] {
     ...(soltas.length ? [{ chave: 'soltas', linhas: mostrar(soltas), campos: [] }] : []),
     ...eventos.map((evento) => ({
       chave: String(evento.linhas[0]),
-      linhas: mostrar(evento.linhas, evento.destaques),
-      campos: Object.entries(evento.campos).map(([nome, valor]) => ({
+      linhas: mostrar(evento.linhas, extraido(evento).destaques),
+      campos: Object.entries(extraido(evento).campos).map(([nome, valor]) => ({
         nome,
         valor,
         cor: cor(nome),
