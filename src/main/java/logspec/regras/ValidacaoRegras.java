@@ -2,6 +2,7 @@ package logspec.regras;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
+import java.util.Optional;
 import logspec.motor.modelo.ConjuntoRegras;
 import logspec.motor.validacao.Problema;
 import logspec.motor.validacao.ValidadorRegras;
@@ -27,6 +28,10 @@ public class ValidacaoRegras {
         ConjuntoRegras conjunto;
         try {
             JsonNode arvore = leitor.lerArvore(json);
+            Optional<String> nulo = CaractereNulo.procurar(arvore);
+            if (nulo.isPresent()) {
+                throw new RegrasIlegiveisException(nulo.get(), "O texto não pode ter o caractere nulo", null);
+            }
             List<Problema> doSchema = schema.validar(arvore);
             if (!doSchema.isEmpty()) {
                 return new Resultado(null, doSchema);

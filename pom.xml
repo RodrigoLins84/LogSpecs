@@ -129,6 +129,14 @@
                     <include>regras.schema.json</include>
                 </includes>
             </resource>
+            <!-- Conjunto criado no primeiro uso -->
+            <resource>
+                <directory>examples</directory>
+                <targetPath>examples</targetPath>
+                <includes>
+                    <include>orangepi.regras.json</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>
