@@ -46,6 +46,15 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B package -DskipTests
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # O PostgreSQL já vem na imagem do Ubuntu
+      - name: Testes no navegador
+        working-directory: src/main/webui
+        run: |
+          npx playwright install --with-deps chromium-headless-shell
+          npm run e2e
       - uses: actions/upload-artifact@v7
         with:
           name: logspec

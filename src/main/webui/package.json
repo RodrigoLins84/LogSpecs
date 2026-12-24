@@ -12,6 +12,7 @@
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run gerar-api",
     "test": "ng test",
+    "e2e": "playwright test",
     "prelint": "npm run gerar-api",
     "lint": "eslint ."
   },
@@ -36,6 +37,8 @@
     "@angular/cli": "21.2.34",
     "@angular/compiler-cli": "21.2.28",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
     "angular-eslint": "21.4.0",
     "eslint": "10.17.0",
     "jsdom": "28.1.0",

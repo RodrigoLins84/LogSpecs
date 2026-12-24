@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Banco só do logspec, em dados/postgres e na porta 5433, sem contêiner e sem root.
-# Não toca no PostgreSQL do sistema. Uso: ./banco-local.sh iniciar|parar|situacao
+# Não toca no PostgreSQL do sistema. LOGSPEC_DB_PASTA e LOGSPEC_DB_PORTA mudam a pasta e a porta.
+# Uso: ./banco-local.sh iniciar|parar|situacao
 set -euo pipefail
 
 raiz="$(cd "$(dirname "$0")" && pwd)"
-dir="$raiz/dados/postgres"
+dir="${LOGSPEC_DB_PASTA:-$raiz/dados/postgres}"
 porta="${LOGSPEC_DB_PORTA:-5433}"
 
 criar() {
-  mkdir -p "$raiz/dados"
+  mkdir -p "$(dirname "$dir")"
   local senha
   senha="$(mktemp)"
   trap 'rm -f "$senha"' RETURN
@@ -21,7 +22,7 @@ case "${1:-}" in
   iniciar)
     [ -f "$dir/PG_VERSION" ] || criar
     if ! pg_ctl -D "$dir" status > /dev/null; then
-      pg_ctl -D "$dir" -w -l "$raiz/dados/postgres.log" \
+      pg_ctl -D "$dir" -w -l "$dir.log" \
         -o "-p $porta -c listen_addresses=127.0.0.1 -c unix_socket_directories=''" start > /dev/null
     fi
     export PGPASSWORD=logspec

@@ -18,6 +18,7 @@ Sistema que lê arquivos syslog do Linux enviados pelo usuário, aplica regras e
 - `./mvnw quarkus:dev`: backend e interface juntos, em http://localhost:8080
 - `./mvnw verify`: todos os testes do backend
 - `npm test` e `npm run lint`, em `src/main/webui`: testes e lint da interface
+- `npm run e2e`, em `src/main/webui`: testes no navegador, com o jar de `./mvnw package` e um banco temporário. Na primeira vez: `npx playwright install chromium-headless-shell`
 - `./mvnw package`: gera o aplicativo com a interface dentro
 
 ## Estrutura do código
