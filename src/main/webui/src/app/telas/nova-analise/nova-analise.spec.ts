@@ -12,6 +12,39 @@ const versao = (id: string, numero: number) => ({
   criadoEm: '2026-09-08T12:00:00Z',
 });
 
+describe('NovaAnalise sem o formulário', () => {
+  let http: HttpTestingController;
+  let tela: ComponentFixture<NovaAnalise>;
+  const texto = () => (tela.nativeElement as HTMLElement).textContent ?? '';
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    tela = TestBed.createComponent(NovaAnalise);
+    tela.detectChanges();
+  });
+
+  it('mostra carregando e explica quando não há regras', async () => {
+    expect(texto()).toContain('Carregando');
+    http.expectOne('/api/conjuntos').flush([]);
+    await new Promise((r) => setTimeout(r));
+    tela.detectChanges();
+    expect(texto()).toContain('Não há nenhum conjunto de regras');
+  });
+
+  it('explica o servidor parado e tenta de novo', async () => {
+    http.expectOne('/api/conjuntos').error(new ProgressEvent('error'));
+    await new Promise((r) => setTimeout(r));
+    tela.detectChanges();
+    expect(texto()).toContain('O servidor não respondeu');
+    (tela.nativeElement as HTMLElement).querySelector<HTMLElement>('app-erro button')?.click();
+    tela.detectChanges();
+    http.expectOne('/api/conjuntos');
+  });
+});
+
 describe('NovaAnalise', () => {
   let tela: ComponentFixture<NovaAnalise>;
   let http: HttpTestingController;

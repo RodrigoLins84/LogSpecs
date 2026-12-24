@@ -66,7 +66,7 @@
         </ng-template>
       </p-fileupload>
       <div role="status" class="p-hidden-accessible">{{ anuncio() }}</div>
-      <div role="alert">
+      <div>
         @for (recusa of recusas(); track recusa) {
           <p-message severity="warn" [text]="recusa" />
         }
@@ -134,7 +134,7 @@
       }
     </section>
 
-    <div role="alert">
+    <div>
       @if (erro(); as texto) {
         <p-message severity="error" [text]="texto" />
       }

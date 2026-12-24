@@ -63,8 +63,8 @@ export class Resultado {
     params: () => this.concluida()?.id,
     stream: ({ params }) => this.api.invoke(obterRelatorio$Json, { id: params }),
   });
-  /** Só melhora os nomes: sem ela, a tela mostra os ids. */
-  private readonly versao = rxResource({
+  /** Só melhora os nomes: sem ela, a tela avisa e mostra os ids. */
+  protected readonly versao = rxResource({
     params: () => this.concluida()?.regras,
     stream: ({ params }) =>
       this.api.invoke(obterVersao, { id: params.conjuntoId, numero: params.numero }),

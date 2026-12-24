@@ -247,6 +247,42 @@ describe('Resultado', () => {
     expect(texto()).toContain('Outras 4');
   });
 
+  it('continua sem os nomes das regras, mas avisa', async () => {
+    await abrir('/analises/a1');
+    await responder('/api/analises/a1/relatorio', { ...RELATORIO, porSeveridade: {} });
+    http.expectOne('/api/conjuntos/c1/versoes/3').flush(null, { status: 500, statusText: 'x' });
+    await atualizar();
+    expect(texto()).toContain('mostra os códigos delas');
+    expect(texto()).toContain('excecao_java');
+  });
+
+  it.each([
+    [[], undefined, 'não têm heartbeats'],
+    [[{ id: 'hb', nome: 'x', series: [], falhas: [] }], undefined, 'não tem horários'],
+    [[{ id: 'hb', nome: 'x', series: [], falhas: [] }], ANALISE.inicioLog, 'Nenhuma falha'],
+  ])('explica a aba de heartbeats vazia (%#)', async (heartbeats, horario, explicacao) => {
+    await abrir('/analises/a1?aba=heartbeats');
+    await responderRelatorioERegras();
+    expect(texto()).toContain('Carregando');
+    await responder('/api/analises/a1/heartbeats', {
+      inicioLog: horario,
+      fimLog: horario,
+      falhasCortadas: 0,
+      heartbeats,
+    });
+    expect(texto()).toContain(explicacao);
+  });
+
+  it('explica a análise que não existe', async () => {
+    navegacao = await RouterTestingHarness.create('/analises/a1');
+    expect(texto()).toContain('Carregando');
+    http
+      .expectOne('/api/analises/a1')
+      .flush({ detail: 'Análise não encontrada' }, { status: 404, statusText: 'x' });
+    await atualizar();
+    expect(texto()).toContain('Análise não encontrada');
+  });
+
   it('mostra o motivo da falha, sem abas nem consultas de resultado', async () => {
     await abrir('/analises/a1', { ...ANALISE, situacao: 'FALHOU', erro: 'Disco cheio' });
     expect(texto()).toContain('A análise falhou: Disco cheio');

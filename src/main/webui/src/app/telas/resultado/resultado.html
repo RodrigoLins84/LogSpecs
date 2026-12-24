@@ -24,6 +24,10 @@
       </p-message>
     }
     @default {
+      @if (versao.error(); as erro) {
+        <p>Sem os nomes das regras, a tela mostra os códigos delas.</p>
+        <app-erro [erro]="erro" (tentar)="versao.reload()" />
+      }
       <p-tabs [value]="abaAtual()" (valueChange)="abrir($event)">
         <p-tablist>
           @for (aba of abas; track aba.valor) {

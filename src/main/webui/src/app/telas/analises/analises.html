@@ -5,11 +5,9 @@
   </a>
 </div>
 
-<div role="status">
-  @if (aviso(); as a) {
-    <p-message [severity]="a.erro ? 'error' : 'success'" [text]="a.texto" />
-  }
-</div>
+@if (aviso(); as a) {
+  <p-message [severity]="a.erro ? 'error' : 'success'" [text]="a.texto" />
+}
 
 @if (analises.error(); as erro) {
   <app-erro [erro]="erro" (tentar)="analises.reload()" />
