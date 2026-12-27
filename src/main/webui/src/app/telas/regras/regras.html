@@ -60,6 +60,18 @@
 @if (aviso(); as a) {
   <p-message [severity]="a.erro ? 'error' : 'success'" [text]="a.texto" />
 }
+@if (sugestao(); as id) {
+  @if (sugerida.error(); as erro) {
+    <p-message severity="warn">
+      <span class="acoes">
+        Não foi possível abrir a sugestão. {{ mensagemDeErro(erro) }}
+        <p-button label="Fechar aviso" size="small" [text]="true" (onClick)="esquecerSugestao()" />
+      </span>
+    </p-message>
+  } @else if (aberta() === id && !antiga() && sugerida.value()?.sugestao; as s) {
+    <app-aviso-sugestao [sugestao]="s" (fechar)="esquecerSugestao()" />
+  }
+}
 @if (falhaAoValidar(); as falha) {
   <p-message severity="warn">Não foi possível validar as regras. {{ falha }}</p-message>
 }

@@ -12,6 +12,7 @@ import { numero, periodoDoLog, quantidade } from '../../compartilhado/formatos';
 import { DetalheEvento } from './detalhe-evento';
 import { ExplicacaoDoModelo } from './explicacao';
 import { Nomes } from './nomes';
+import { SugerirRegra } from './sugerir-regra';
 
 @Component({
   selector: 'app-nao-reconhecidos',
@@ -22,6 +23,7 @@ import { Nomes } from './nomes';
     Erro,
     EtiquetaSeveridade,
     ExplicacaoDoModelo,
+    SugerirRegra,
     TableModule,
   ],
   template: `
@@ -41,6 +43,7 @@ import { Nomes } from './nomes';
           [eventos]="exemplos()"
           [selecao]="descricaoDaSelecao()"
         />
+        <app-sugerir-regra [analiseId]="analiseId()" [marcadas]="marcadas()" [nomes]="nomes()" />
         <p-table
           [value]="p.itens"
           dataKey="exemploId"

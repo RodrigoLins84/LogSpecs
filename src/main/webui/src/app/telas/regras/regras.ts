@@ -2,7 +2,9 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
+  input,
   linkedSignal,
   signal,
   untracked,
@@ -10,6 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -25,19 +28,21 @@ import { Api } from '../../api/api';
 import {
   listarConjuntos,
   listarVersoes,
+  obterSugestao,
   obterVersao,
   salvarVersao,
   validarRegras,
 } from '../../api/functions';
-import { Versao } from '../../api/models';
+import { RegraSugerida, Versao } from '../../api/models';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { instante } from '../../compartilhado/formatos';
+import { AvisoSugestao } from './aviso-sugestao';
 import { distribuir, ProblemaDoItem, Validacao } from './blocos/problemas';
 import { Alteracao, Edicao, ItemEditado, Layout } from './edicao';
 import { EditorBlocos } from './editor-blocos';
 import { Historico } from './historico';
-import { ConjuntoRegras, Heartbeat, Item, TipoItem, TIPOS } from './modelo';
+import { Agrupamento, ConjuntoRegras, Heartbeat, Item, Regra, TipoItem, TIPOS } from './modelo';
 import { TEXTOS } from './modelos';
 import { ComSaida } from './saida';
 import { AssistenteHeartbeat, Medida } from './teste/assistente-heartbeat';
@@ -49,6 +54,7 @@ const ESPERA_PARA_VALIDAR = 400;
   selector: 'app-regras',
   imports: [
     AssistenteHeartbeat,
+    AvisoSugestao,
     Button,
     Carregando,
     ConfirmDialog,
@@ -73,6 +79,11 @@ export class Regras implements ComSaida {
   private readonly api = inject(Api);
   private readonly confirmacao = inject(ConfirmationService);
   private readonly destruicao = inject(DestroyRef);
+  private readonly roteador = inject(Router);
+
+  /** Do endereço (`?sugestao=`): a regra que o modelo sugeriu, para abrir sem salvar. */
+  readonly sugestao = input<string>();
+  protected readonly mensagemDeErro = mensagemDeErro;
 
   protected readonly tipos = TIPOS;
   protected readonly textos = TEXTOS;
@@ -182,6 +193,55 @@ export class Regras implements ComSaida {
   protected readonly aviso = signal<{ texto: string; erro: boolean } | undefined>(undefined);
   protected readonly historico = signal(false);
 
+  protected readonly sugerida = rxResource({
+    params: () => this.sugestao(),
+    stream: ({ params: id }) => this.api.invoke(obterSugestao, { id }),
+  });
+  /** Id da sugestão que já entrou na edição. */
+  protected readonly aberta = signal<string | undefined>(undefined);
+
+  constructor() {
+    // A sugestão entra quando ela, o conjunto e a versão dele tiverem chegado.
+    effect(() => {
+      const id = this.sugestao();
+      const pronta = this.sugerida.hasValue() ? this.sugerida.value()?.sugestao : undefined;
+      const conjuntos = this.conjuntos.hasValue();
+      const edicao = this.edicao();
+      const versao = this.versao.hasValue() ? this.versao.value() : undefined;
+      if (!id || !pronta || !conjuntos || this.aberta() === id) {
+        return;
+      }
+      untracked(() => {
+        if (this.conjuntoId() !== pronta.conjuntoId) {
+          this.conjuntoId.set(pronta.conjuntoId);
+        } else if (edicao && versao?.conjuntoId === pronta.conjuntoId) {
+          this.abrirSugestao(edicao, pronta);
+          this.aberta.set(id);
+        }
+      });
+    });
+  }
+
+  private abrirSugestao(edicao: Edicao, sugestao: RegraSugerida): void {
+    let regra = sugestao.regra as Regra;
+    if (sugestao.agrupamento) {
+      const grupo = edicao.criar('agrupamentos', sugestao.agrupamento as Agrupamento);
+      // Se o id já existia, o agrupamento ganhou outro.
+      regra = { ...regra, quando: { ...regra.quando, agrupamento: grupo.json.id } };
+      this.escolhas.update((e) => ({ ...e, agrupamentos: grupo.chave }));
+    }
+    this.tipo.set('regras');
+    this.escolher(edicao.criar('regras', regra).chave);
+    this.linhasDeTeste.set(sugestao.linhas.join('\n'));
+  }
+
+  /** Tira a sugestão do endereço, para ela não voltar ao recarregar a página. O que já está na edição fica. */
+  protected esquecerSugestao(): void {
+    if (this.sugestao()) {
+      void this.roteador.navigate([], { queryParams: {}, replaceUrl: true });
+    }
+  }
+
   private validar(conjunto: ConjuntoRegras) {
     const chaves = untracked(
       () =>
@@ -229,6 +289,7 @@ export class Regras implements ComSaida {
           edicao.salva(numero, conjunto);
           this.salvando.set(false);
           this.comentario.set('');
+          this.esquecerSugestao();
           this.aviso.set({ texto: `Versão ${numero} salva.`, erro: false });
         },
         error: (e: unknown) => {
@@ -317,6 +378,7 @@ export class Regras implements ComSaida {
   protected async descartar(): Promise<void> {
     if (await this.confirmarDescarte()) {
       this.aviso.set(undefined);
+      this.esquecerSugestao();
       this.versao.reload();
     }
   }

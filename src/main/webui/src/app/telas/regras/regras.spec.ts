@@ -6,6 +6,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 
+import { RegraSugerida } from '../../api/models';
 import { ProblemaDoItem } from './blocos/problemas';
 import { Alteracao, ItemEditado } from './edicao';
 import { EditorBlocos } from './editor-blocos';
@@ -218,5 +219,66 @@ describe('Regras', () => {
     http.expectOne('/api/regras/validar').error(new ProgressEvent('error'));
     await atualizar();
     expect(texto()).toContain('Não foi possível validar as regras. O servidor não respondeu');
+  });
+
+  describe('com uma sugestão no endereço', () => {
+    const ATAQUE = '<img src=x onerror=alert(1)>';
+    const SUGESTAO: RegraSugerida = {
+      conjuntoId: 'c',
+      regra: { ...regra('b'), nome: 'Sugerida', quando: { agrupamento: 'g' } },
+      agrupamento: { id: 'g', processos: ['p'], modo: 'continuacao', continuacao: [] },
+      explicacao: ATAQUE,
+      modelo: 'gemma',
+      valida: true,
+      erros: [],
+      avisos: [],
+      linhas: ['linha 1', 'linha 2'],
+      outrasNaoReconhecidas: 3,
+      outrasReconhecidas: 0,
+    };
+
+    async function receber(sugestao: RegraSugerida): Promise<void> {
+      tela.componentRef.setInput('sugestao', 's1');
+      await atualizar();
+      await responder('/api/assistente/sugestoes/s1', {
+        id: 's1',
+        analiseId: 'a',
+        situacao: 'PRONTA',
+        tentativa: 1,
+        tentativas: 3,
+        sugestao,
+      });
+      await atualizar(450);
+      http.match('/api/regras/validar').forEach((p) => p.flush({ valido: true, problemas: [] }));
+      http.match('/api/regras/testar').forEach((p) => p.flush({ linhas: [], eventos: [] }));
+      await atualizar();
+    }
+
+    it('abre a regra e o agrupamento, com as linhas no teste, e só grava ao salvar', async () => {
+      await receber(SUGESTAO);
+      // Já havia uma regra "b".
+      expect(editor().item().json).toMatchObject({
+        id: 'b_2',
+        nome: 'Sugerida',
+        quando: { agrupamento: 'g' },
+      });
+      expect(editor().conjunto().agrupamentos).toEqual([SUGESTAO.agrupamento]);
+      expect(document.querySelector('textarea')?.value).toBe('linha 1\nlinha 2');
+      expect(texto()).toContain('Regra sugerida, ainda não salva');
+      expect(texto()).toContain(ATAQUE);
+      expect(raiz().querySelector('img')).toBeNull();
+      expect(texto()).toContain('3 outros não reconhecidos');
+      http.expectNone({ url: '/api/conjuntos/c/versoes', method: 'POST' });
+      await clicar('Salvar');
+      const pedido = http.expectOne({ url: '/api/conjuntos/c/versoes', method: 'POST' });
+      expect((pedido.request.body as { regras: ConjuntoRegras }).regras.regras).toHaveLength(3);
+    });
+
+    it('mostra os erros da que não serviu', async () => {
+      await receber({ ...SUGESTAO, valida: false, erros: ['A regra não casa com 1 de 2'] });
+      expect(texto()).toContain('Sugestão com erros, não salva');
+      expect(texto()).toContain('A regra não casa com 1 de 2');
+      expect(texto()).not.toContain('Regra sugerida, ainda não salva');
+    });
   });
 });
