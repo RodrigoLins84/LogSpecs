@@ -5,6 +5,8 @@ dist/
 .quinoa/
 .env
 dados/
+# Log real: tem dados do equipamento e nunca vai para o repositório
+examples/syslog
 *.class
 .idea/
 .vscode/
