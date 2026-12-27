@@ -63,6 +63,7 @@ class OpenApiTest {
                 "GET /api/analises/{id}/comparacao",
                 "GET /api/analises/{id}/relatorio",
                 "GET /api/analises/{id}/heartbeats",
+                "POST /api/analises/{id}/relatorio-descritivo",
                 "GET /api/assistente/configuracao",
                 "PUT /api/assistente/configuracao",
                 "GET /api/assistente/modelos",

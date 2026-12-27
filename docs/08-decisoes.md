@@ -69,6 +69,7 @@
 | D65 | Padrão sem texto fixo é erro na sugestão, embora valha em uma regra escrita à mão | Casaria com quase tudo, e o modelo tende a isso quando erra |
 | D66 | O erro devolvido ao modelo não cita o log, e as mensagens que falharam vão em um bloco de dados | O log não pode virar instrução em uma nova tentativa |
 | D67 | Os modelos prontos do servidor vêm do conjunto de exemplo; os da tela são uma cópia conferida por teste | Evita que os dois se afastem |
+| D68 | O relatório descritivo parte do JSON do relatório compacto, e não do texto dele | O texto cita mensagens não reconhecidas, e o modelo não deve receber linhas do log. Serve também para análises antigas |
 
 ## Pontos de atenção
 

@@ -93,6 +93,8 @@
   }
 </section>
 
+<app-relatorio-do-modelo [analiseId]="analiseId()" [gravado]="descritivo()" />
+
 <section aria-labelledby="titulo-numeros">
   <h2 id="titulo-numeros">Números</h2>
   @if (cortes().length > 0) {

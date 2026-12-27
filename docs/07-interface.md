@@ -14,6 +14,7 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 
 - **Análises e Resultado** se atualizam sozinhas enquanto houver análise na fila ou em processamento.
 - **Resumo:** primeiro o que exige atenção (críticos, heartbeats interrompidos, rajadas), depois os números.
+- **Relatório do modelo:** no Resumo, entre o que exige atenção e os números. O último gerado fica gravado e aparece mesmo com o LM Studio desligado. Sair da tela cancela a geração.
 - **Eventos:** grupos mostram a quantidade de linhas e abrem o stack trace completo em fonte monoespaçada.
 - **Heartbeats:** uma linha do tempo por série. Barra contínua quando está normal, buraco vermelho na falha, cinza quando `logSemLinhas`. Cada buraco também aparece em uma tabela, para não depender só de cor.
 - **Não reconhecidos:** mensagens parecidas agrupadas (números trocados por `#`), da mais frequente para a menos. O usuário marca linhas e escolhe **Explicar** ou **Sugerir regra**.

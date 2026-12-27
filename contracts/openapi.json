@@ -58,6 +58,9 @@
               "type" : "integer",
               "format" : "int64"
             }
+          },
+          "relatorioDescritivo" : {
+            "$ref" : "#/components/schemas/RelatorioDescritivo"
           }
         },
         "required" : [ "arquivos", "criadaEm", "dataReferencia", "id", "regras", "situacao" ]
@@ -1048,6 +1051,24 @@
         },
         "required" : [ "distribuicoes", "falhasHeartbeat", "grupos", "naoReconhecidos", "porRegra", "porSeveridade", "rajadas", "totais" ]
       },
+      "RelatorioDescritivo" : {
+        "type" : "object",
+        "properties" : {
+          "texto" : {
+            "type" : "string"
+          },
+          "modelo" : {
+            "type" : "string"
+          },
+          "cortado" : {
+            "type" : "boolean"
+          },
+          "geradoEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "cortado", "geradoEm", "modelo", "texto" ]
+      },
       "Reprocessamento" : {
         "type" : "object",
         "required" : [ "versaoRegrasId" ],
@@ -1753,6 +1774,64 @@
               "text/plain" : {
                 "schema" : {
                   "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/relatorio-descritivo" : {
+      "post" : {
+        "summary" : "Relatório da análise, escrito pelo modelo",
+        "description" : "O modelo recebe os números do relatório compacto, e não as linhas do log. O texto é gravado na análise, no lugar do anterior",
+        "operationId" : "gerarRelatorioDescritivo",
+        "tags" : [ "Assistente" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "O relatório",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RelatorioDescritivo"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Falta escolher o modelo, ou a análise não está concluída",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "502" : {
+            "description" : "Sem conexão, ou o LM Studio recusou o pedido",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "504" : {
+            "description" : "O modelo passou do limite de tempo",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
                 }
               }
             }

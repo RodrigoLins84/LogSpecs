@@ -86,7 +86,11 @@ Os dois modelos prontos também estão nos botões da aba Agrupamentos.
 
 ## Função 3: relatório descritivo
 
-Recebe o relatório compacto em texto, nunca o log bruto, e devolve até 1.000 tokens com: situação geral, incidentes, heartbeats interrompidos e recomendações. O texto fica marcado como gerado por modelo e ao lado dos números do motor.
+O botão **Gerar relatório**, na aba Resumo, devolve até 1.000 tokens com: situação geral, incidentes, heartbeats interrompidos e recomendações.
+
+O modelo nunca recebe linhas do log. O servidor monta um texto de até 6.000 caracteres a partir do JSON do relatório compacto e das regras da análise, em um bloco `<relatorio>`. Vão os totais, as falhas, as rajadas, os grupos, as contagens por regra, as distribuições e os campos que as regras extraem, com o host quando ele identifica uma série. De mensagens não reconhecidas vai só a contagem por processo. O relatório compacto em texto não serve para isso, porque cita essas mensagens.
+
+O texto é gravado na análise, no lugar do anterior, com o modelo e a data. Aparece como texto, sem interpretar HTML, junto dos números do motor e com o aviso de que pode conter erros. Falhar ou cancelar não apaga o anterior.
 
 ## Testes
 

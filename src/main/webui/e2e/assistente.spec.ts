@@ -58,6 +58,26 @@ test('explica a mensagem marcada, e HTML na resposta aparece como texto', async 
   expect(falso.pedidos[0]).not.toContain('orangepipcplus');
 });
 
+test('gera o relatório da análise, que continua lá depois de recarregar', async ({ page }) => {
+  await conectar(page);
+  await analisar(page, LOG_DE_EXEMPLO);
+  falso.resposta =
+    'Situação geral\nUma falha do kernel. <img src=x onerror="window.invadido = true">';
+  const relatorio = page.getByRole('region', { name: 'Relatório do modelo' });
+  await relatorio.getByRole('button', { name: 'Gerar relatório' }).click();
+  await expect(relatorio).toContainText('Uma falha do kernel. <img');
+  await expect(relatorio).toContainText('Pode conter erros');
+  await expect(relatorio.locator('img')).toHaveCount(0);
+  expect(falso.pedidos).toHaveLength(1);
+  expect(falso.pedidos[0]).toContain('263 eventos');
+  expect(falso.pedidos[0]).not.toContain('Failed password');
+
+  await page.reload();
+  await expect(relatorio).toContainText('Uma falha do kernel.');
+  await expect(relatorio.getByRole('button', { name: 'Gerar de novo' })).toBeEnabled();
+  expect(falso.pedidos).toHaveLength(1);
+});
+
 test('explica um stack trace pela janela de detalhe', async ({ page }) => {
   await conectar(page);
   await analisar(page, LOG_DE_EXEMPLO);
@@ -99,8 +119,14 @@ test('com o LM Studio desligado, o resto funciona e a tela diz o que fazer', asy
   await analisar(page, LOG_DE_EXEMPLO);
   await marcarSenhaErrada(page);
   await expect(explicar(page)).toBeDisabled();
-  await expect(page.getByText(/Sem conexão com o LM Studio/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Verificar de novo' })).toBeVisible();
+  const aba = page.getByRole('tabpanel', { name: 'Não reconhecidos' });
+  await expect(aba.getByText(/Sem conexão com o LM Studio/)).toBeVisible();
+  await expect(aba.getByRole('button', { name: 'Verificar de novo' })).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Resumo' }).click();
+  const relatorio = page.getByRole('region', { name: 'Relatório do modelo' });
+  await expect(relatorio.getByRole('button', { name: 'Gerar relatório' })).toBeDisabled();
+  await expect(relatorio.getByText(/Sem conexão com o LM Studio/)).toBeVisible();
 });
 
 const FIXO = (texto: string) => ({ tipo: 'fixo', texto, nome: '', formato: '' });

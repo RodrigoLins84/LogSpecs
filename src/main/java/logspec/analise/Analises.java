@@ -21,7 +21,9 @@ import java.util.concurrent.Callable;
 import logspec.erros.ErroApi;
 import logspec.motor.modelo.Severidade;
 import logspec.regras.VersaoSalva;
+import logspec.relatorio.RelatorioCompacto;
 import logspec.relatorio.RelatorioCompacto.Totais;
+import logspec.relatorio.RelatorioDescritivo;
 import org.jboss.logging.Logger;
 
 /** Cria, consulta, reprocessa e exclui análises. */
@@ -46,6 +48,7 @@ public class Analises {
     /**
      * @param erro só quando a situação é {@code FALHOU}
      * @param totais nulo enquanto a análise não terminar, como {@code porSeveridade}
+     * @param relatorioDescritivo só na consulta de uma análise, e se já foi gerado
      */
     public record Analise(
             UUID id,
@@ -59,7 +62,12 @@ public class Analises {
             Instant criadaEm,
             Instant concluidaEm,
             Totais totais,
-            Map<Severidade, Long> porSeveridade) {
+            Map<Severidade, Long> porSeveridade,
+            RelatorioDescritivo relatorioDescritivo) {
+    }
+
+    /** @param regras o JSON das regras usadas na análise */
+    public record ParaRelatar(RelatorioCompacto relatorio, String regras) {
     }
 
     /** @param id da versão, para reprocessar com as mesmas regras */
@@ -130,13 +138,49 @@ public class Analises {
             return banco.createQuery("""
                     select distinct a from AnaliseSalva a join fetch a.versao v join fetch v.conjunto
                     left join fetch a.arquivos order by a.criadaEm desc, a.id""", AnaliseSalva.class)
-                    .getResultStream().map(a -> completa(a, resumos.getOrDefault(a.id, Resumo.NENHUM))).toList();
+                    .getResultStream().map(a -> completa(a, resumos.getOrDefault(a.id, Resumo.NENHUM), null)).toList();
         });
     }
 
     Analise obter(UUID id) {
         return QuarkusTransaction.requiringNew().call(() -> completa(exigir(banco.find(AnaliseSalva.class, id)),
-                resumos("id = :id", Map.of("id", id)).getOrDefault(id, Resumo.NENHUM)));
+                resumos("id = :id", Map.of("id", id)).getOrDefault(id, Resumo.NENHUM), descritivo(id)));
+    }
+
+    public ParaRelatar paraRelatar(UUID id) {
+        return QuarkusTransaction.requiringNew().call(() -> {
+            String regras = exigirConcluida(id).versao.regras;
+            String relatorio = (String) banco
+                    .createNativeQuery("select cast(relatorio as text) from analise where id = ?1")
+                    .setParameter(1, id).getSingleResult();
+            return new ParaRelatar(ler(relatorio, new TypeReference<>() { }), regras);
+        });
+    }
+
+    /** Fica no lugar do anterior. */
+    public void gravarDescritivo(UUID id, RelatorioDescritivo descritivo) {
+        int gravadas = QuarkusTransaction.requiringNew().call(() -> banco.createNativeQuery("""
+                update analise set relatorio_descritivo = ?1, relatorio_descritivo_modelo = ?2,
+                  relatorio_descritivo_cortado = ?3, relatorio_descritivo_em = ?4
+                where id = ?5""")
+                .setParameter(1, descritivo.texto()).setParameter(2, descritivo.modelo())
+                .setParameter(3, descritivo.cortado()).setParameter(4, descritivo.geradoEm())
+                .setParameter(5, id).executeUpdate());
+        if (gravadas == 0) {
+            throw ErroApi.naoEncontrado("A análise foi excluída enquanto o modelo escrevia");
+        }
+    }
+
+    private RelatorioDescritivo descritivo(UUID id) {
+        @SuppressWarnings("unchecked")
+        List<Object[]> linhas = banco.createNativeQuery("""
+                select relatorio_descritivo, relatorio_descritivo_modelo, relatorio_descritivo_cortado,
+                  relatorio_descritivo_em
+                from analise where id = ?1 and relatorio_descritivo is not null""")
+                .setParameter(1, id).getResultList();
+        return linhas.stream()
+                .map(c -> new RelatorioDescritivo((String) c[0], (String) c[1], (Boolean) c[2], (Instant) c[3]))
+                .findFirst().orElse(null);
     }
 
     /** Para as consultas de resultado, que não podem mostrar uma análise pela metade como se fosse vazia. */
@@ -235,10 +279,11 @@ public class Analises {
         }
     }
 
-    private static Analise completa(AnaliseSalva a, Resumo resumo) {
+    private static Analise completa(AnaliseSalva a, Resumo resumo, RelatorioDescritivo descritivo) {
         return new Analise(a.id, a.situacao, a.erro, a.dataReferencia,
                 new VersaoUsada(a.versao.id, a.versao.conjunto.id, a.versao.conjunto.nome, a.versao.numero),
                 a.arquivos.stream().map(f -> new Arquivo(f.ordem, f.nome, f.sha256, f.tamanho)).toList(),
-                a.inicioLog, a.fimLog, a.criadaEm, a.concluidaEm, resumo.totais(), resumo.porSeveridade());
+                a.inicioLog, a.fimLog, a.criadaEm, a.concluidaEm, resumo.totais(), resumo.porSeveridade(),
+                descritivo);
     }
 }

@@ -6,6 +6,8 @@
 
 A `V2` acrescenta `analise.relatorio_texto` e `evento.linhas` (os números das linhas do grupo), troca `analise.relatorio` para `json`, que guarda a ordem das distribuições, e `ocorrencias_perdidas` para `bigint`.
 
+A `V3` acrescenta a `analise` quem escreveu o relatório descritivo, quando, e se ele foi cortado.
+
 `evento.texto` tem uma linha por linha do log, sem o cabeçalho do syslog, na ordem de `evento.linhas`.
 
 Salvar regras cria sempre uma versão nova. Uma análise aponta para a versão usada, então resultados antigos continuam explicáveis.
@@ -39,7 +41,7 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /analises/{id}/comparacao?com={outra}` | Não reconhecidos que saíram e entraram em relação a outra análise. Um evento é o mesmo se começa na mesma linha. Responde 422 se os arquivos não forem os mesmos |
 | `GET /analises/{id}/relatorio` | Relatório compacto; `?formato=texto` para a versão em texto |
 | `GET /analises/{id}/heartbeats` | Para a linha do tempo: por série, primeira e última ocorrência, quantidade e falhas |
-| `POST /analises/{id}/relatorio-descritivo` | Gera com o modelo |
+| `POST /analises/{id}/relatorio-descritivo` | Função 3: gera com o modelo e grava na análise, no lugar do anterior. Sai em `relatorioDescritivo`, no `GET /analises/{id}`. Responde 409, 502 e 504 como `explicar` |
 | `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Endereço do LM Studio e modelo, na tabela `configuracao`. Gravar não testa a conexão |
 | `GET /assistente/modelos` | Modelos do endereço gravado; é o teste de conexão. Responde 502 sem conexão e 504 se demorar, com o que fazer em `detail` |
 | `POST /assistente/explicar` | Função 1. Recebe `analiseId` e de 1 a 40 `eventos`. Responde 409 sem modelo escolhido, 502 e 504 como acima |

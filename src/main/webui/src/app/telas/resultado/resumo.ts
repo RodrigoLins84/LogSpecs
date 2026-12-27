@@ -6,7 +6,7 @@ import { TableModule } from 'primeng/table';
 
 import { Api } from '../../api/api';
 import { listarEventos } from '../../api/functions';
-import { RelatorioCompacto } from '../../api/models';
+import { RelatorioCompacto, RelatorioDescritivo } from '../../api/models';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { EtiquetaSeveridade, SEVERIDADES } from '../../compartilhado/etiquetas';
 import {
@@ -20,6 +20,7 @@ import {
 import { DetalheEvento } from './detalhe-evento';
 import { Filtro } from './filtro';
 import { Nomes, tipoDeFalha } from './nomes';
+import { RelatorioDoModelo } from './relatorio-do-modelo';
 
 const PRIMEIROS = 5;
 const VALORES = 10;
@@ -34,7 +35,16 @@ const LISTAS: Record<string, string> = {
 
 @Component({
   selector: 'app-resumo',
-  imports: [Button, Carregando, DetalheEvento, Erro, EtiquetaSeveridade, Message, TableModule],
+  imports: [
+    Button,
+    Carregando,
+    DetalheEvento,
+    Erro,
+    EtiquetaSeveridade,
+    Message,
+    RelatorioDoModelo,
+    TableModule,
+  ],
   templateUrl: './resumo.html',
   styleUrl: './resumo.css',
 })
@@ -42,6 +52,8 @@ export class Resumo {
   private readonly api = inject(Api);
   readonly analiseId = input.required<string>();
   readonly relatorio = input.required<RelatorioCompacto>();
+  /** Escrito pelo modelo, se já foi gerado. */
+  readonly descritivo = input<RelatorioDescritivo>();
   readonly nomes = input.required<Nomes>();
   readonly verEventos = output<Partial<Filtro>>();
   readonly verAba = output<string>();
