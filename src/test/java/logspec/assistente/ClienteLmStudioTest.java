@@ -50,7 +50,7 @@ class ClienteLmStudioTest {
 
         JsonNode corpo = Api.JSON.readTree(falso.pedido().corpo());
         assertEquals(Api.JSON.readTree("""
-                {"model": "m", "temperature": 0.1, "stream": false, "max_tokens": 50,
+                {"model": "m", "temperature": 0.1, "stream": false, "max_tokens": 50, "reasoning_effort": "none",
                  "messages": [{"role": "user", "content": "oi"}]}"""), corpo);
     }
 

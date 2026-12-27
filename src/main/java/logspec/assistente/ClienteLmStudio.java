@@ -87,6 +87,8 @@ public class ClienteLmStudio {
                 "temperature", TEMPERATURA,
                 "stream", false,
                 "max_tokens", maximoDeTokens,
+                // Com raciocínio, um modelo local de 12B passou do limite de tempo para explicar uma linha.
+                "reasoning_effort", "none",
                 "messages", mensagens.stream().map(m -> Map.of("role", m.papel(), "content", m.texto())).toList()))
                 .toString();
         HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco + "/chat/completions"))
