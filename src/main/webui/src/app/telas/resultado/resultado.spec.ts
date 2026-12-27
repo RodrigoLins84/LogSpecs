@@ -1,10 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Analise, EventoResumido, Pagina, RelatorioCompacto } from '../../api/models';
+import { Assistente } from '../../compartilhado/assistente';
 import { Resultado } from './resultado';
 
 const ATAQUE = '<script>alert(1)</script><img src=x onerror=alert(1)>';
@@ -87,6 +89,15 @@ describe('Resultado', () => {
         ),
         provideHttpClient(),
         provideHttpClientTesting(),
+        // A verificação da conexão é testada em explicacao.spec.ts.
+        {
+          provide: Assistente,
+          useValue: {
+            motivo: signal(undefined),
+            verificando: signal(false),
+            verificar: () => undefined,
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);

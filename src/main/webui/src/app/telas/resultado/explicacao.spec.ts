@@ -1,10 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { Explicacao } from '../../api/models';
+import { Assistente } from '../../compartilhado/assistente';
 import { ExplicacaoDoModelo } from './explicacao';
 
+const MODELOS = '/api/assistente/modelos';
 const ATAQUE = '<img src=x onerror=alert(1)>\n<b>fim</b>';
 const RESPOSTA: Explicacao = {
   texto: ATAQUE,
@@ -25,12 +28,19 @@ describe('ExplicacaoDoModelo', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     tela = TestBed.createComponent(ExplicacaoDoModelo);
     tela.componentRef.setInput('analiseId', 'a1');
     await marcar([7, 9]);
+    expect(botao('Explicar')?.disabled).toBe(true);
+    expect(texto()).toContain('Verificando a conexão');
+    await responderConfiguracao('gemma');
+    http.expectOne(MODELOS).flush({ modelos: ['gemma'] });
+    await atualizar();
+    expect(botao('Explicar')?.disabled).toBe(false);
+    expect(botao('Verificar de novo')).toBeUndefined();
   });
 
   afterEach(() => http.verify());
@@ -39,6 +49,13 @@ describe('ExplicacaoDoModelo', () => {
     tela.detectChanges();
     await new Promise((r) => setTimeout(r));
     tela.detectChanges();
+  }
+
+  async function responderConfiguracao(modelo?: string): Promise<void> {
+    http
+      .expectOne('/api/assistente/configuracao')
+      .flush({ endereco: 'http://localhost:1234/v1', modelo });
+    await atualizar();
   }
 
   async function marcar(eventos: number[]): Promise<void> {
@@ -105,5 +122,37 @@ describe('ExplicacaoDoModelo', () => {
     await marcar(Array.from({ length: 41 }, (_, i) => i));
     expect(botao('Explicar')?.disabled).toBe(true);
     expect(texto()).toContain('São 41 mensagens marcadas');
+  });
+
+  it('fica desativado com o motivo até o LM Studio voltar', async () => {
+    const verificar = async () => {
+      botao('Verificar de novo')?.click();
+      await atualizar();
+    };
+    TestBed.inject(Assistente).verificar();
+    await atualizar();
+    await responderConfiguracao('gemma');
+    http.expectOne(MODELOS).flush({ detail: 'Abra o LM Studio' }, { status: 502, statusText: 'x' });
+    await atualizar();
+    expect(botao('Explicar')?.disabled).toBe(true);
+    expect(texto()).toContain('Abra o LM Studio');
+    expect(raiz().querySelector('a')?.getAttribute('href')).toBe('/configuracoes');
+
+    await verificar();
+    await responderConfiguracao();
+    expect(botao('Explicar')?.disabled).toBe(true);
+    expect(texto()).toContain('Escolha um modelo em Configurações');
+
+    await verificar();
+    await responderConfiguracao('gemma');
+    http.expectOne(MODELOS).flush({ modelos: ['outro'] });
+    await atualizar();
+    expect(texto()).toContain('O modelo gemma não está mais no LM Studio');
+
+    await verificar();
+    await responderConfiguracao('gemma');
+    http.expectOne(MODELOS).flush({ modelos: ['gemma'] });
+    await atualizar();
+    expect(botao('Explicar')?.disabled).toBe(false);
   });
 });

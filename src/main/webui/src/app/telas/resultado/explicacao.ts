@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Subscription } from 'rxjs';
@@ -7,6 +8,7 @@ import { Subscription } from 'rxjs';
 import { Api } from '../../api/api';
 import { explicarEventos } from '../../api/functions';
 import { Explicacao } from '../../api/models';
+import { Assistente } from '../../compartilhado/assistente';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando } from '../../compartilhado/estado';
 import { quantidade } from '../../compartilhado/formatos';
@@ -19,17 +21,29 @@ const MAXIMO_DE_EVENTOS = 40;
  */
 @Component({
   selector: 'app-explicacao',
-  imports: [Button, Carregando, Message],
+  imports: [Button, Carregando, Message, RouterLink],
   template: `
     <div class="acao">
       <p-button
         label="Explicar"
         icon="pi pi-sparkles"
         size="small"
-        [disabled]="!!impedimento() || esperando()"
+        [disabled]="!!assistente.motivo() || !!impedimento() || esperando()"
         (onClick)="explicar()"
       />
-      <span class="discreto">{{ impedimento() ?? selecao() }}</span>
+      <span class="discreto" role="status">
+        {{ assistente.motivo() ?? impedimento() ?? selecao() }}
+      </span>
+      @if (assistente.motivo() && !assistente.verificando()) {
+        <p-button
+          label="Verificar de novo"
+          icon="pi pi-refresh"
+          size="small"
+          [text]="true"
+          (onClick)="assistente.verificar()"
+        />
+        <a routerLink="/configuracoes">Configurações</a>
+      }
     </div>
     @if (esperando()) {
       <div class="acao">
@@ -108,6 +122,8 @@ export class ExplicacaoDoModelo {
   private readonly api = inject(Api);
   private readonly destruicao = inject(DestroyRef);
 
+  protected readonly assistente = inject(Assistente);
+
   readonly analiseId = input.required<string>();
   readonly eventos = input.required<readonly number[]>();
   /** Aparece ao lado do botão quando dá para explicar. */
@@ -132,6 +148,10 @@ export class ExplicacaoDoModelo {
     () => [...this.pedidos()].sort().join() !== [...this.eventos()].sort().join(),
   );
   private pedido?: Subscription;
+
+  constructor() {
+    this.assistente.verificar();
+  }
 
   protected explicar(): void {
     const eventos = [...this.eventos()];
