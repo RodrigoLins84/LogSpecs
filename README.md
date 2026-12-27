@@ -4,17 +4,32 @@ Analisador de syslog do Linux com regras montadas em blocos (Blockly) e apoio de
 
 O código é escrito pelo Claude Code, um sprint por vez. O andamento está em `sprints/PROGRESSO.md`.
 
+## O que faz
+
+- Lê arquivos syslog (até 200 MB cada, também em `.gz`), junta as linhas de um mesmo stack trace ou falha do kernel e classifica cada mensagem pelas regras.
+- Aponta heartbeats interrompidos, rajadas de erros e mensagens que nenhuma regra reconheceu.
+- Tem um editor de regras em blocos, com teste ao vivo nas linhas do log e histórico de versões.
+- Com o LM Studio, que é opcional, explica mensagens, sugere regras e escreve o relatório da análise.
+
+É para uso local, por uma pessoa: não tem login e, por padrão, escuta só em `127.0.0.1`.
+
 ## Como rodar
 
 Precisa de JDK 21 e dos programas do servidor PostgreSQL 16 ou mais novo (`initdb`, `pg_ctl`, `psql`). Não usa contêineres.
 
 ```bash
 ./banco-local.sh iniciar     # banco do projeto em 127.0.0.1:5433, dados em dados/postgres
-./mvnw quarkus:dev           # http://localhost:8080
+./mvnw quarkus:dev           # desenvolvimento, em http://localhost:8080
+```
 
-./mvnw package               # gera o aplicativo com a interface dentro
+Para usar o aplicativo empacotado, com a interface dentro:
+
+```bash
+./mvnw package
 java -jar target/quarkus-app/quarkus-run.jar
 ```
+
+Rode sempre a partir desta pasta: os logs enviados ficam em `dados/arquivos`. As mudanças no banco são aplicadas sozinhas ao iniciar. Para usar outro banco, defina `LOGSPEC_DB_URL`, `LOGSPEC_DB_USUARIO` e `LOGSPEC_DB_SENHA`.
 
 Para analisar pela linha de comando, sem banco:
 
@@ -22,15 +37,41 @@ Para analisar pela linha de comando, sem banco:
 java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json --data AAAA-MM-DD ARQUIVO...
 ```
 
-Para usar outro banco, defina `LOGSPEC_DB_URL`, `LOGSPEC_DB_USUARIO` e `LOGSPEC_DB_SENHA`.
+## Primeiros passos
 
-## Como começar
+1. Em **Análises**, clique em **Nova análise** e envie um log. Para experimentar, use `examples/syslog-orangepi.log`: as regras de exemplo já vêm cadastradas.
+2. No resultado, comece pelo **Resumo**, que mostra primeiro o que exige atenção.
+3. Em **Regras**, ajuste ou crie regras e salve. Depois, no resultado, use **Reprocessar** para comparar.
 
-1. Instale JDK 21, Node 22, PostgreSQL e Git.
-2. Nesta pasta, rode `git init && git add . && git commit -m "Especificação inicial"`.
-3. Opcional: para usar o CI, crie um repositório privado no GitHub e envie: `git remote add origin <url> && git push -u origin HEAD`.
-4. Abra o Claude Code com `claude` e digite `/sprint 0`.
-5. Ao fim de cada sprint, confira os critérios de aceite, faça o commit e o push, limpe a conversa com `/clear` e chame o próximo.
+## Assistente com o LM Studio
+
+Abra o LM Studio, inicie o servidor local dele e, em **Configurações**, teste a conexão e escolha o modelo. O endereço padrão é `http://localhost:1234/v1`.
+
+| Botão | Onde | O que vai para o modelo |
+|---|---|---|
+| **Explicar** | Não reconhecidos e detalhe do evento | O processo e as linhas escolhidas |
+| **Sugerir regra** | Não reconhecidos | As mensagens escolhidas. A regra abre no editor e só é gravada se você salvar |
+| **Gerar relatório** | Resumo | Os números da análise e os campos extraídos pelas regras, sem as linhas do log. O texto fica gravado na análise |
+
+As respostas podem conter erros. Sem o LM Studio, o resto do sistema funciona normalmente.
+
+## Testes
+
+```bash
+./mvnw verify                # backend
+
+nvm use                      # Node 22, para os comandos npm
+cd src/main/webui
+npm ci                       # só na primeira vez
+npm run lint
+npm test
+npx playwright install chromium-headless-shell   # só na primeira vez
+npm run e2e                  # no navegador; antes, rode ./mvnw package na raiz
+```
+
+## Desenvolvimento
+
+O projeto avança um sprint por vez, no Claude Code, com `/sprint N`. As regras do projeto estão em `CLAUDE.md`, e as decisões, em `docs/08-decisoes.md`.
 
 ## O que há aqui
 
