@@ -41,6 +41,15 @@ public class ErroApi extends RuntimeException {
         return new ErroApi(422, mensagem, List.of());
     }
 
+    /** O LM Studio não respondeu ou respondeu algo que não serve. */
+    public static ErroApi falhaNoAssistente(String mensagem) {
+        return new ErroApi(502, mensagem, List.of());
+    }
+
+    public static ErroApi assistenteDemorou(String mensagem) {
+        return new ErroApi(504, mensagem, List.of());
+    }
+
     public int situacao() {
         return situacao;
     }
