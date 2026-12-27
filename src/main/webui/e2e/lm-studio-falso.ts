@@ -7,6 +7,8 @@ export const MODELO = 'gemma-de-teste-12b';
 export class LmStudioFalso {
   /** `undefined`: aceita o pedido e não responde. */
   resposta: string | undefined = 'Resposta de teste';
+  /** Respostas dos próximos pedidos, antes de voltar a {@link resposta}. */
+  proximas: string[] = [];
   pedidos: string[] = [];
   /** Pedidos em que o logspec fechou a conexão antes da resposta. */
   desistencias = 0;
@@ -27,9 +29,10 @@ export class LmStudioFalso {
         }
         falso.pedidos.push(corpo);
         resposta.on('close', () => (falso.desistencias += resposta.writableFinished ? 0 : 1));
-        if (falso.resposta !== undefined) {
+        const conteudo = falso.proximas.shift() ?? falso.resposta;
+        if (conteudo !== undefined) {
           json(resposta, {
-            choices: [{ finish_reason: 'stop', message: { content: falso.resposta } }],
+            choices: [{ finish_reason: 'stop', message: { content: conteudo } }],
           });
         }
       });
