@@ -208,6 +208,36 @@ describe('Resultado', () => {
     expect(texto()).toContain('As regras reconheceram todos os eventos');
   });
 
+  it('explica um exemplo de cada mensagem marcada', async () => {
+    await abrir('/analises/a1?aba=nao-reconhecidos');
+    await responderRelatorioERegras();
+    const mensagem = (exemploId: number, texto: string) => ({
+      processo: 'p',
+      mensagem: texto,
+      eventos: 1,
+      ocorrencias: 1,
+      severidade: 'INFO',
+      primeira: EVENTO.ocorridoEm,
+      ultima: EVENTO.ocorridoEm,
+      exemploId,
+    });
+    await responder('/api/analises/a1/nao-reconhecidos?pagina=0&tamanho=50', {
+      itens: [mensagem(7, 'a'), mensagem(8, 'b'), mensagem(9, 'c')],
+      total: 3,
+      pagina: 0,
+      tamanho: 50,
+    });
+    for (const nome of ['Marcar p: a', 'Marcar p: c']) {
+      raiz().querySelector<HTMLElement>(`input[aria-label="${nome}"]`)?.click();
+      await atualizar();
+    }
+    expect(texto()).toContain('2 mensagens marcadas');
+    raiz().querySelector<HTMLElement>('app-explicacao button')?.click();
+    await atualizar();
+    const pedido = http.expectOne('/api/assistente/explicar');
+    expect(pedido.request.body).toEqual({ analiseId: 'a1', eventos: [7, 9] });
+  });
+
   it('desenha os heartbeats e repete cada falha na tabela', async () => {
     await abrir('/analises/a1?aba=heartbeats');
     await responderRelatorioERegras();

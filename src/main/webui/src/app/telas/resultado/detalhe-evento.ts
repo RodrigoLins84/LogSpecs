@@ -7,12 +7,13 @@ import { obterEvento } from '../../api/functions';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { EtiquetaSeveridade } from '../../compartilhado/etiquetas';
 import { campos, horarioDoLog, quantidade } from '../../compartilhado/formatos';
+import { ExplicacaoDoModelo } from './explicacao';
 import { Nomes } from './nomes';
 
 /** Todas as linhas de um evento, em uma janela. O texto do log entra sempre como texto, nunca como HTML. */
 @Component({
   selector: 'app-detalhe-evento',
-  imports: [Carregando, Dialog, Erro, EtiquetaSeveridade],
+  imports: [Carregando, Dialog, Erro, EtiquetaSeveridade, ExplicacaoDoModelo],
   template: `
     <p-dialog
       header="Detalhe do evento"
@@ -58,6 +59,7 @@ import { Nomes } from './nomes';
             </div>
           }
         </div>
+        <app-explicacao [analiseId]="analiseId()" [eventos]="[e.id]" />
       } @else {
         <app-carregando />
       }

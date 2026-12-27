@@ -140,7 +140,7 @@ public class Analises {
     }
 
     /** Para as consultas de resultado, que não podem mostrar uma análise pela metade como se fosse vazia. */
-    AnaliseSalva exigirConcluida(UUID id) {
+    public AnaliseSalva exigirConcluida(UUID id) {
         AnaliseSalva analise = exigir(banco.find(AnaliseSalva.class, id));
         if (analise.situacao != Situacao.CONCLUIDA) {
             throw ErroApi.conflito("A análise não está concluída: situação " + analise.situacao);

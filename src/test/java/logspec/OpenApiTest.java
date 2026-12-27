@@ -64,7 +64,8 @@ class OpenApiTest {
                 "GET /api/analises/{id}/heartbeats",
                 "GET /api/assistente/configuracao",
                 "PUT /api/assistente/configuracao",
-                "GET /api/assistente/modelos")), descritos);
+                "GET /api/assistente/modelos",
+                "POST /api/assistente/explicar")), descritos);
     }
 
     /** O cliente é gerado sem subir o backend, a partir da cópia em contracts/. */

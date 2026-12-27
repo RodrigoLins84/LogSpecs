@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -246,6 +247,27 @@ public class ConsultaEventos {
             return Optional.of(new EventoDetalhado(resumido(linha), linhas));
         } catch (SQLException e) {
             throw new IllegalStateException("Falha ao consultar o evento", e);
+        }
+    }
+
+    /** @param linhas sem o cabeçalho do syslog */
+    public record TextoDoEvento(String processo, List<String> linhas) {
+    }
+
+    /** O texto dos eventos pedidos, na ordem do log. Os que não são da análise não vêm. */
+    public List<TextoDoEvento> textos(UUID analise, Collection<Long> ids) {
+        try (Connection conexao = banco.getConnection();
+                PreparedStatement consulta = preparar(conexao,
+                        "select processo, texto from evento where analise_id = ? and id = any(?) order by id",
+                        List.of(analise, conexao.createArrayOf("bigint", ids.toArray())));
+                ResultSet l = consulta.executeQuery()) {
+            List<TextoDoEvento> textos = new ArrayList<>();
+            while (l.next()) {
+                textos.add(new TextoDoEvento(l.getString(1), List.of(l.getString(2).split("\n", -1))));
+            }
+            return textos;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao consultar o texto dos eventos", e);
         }
     }
 

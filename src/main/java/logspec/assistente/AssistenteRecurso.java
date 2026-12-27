@@ -3,6 +3,7 @@ package logspec.assistente;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.MediaType;
@@ -21,10 +22,12 @@ public class AssistenteRecurso {
 
     private final Configuracoes configuracoes;
     private final ClienteLmStudio cliente;
+    private final Explicador explicador;
 
-    AssistenteRecurso(Configuracoes configuracoes, ClienteLmStudio cliente) {
+    AssistenteRecurso(Configuracoes configuracoes, ClienteLmStudio cliente, Explicador explicador) {
         this.configuracoes = configuracoes;
         this.cliente = cliente;
+        this.explicador = explicador;
     }
 
     /** @param modelos ids, na ordem do LM Studio, sem os que só geram embeddings */
@@ -64,5 +67,22 @@ public class AssistenteRecurso {
             content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public Uni<Modelos> modelos() {
         return cliente.modelos(configuracoes.ler().endereco()).map(Modelos::new);
+    }
+
+    @POST
+    @Path("/explicar")
+    @Blocking
+    @Operation(operationId = "explicarEventos", summary = "Explicação de até 40 eventos, escrita pelo modelo",
+            description = "O modelo recebe o processo e as linhas, sem host nem horário. Nada é gravado")
+    @APIResponse(responseCode = "200", description = "A explicação", content = @Content(
+            mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = Explicador.Explicacao.class)))
+    @APIResponse(responseCode = "409", description = "Falta escolher o modelo, ou a análise não está concluída",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    @APIResponse(responseCode = "502", description = "Sem conexão, ou o LM Studio recusou o pedido",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    @APIResponse(responseCode = "504", description = "O modelo passou do limite de tempo",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    public Uni<Explicador.Explicacao> explicar(Explicador.PedidoDeExplicacao pedido) {
+        return explicador.explicar(pedido);
     }
 }

@@ -1,20 +1,29 @@
-import { Component, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Button } from 'primeng/button';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 
 import { Api } from '../../api/api';
 import { listarNaoReconhecidos } from '../../api/functions';
-import { PaginaDeMensagens } from '../../api/models';
+import { MensagemAgrupada, PaginaDeMensagens } from '../../api/models';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { EtiquetaSeveridade } from '../../compartilhado/etiquetas';
 import { numero, periodoDoLog, quantidade } from '../../compartilhado/formatos';
 import { DetalheEvento } from './detalhe-evento';
+import { ExplicacaoDoModelo } from './explicacao';
 import { Nomes } from './nomes';
 
 @Component({
   selector: 'app-nao-reconhecidos',
-  imports: [Button, Carregando, DetalheEvento, Erro, EtiquetaSeveridade, TableModule],
+  imports: [
+    Button,
+    Carregando,
+    DetalheEvento,
+    Erro,
+    EtiquetaSeveridade,
+    ExplicacaoDoModelo,
+    TableModule,
+  ],
   template: `
     @if (pagina.error(); as erro) {
       <app-erro [erro]="erro" (tentar)="pagina.reload()" />
@@ -27,9 +36,15 @@ import { Nomes } from './nomes';
           {{ quantidade(p.total, 'mensagem diferente', 'mensagens diferentes') }}, da mais frequente
           para a menos. Cada número foi trocado por <code>#</code>.
         </p>
+        <app-explicacao
+          [analiseId]="analiseId()"
+          [eventos]="exemplos()"
+          [selecao]="descricaoDaSelecao()"
+        />
         <p-table
           [value]="p.itens"
           dataKey="exemploId"
+          [(selection)]="marcadas"
           size="small"
           [lazy]="true"
           [lazyLoadOnInit]="false"
@@ -43,6 +58,7 @@ import { Nomes } from './nomes';
         >
           <ng-template #header>
             <tr>
+              <th scope="col"><span class="p-hidden-accessible">Marcar</span></th>
               <th scope="col">Ocorrências</th>
               <th scope="col">Severidade</th>
               <th scope="col">Processo</th>
@@ -53,6 +69,12 @@ import { Nomes } from './nomes';
           </ng-template>
           <ng-template #body let-m>
             <tr>
+              <td>
+                <p-tableCheckbox
+                  [value]="m"
+                  [ariaLabel]="'Marcar ' + m.processo + ': ' + m.mensagem"
+                />
+              </td>
               <td>{{ numero(m.ocorrencias) }}</td>
               <td><app-severidade [severidade]="m.severidade" /></td>
               <td>{{ m.processo }}</td>
@@ -86,6 +108,15 @@ export class NaoReconhecidos {
   protected readonly numero = numero;
   protected readonly quantidade = quantidade;
   protected readonly periodoDoLog = periodoDoLog;
+
+  /** Continuam marcadas ao mudar de página. */
+  protected readonly marcadas = signal<MensagemAgrupada[]>([]);
+  protected readonly exemplos = computed(() => this.marcadas().map((m) => m.exemploId));
+  protected readonly descricaoDaSelecao = computed(
+    () =>
+      quantidade(this.marcadas().length, 'mensagem marcada', 'mensagens marcadas') +
+      '. O modelo recebe um exemplo de cada.',
+  );
 
   protected readonly posicao = signal({ primeiro: 0, tamanho: 50 });
   protected readonly pagina = rxResource({
