@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
 import logspec.motor.modelo.Severidade;
@@ -32,6 +33,7 @@ public class ConsultaEventos {
             List.of(Severidade.INFO, Severidade.AVISO, Severidade.ERRO, Severidade.CRITICO);
 
     private static final int MAXIMO_COMPARADO = 100;
+    private static final int LINHAS_POR_BUSCA = 2_000;
 
     private final DataSource banco;
     private final ObjectMapper json;
@@ -268,6 +270,59 @@ public class ConsultaEventos {
             return textos;
         } catch (SQLException e) {
             throw new IllegalStateException("Falha ao consultar o texto dos eventos", e);
+        }
+    }
+
+    /** Os eventos pedidos, na ordem do log. Os que não são da análise não vêm. */
+    public List<EventoResumido> resumidos(UUID analise, Collection<Long> ids) {
+        try (Connection conexao = banco.getConnection()) {
+            return resumidos(conexao, "id = any(?) order by id",
+                    List.of(analise, conexao.createArrayOf("bigint", ids.toArray())));
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao consultar os eventos", e);
+        }
+    }
+
+    /** @param resto texto fixo do código, nunca do pedido */
+    private List<EventoResumido> resumidos(Connection conexao, String resto, List<Object> valores)
+            throws SQLException {
+        try (PreparedStatement consulta = preparar(conexao,
+                "select " + COLUNAS + " from evento where analise_id = ? and " + resto, valores);
+                ResultSet linhas = consulta.executeQuery()) {
+            List<EventoResumido> eventos = new ArrayList<>();
+            while (linhas.next()) {
+                eventos.add(resumido(linhas));
+            }
+            return eventos;
+        }
+    }
+
+    /** O que uma regra precisa saber de um evento para casar com ele. */
+    public record EventoParaRegra(long id, String processo, String cabecalhoInterno, String agrupamento, String regra,
+            String mensagem) {
+    }
+
+    /** Entrega todos os eventos dos processos, sem carregá-los de uma vez na memória. */
+    public void percorrer(UUID analise, Collection<String> processos, Consumer<EventoParaRegra> saida) {
+        try (Connection conexao = banco.getConnection()) {
+            // O driver só busca em partes dentro de uma transação.
+            conexao.setAutoCommit(false);
+            try (PreparedStatement consulta = preparar(conexao, "select id, processo, cabecalho_interno, agrupamento,"
+                    + " regra, mensagem from evento where analise_id = ? and processo = any(?)",
+                    List.of(analise, conexao.createArrayOf("text", processos.toArray())))) {
+                consulta.setFetchSize(LINHAS_POR_BUSCA);
+                try (ResultSet l = consulta.executeQuery()) {
+                    while (l.next()) {
+                        saida.accept(new EventoParaRegra(l.getLong(1), l.getString(2), l.getString(3), l.getString(4),
+                                l.getString(5), l.getString(6)));
+                    }
+                }
+            } finally {
+                conexao.rollback();
+                conexao.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao percorrer os eventos", e);
         }
     }
 
