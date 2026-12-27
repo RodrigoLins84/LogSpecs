@@ -8,7 +8,7 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 | **Nova análise** | Envio de arquivos com ordem ajustável, data de referência, conjunto e versão | `p-fileupload`, `p-datepicker`, `p-select` |
 | **Resultado** | Abas Resumo, Eventos, Heartbeats, Não reconhecidos | `p-tabs`, `p-table` com carregamento sob demanda |
 | **Regras** | Itens à esquerda, Blockly no centro, teste ao vivo à direita | `p-splitter`, `p-listbox` |
-| **Configurações** | Endereço do LM Studio, modelo e teste de conexão | `p-inputtext`, `p-select` |
+| **Configurações** | Endereço do LM Studio, modelo e teste de conexão. Avisa quando o nome do modelo indica menos de 7 bilhões de parâmetros | `p-inputtext`, `p-select` |
 
 ## Detalhes
 
@@ -17,6 +17,7 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 - **Eventos:** grupos mostram a quantidade de linhas e abrem o stack trace completo em fonte monoespaçada.
 - **Heartbeats:** uma linha do tempo por série. Barra contínua quando está normal, buraco vermelho na falha, cinza quando `logSemLinhas`. Cada buraco também aparece em uma tabela, para não depender só de cor.
 - **Não reconhecidos:** mensagens parecidas agrupadas (números trocados por `#`), da mais frequente para a menos. O usuário marca linhas e escolhe **Explicar** ou **Sugerir regra**.
+- **Explicar:** a resposta aparece na própria tela, como texto, com o aviso de que pode ter erros. Durante a espera dá para usar o resto da tela ou cancelar. O botão existe também no detalhe do evento.
 - **Reprocessar:** no Resultado, analisa os mesmos arquivos com outra versão das regras, por padrão a mais nova. A análise nova abre com a comparação dos não reconhecidos, que fica no endereço (`?comparar=`).
 - **Regras:** botão "Salvar" cria versão, com comentário opcional. Sair com mudanças não salvas pede confirmação. O histórico abre uma versão antiga só para leitura; "Usar esta versão" a traz para a edição.
 

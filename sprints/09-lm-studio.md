@@ -8,18 +8,18 @@
 
 ## Tarefas
 
-- [ ] 9.1 Cliente HTTP com tempo limite e sem redirecionamento
-- [ ] 9.2 Tela Configurações com teste de conexão e lista de modelos
-- [ ] 9.3 Função Explicar, com cancelamento
-- [ ] 9.4 Servidor falso para os testes
-- [ ] 9.5 Botões desativados com motivo quando não houver conexão
+- [x] 9.1 Cliente HTTP com tempo limite e sem redirecionamento
+- [x] 9.2 Tela Configurações com teste de conexão e lista de modelos
+- [x] 9.3 Função Explicar, com cancelamento
+- [x] 9.4 Servidor falso para os testes
+- [x] 9.5 Botões desativados com motivo quando não houver conexão
 
 ## Critérios de aceite
 
-- [ ] Com o LM Studio desligado, o resto do sistema funciona e a mensagem diz o que fazer
-- [ ] Resposta com HTML aparece como texto
-- [ ] Demora além do limite não trava a interface
-- [ ] **Manual:** explicar uma linha com um modelo real
+- [x] Com o LM Studio desligado, o resto do sistema funciona e a mensagem diz o que fazer
+- [x] Resposta com HTML aparece como texto
+- [x] Demora além do limite não trava a interface
+- [x] **Manual:** explicar uma linha com um modelo real
 
 ## Verificação
 

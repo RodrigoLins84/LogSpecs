@@ -39,8 +39,10 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /analises/{id}/relatorio` | Relatório compacto; `?formato=texto` para a versão em texto |
 | `GET /analises/{id}/heartbeats` | Para a linha do tempo: por série, primeira e última ocorrência, quantidade e falhas |
 | `POST /analises/{id}/relatorio-descritivo` | Gera com o modelo |
-| `GET /assistente/modelos` · `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Conexão com o LM Studio |
-| `POST /assistente/explicar` · `POST /assistente/sugerir-regra` | Funções 1 e 2 |
+| `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Endereço do LM Studio e modelo, na tabela `configuracao`. Gravar não testa a conexão |
+| `GET /assistente/modelos` | Modelos do endereço gravado; é o teste de conexão. Responde 502 sem conexão e 504 se demorar, com o que fazer em `detail` |
+| `POST /assistente/explicar` | Função 1. Recebe `analiseId` e de 1 a 40 `eventos`. Responde 409 sem modelo escolhido, 502 e 504 como acima |
+| `POST /assistente/sugerir-regra` | Função 2 |
 
 Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver validação. Campo desconhecido ou repetido no pedido é erro. As consultas de resultado respondem 409 enquanto a análise não estiver `CONCLUIDA`.
 
@@ -49,4 +51,4 @@ Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver v
 - Nome do arquivo enviado é só rótulo. No disco, o nome é um UUID, dentro de `dados/arquivos`.
 - O limite de 200 MB vale também para o conteúdo descompactado do `.gz`, multiplicado por 10. O conteúdo é contado durante a leitura e nunca vai para o disco.
 - Um envio pode ter até 1 GB, somando os arquivos. Acima disso o servidor corta a conexão com 413, sem Problem Details. Uma linha com mais de 1 MB é recusada: na análise, ela ficaria inteira na memória.
-- O endereço do LM Studio aceita só `http` e `https`, sem seguir redirecionamentos.
+- O endereço do LM Studio aceita só `http` e `https`, sem usuário, senha, `?` ou `#`, e sem seguir redirecionamentos.

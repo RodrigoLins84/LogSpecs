@@ -56,6 +56,12 @@
 | D52 | A análise a comparar fica no endereço (`?comparar=`), e não no banco | Dispensa migração e sobrevive a recarregar a página. Em troca, ao abrir a análise pela lista, a comparação não aparece |
 | D53 | A comparação casa os eventos por arquivo e primeira linha | Os arquivos são os mesmos. Comparar mensagens confundiria eventos iguais em horários diferentes |
 | D54 | Blocos com escala inicial de 0,8 | Com três painéis em 1280 px, a regra inteira ainda cabe na área de trabalho |
+| D55 | Cliente do LM Studio com o `HttpClient` do Java | Não precisa de dependência nova, e cancelar fecha a conexão. O limite de tempo é nosso, porque o do `HttpRequest` só vale até os cabeçalhos |
+| D56 | A API só consulta o endereço gravado, e testar a conexão grava antes | Um endereço avulso no pedido deixaria qualquer página usar o servidor para alcançar outras máquinas |
+| D57 | Todo pedido vai com `reasoning_effort: "none"` | Medido no LM Studio com um modelo de 12B: 205 s com raciocínio, acima do limite, e 50 s sem. Um modelo que não raciocina aceitou o campo. Rever no sprint 10 se a sugestão de regra errar muito |
+| D58 | O pedido de explicação leva ids de eventos, e o modelo não recebe host nem horário | O texto vem do banco, já limpo, e não ajudam a explicar. O LM Studio pode estar em outra máquina |
+| D59 | Limite de 40 linhas e 8.000 caracteres por explicação | Cabe, com a resposta, em um contexto de poucos milhares de tokens. O que fica de fora é dito na tela |
+| D60 | O botão Explicar existe também no detalhe do evento | Um stack trace já reconhecido não aparece em Não reconhecidos |
 
 ## Pontos de atenção
 

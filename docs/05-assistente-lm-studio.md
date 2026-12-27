@@ -3,16 +3,23 @@
 ## Conexão
 
 - Endereço configurável na interface; padrão `http://localhost:1234/v1`.
-- `GET /models` lista os modelos e serve de teste de conexão. O usuário escolhe um.
-- `POST /chat/completions` com `temperature` 0,1, `stream: false` e tempo limite de 180 s.
+- `GET /models` lista os modelos e serve de teste de conexão, com tempo limite de 5 s. O usuário escolhe um. Os de embeddings ficam fora da lista.
+- `POST /chat/completions` com `temperature` 0,1, `stream: false`, `reasoning_effort: "none"` e tempo limite de 180 s, contando o corpo da resposta.
+- Testar a conexão grava antes o endereço: a API só consulta o endereço gravado.
+- Redirecionamento não é seguido, e uma resposta com mais de 2 MB é recusada.
+- Cancelar na tela, ou sair dela, fecha a conexão com o LM Studio, que para de gerar.
 - Se o aplicativo rodar em Docker, `localhost` é o contêiner. A tela de configuração explica isso e sugere `http://host.docker.internal:1234/v1`.
-- Sem o LM Studio, todo o resto do sistema funciona. Os botões do assistente ficam desativados, com o motivo.
+- Sem o LM Studio, todo o resto do sistema funciona. Os botões do assistente ficam desativados, com o motivo ao lado e um botão para verificar de novo.
 
 O LM Studio aplica o schema por `response_format` do tipo `json_schema`. Modelos com menos de 7 bilhões de parâmetros podem não respeitar bem a saída estruturada, então a interface avisa quando o nome do modelo indicar um tamanho menor.
 
 ## Função 1: explicar
 
-O usuário seleciona de 1 a 40 linhas e pede a explicação. A resposta é texto em português: o que a mensagem significa, qual componente a emitiu, gravidade provável e o que verificar. O texto é mostrado sem interpretar HTML e com o aviso de que pode conter erros.
+O usuário marca de 1 a 40 mensagens em Não reconhecidos, ou abre o detalhe de um evento, e pede a explicação. A tela envia os ids dos eventos, e o servidor lê o texto no banco.
+
+O modelo recebe o processo e as linhas, sem host nem horário, em um bloco `<mensagens>` como o da Função 2. Vão até 40 linhas e 8.000 caracteres, com 1.000 por linha; a tela diz o que ficou de fora. A resposta tem até 2.000 tokens e avisa quando foi cortada. Nada é gravado.
+
+A resposta é texto em português: o que a mensagem significa, qual componente a emitiu, gravidade provável e o que verificar. O texto é mostrado sem interpretar HTML e com o aviso de que pode conter erros.
 
 ## Função 2: sugerir regra
 
