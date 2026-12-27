@@ -799,8 +799,12 @@
               "type" : "integer",
               "format" : "int64"
             },
-            "maxItems" : 40,
+            "maxItems" : 100,
             "minItems" : 1
+          },
+          "primeira" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -1556,6 +1560,45 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EventoDetalhado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analises/{id}/eventos/{eventoId}/vizinhos" : {
+      "get" : {
+        "summary" : "Eventos próximos com o mesmo host, processo e PID, na ordem do log",
+        "description" : "Até 10 antes e 99 depois, com o próprio evento. Serve para escolher as linhas de um grupo",
+        "operationId" : "listarVizinhos",
+        "tags" : [ "Resultados" ],
+        "parameters" : [ {
+          "name" : "eventoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventoResumido"
+                  }
                 }
               }
             }

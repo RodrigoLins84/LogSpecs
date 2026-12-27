@@ -89,6 +89,21 @@ public class ResultadosRecurso {
     }
 
     @GET
+    @Path("/eventos/{eventoId}/vizinhos")
+    @Operation(operationId = "listarVizinhos",
+            summary = "Eventos próximos com o mesmo host, processo e PID, na ordem do log",
+            description = "Até 10 antes e 99 depois, com o próprio evento. Serve para escolher as linhas de um grupo")
+    public List<ConsultaEventos.EventoResumido> vizinhos(@PathParam("id") UUID id,
+            @PathParam("eventoId") long evento) {
+        concluida(id, a -> null);
+        List<ConsultaEventos.EventoResumido> vizinhos = eventos.vizinhos(id, evento);
+        if (vizinhos.isEmpty()) {
+            throw ErroApi.naoEncontrado("Evento não encontrado");
+        }
+        return vizinhos;
+    }
+
+    @GET
     @Path("/linhas")
     @Operation(operationId = "obterLinhas", summary = "Linhas originais dos primeiros eventos, para testar regras",
             description = "Como estão no arquivo enviado, até 500, na ordem do log. Os filtros se somam")

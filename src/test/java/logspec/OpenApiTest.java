@@ -57,6 +57,7 @@ class OpenApiTest {
                 "POST /api/analises/{id}/reprocessar",
                 "GET /api/analises/{id}/eventos",
                 "GET /api/analises/{id}/eventos/{eventoId}",
+                "GET /api/analises/{id}/eventos/{eventoId}/vizinhos",
                 "GET /api/analises/{id}/linhas",
                 "GET /api/analises/{id}/nao-reconhecidos",
                 "GET /api/analises/{id}/comparacao",
@@ -98,7 +99,7 @@ class OpenApiTest {
         String vazia = "/api/analises/" + Api.analisar(versao, new byte[0]);
 
         for (String endereco : List.of("/api/analises", "/api/conjuntos", "/api/assistente/configuracao", analise, analise + "/eventos",
-                analise + "/eventos/" + evento, analise + "/linhas", analise + "/nao-reconhecidos",
+                analise + "/eventos/" + evento, analise + "/eventos/" + evento + "/vizinhos", analise + "/linhas", analise + "/nao-reconhecidos",
                 analise + "/relatorio",
                 analise + "/heartbeats", vazia,
                 vazia + "/relatorio", vazia + "/heartbeats", "/api/analises/nao-e-uuid")) {

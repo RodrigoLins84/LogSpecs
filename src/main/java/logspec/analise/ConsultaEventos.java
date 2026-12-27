@@ -34,6 +34,8 @@ public class ConsultaEventos {
 
     private static final int MAXIMO_COMPARADO = 100;
     private static final int LINHAS_POR_BUSCA = 2_000;
+    private static final int VIZINHOS_ANTES = 10;
+    private static final int VIZINHOS_DEPOIS = 99;
 
     private final DataSource banco;
     private final ObjectMapper json;
@@ -296,6 +298,27 @@ public class ConsultaEventos {
                     List.of(analise, conexao.createArrayOf("bigint", ids.toArray())));
         } catch (SQLException e) {
             throw new IllegalStateException("Falha ao consultar os eventos", e);
+        }
+    }
+
+    /**
+     * Eventos com o mesmo host, processo e PID de um outro, em volta dele e na ordem do log, para escolher os que são do
+     * mesmo grupo.
+     *
+     * @return com o próprio evento; vazio se ele não for da análise
+     */
+    List<EventoResumido> vizinhos(UUID analise, long evento) {
+        String mesmaOrigem = """
+                (host, processo) = (select host, processo from evento where analise_id = ? and id = ?)
+                and pid is not distinct from (select pid from evento where analise_id = ? and id = ?) and id\s""";
+        List<Object> valores = List.of(analise, analise, evento, analise, evento, evento);
+        try (Connection conexao = banco.getConnection()) {
+            List<EventoResumido> todos = new ArrayList<>(resumidos(conexao,
+                    mesmaOrigem + "< ? order by id desc limit " + VIZINHOS_ANTES, valores).reversed());
+            todos.addAll(resumidos(conexao, mesmaOrigem + ">= ? order by id limit " + (VIZINHOS_DEPOIS + 1), valores));
+            return todos;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao consultar os eventos vizinhos", e);
         }
     }
 

@@ -61,7 +61,7 @@ public final class TestadorRegras {
     }
 
     /** @param regra a que o usuário está editando, ou nula */
-    static Teste testar(ConjuntoRegras conjunto, List<String> linhas, LocalDate dataReferencia, Regra regra) {
+    public static Teste testar(ConjuntoRegras conjunto, List<String> linhas, LocalDate dataReferencia, Regra regra) {
         ConjuntoRegrasCompilado regras = ConjuntoRegrasCompilado.compilar(conjunto);
         AplicadorRegras sozinha = regra == null ? null : new AplicadorRegras(List.of(regra.comoAtiva()));
         byte[] log = String.join("\n", linhas).getBytes(StandardCharsets.UTF_8);
