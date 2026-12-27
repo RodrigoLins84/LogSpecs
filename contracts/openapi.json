@@ -3,6 +3,8 @@
   "tags" : [ {
     "name" : "Análises"
   }, {
+    "name" : "Assistente"
+  }, {
     "name" : "Conjuntos de regras"
   }, {
     "name" : "Regras"
@@ -117,6 +119,18 @@
           }
         },
         "required" : [ "antes", "depois", "entraram", "sairam", "totalEntraram", "totalSairam" ]
+      },
+      "Configuracao" : {
+        "type" : "object",
+        "required" : [ "endereco" ],
+        "properties" : {
+          "endereco" : {
+            "type" : "string"
+          },
+          "modelo" : {
+            "type" : "string"
+          }
+        }
       },
       "Conjunto" : {
         "type" : "object",
@@ -566,6 +580,18 @@
           }
         },
         "required" : [ "eventos", "exemploId", "mensagem", "ocorrencias", "primeira", "processo", "severidade", "ultima" ]
+      },
+      "Modelos" : {
+        "type" : "object",
+        "properties" : {
+          "modelos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "modelos" ]
       },
       "NaoReconhecido" : {
         "type" : "object",
@@ -1585,6 +1611,102 @@
           },
           "400" : {
             "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/assistente/configuracao" : {
+      "put" : {
+        "summary" : "Grava o endereço e o modelo",
+        "description" : "Não testa a conexão: o LM Studio pode estar desligado agora",
+        "operationId" : "gravarConfiguracaoDoAssistente",
+        "tags" : [ "Assistente" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Configuracao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O que foi gravado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Configuracao"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Endereço inválido",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Endereço do LM Studio e modelo escolhido",
+        "operationId" : "obterConfiguracaoDoAssistente",
+        "tags" : [ "Assistente" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Configuracao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistente/modelos" : {
+      "get" : {
+        "summary" : "Modelos do LM Studio no endereço gravado. Serve de teste de conexão",
+        "operationId" : "listarModelos",
+        "tags" : [ "Assistente" ],
+        "responses" : {
+          "200" : {
+            "description" : "Os modelos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Modelos"
+                }
+              }
+            }
+          },
+          "502" : {
+            "description" : "Sem conexão, ou não é o LM Studio que responde",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "504" : {
+            "description" : "O LM Studio demorou demais",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
           }
         }
       }

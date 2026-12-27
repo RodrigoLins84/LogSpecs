@@ -1,0 +1,86 @@
+<h1>Configurações</h1>
+<section aria-labelledby="titulo-assistente">
+  <h2 id="titulo-assistente">Assistente (LM Studio)</h2>
+  <p class="discreto">
+    O modelo explica mensagens do log. Sem o LM Studio, o resto do sistema funciona normalmente.
+  </p>
+
+  @if (gravada.error(); as erro) {
+    <app-erro [erro]="erro" (tentar)="gravada.reload()" />
+  } @else if (!gravada.hasValue()) {
+    <app-carregando />
+  } @else {
+    <form (ngSubmit)="testar()">
+      <label for="endereco">Endereço do servidor</label>
+      <div class="linha">
+        <input
+          pInputText
+          id="endereco"
+          name="endereco"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="ajuda-endereco"
+          [(ngModel)]="endereco"
+        />
+        <p-button
+          type="submit"
+          label="Salvar e testar conexão"
+          icon="pi pi-link"
+          [loading]="gravando() || modelos.isLoading()"
+        />
+      </div>
+      <p id="ajuda-endereco" class="discreto">
+        O padrão é <code>http://localhost:1234/v1</code>. Se o LM Studio estiver em outra máquina,
+        ligue nele a opção de servir na rede local e use o endereço dela. Se o logspec rodar em
+        Docker, <code>localhost</code> é o próprio contêiner: use
+        <code>http://host.docker.internal:1234/v1</code>. As mensagens que você pedir para explicar
+        são enviadas a este endereço.
+      </p>
+    </form>
+
+    @if (falha(); as f) {
+      <p-message severity="error" icon="pi pi-times-circle" [text]="f" />
+    }
+    <div role="status">
+      @if (modelos.isLoading()) {
+        <app-carregando texto="Testando a conexão…" />
+      } @else if (falhaDoTeste(); as f) {
+        <p-message severity="error" icon="pi pi-times-circle" [text]="f" />
+      } @else if (modelos.hasValue() && !enderecoMudou()) {
+        <p-message severity="success" icon="pi pi-check-circle">
+          Conectado: {{ quantidade(nomes().length, 'modelo disponível', 'modelos disponíveis') }}.
+        </p-message>
+      }
+    </div>
+
+    @if (modelos.hasValue()) {
+      @if (nomes().length === 0) {
+        <p>Baixe um modelo de conversa no LM Studio e teste de novo.</p>
+      } @else {
+        <div class="campo">
+          <span id="rotulo-modelo">Modelo</span>
+          <p-select
+            name="modelo"
+            ariaLabelledBy="rotulo-modelo"
+            [options]="nomes()"
+            placeholder="Escolha um modelo"
+            [disabled]="gravando()"
+            [ngModel]="modeloSumiu() ? null : modelo()"
+            (ngModelChange)="escolher($event)"
+          />
+        </div>
+      }
+    }
+    @if (modeloSumiu()) {
+      <p-message severity="warn" icon="pi pi-exclamation-triangle">
+        O modelo {{ modelo() }} não está neste servidor. Escolha outro.
+      </p-message>
+    } @else if (modeloPequeno()) {
+      <p-message severity="warn" icon="pi pi-exclamation-triangle">
+        Pelo nome, {{ modelo() }} tem menos de 7 bilhões de parâmetros. Ele responde mais rápido,
+        mas erra mais e pode não conseguir sugerir regras.
+      </p-message>
+    }
+    <p role="status" class="discreto">{{ aviso() }}</p>
+  }
+</section>

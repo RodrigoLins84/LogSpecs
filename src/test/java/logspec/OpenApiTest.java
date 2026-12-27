@@ -61,7 +61,10 @@ class OpenApiTest {
                 "GET /api/analises/{id}/nao-reconhecidos",
                 "GET /api/analises/{id}/comparacao",
                 "GET /api/analises/{id}/relatorio",
-                "GET /api/analises/{id}/heartbeats")), descritos);
+                "GET /api/analises/{id}/heartbeats",
+                "GET /api/assistente/configuracao",
+                "PUT /api/assistente/configuracao",
+                "GET /api/assistente/modelos")), descritos);
     }
 
     /** O cliente é gerado sem subir o backend, a partir da cópia em contracts/. */
@@ -90,7 +93,7 @@ class OpenApiTest {
         int evento = given().get(analise + "/eventos?naoReconhecidos=true").then().extract().path("itens[0].id");
         String vazia = "/api/analises/" + Api.analisar(versao, new byte[0]);
 
-        for (String endereco : List.of("/api/analises", "/api/conjuntos", analise, analise + "/eventos",
+        for (String endereco : List.of("/api/analises", "/api/conjuntos", "/api/assistente/configuracao", analise, analise + "/eventos",
                 analise + "/eventos/" + evento, analise + "/linhas", analise + "/nao-reconhecidos",
                 analise + "/relatorio",
                 analise + "/heartbeats", vazia,

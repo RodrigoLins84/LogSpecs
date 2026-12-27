@@ -19,6 +19,7 @@ public class CamposObrigatorios implements OASFilter {
     /** Campos que podem ser nulos. A API não escreve campos nulos (ver {@link ConfiguracaoJson}). */
     static final Map<String, Set<String>> PODEM_FALTAR = Map.ofEntries(
             Map.entry("Analise", Set.of("erro", "inicioLog", "fimLog", "concluidaEm", "totais", "porSeveridade")),
+            Map.entry("Configuracao", Set.of("modelo")),
             Map.entry("EventoResumido", Set.of("pid", "cabecalhoInterno", "agrupamento", "regra")),
             Map.entry("EventoTestado", Set.of("cabecalhoInterno", "agrupamento", "regra", "regraTestada")),
             Map.entry("Grupo", Set.of("arquivo", "regra", "fechamento")),

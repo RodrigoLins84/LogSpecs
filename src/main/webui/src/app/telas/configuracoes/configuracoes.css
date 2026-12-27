@@ -1,0 +1,22 @@
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+p {
+  margin: 0;
+}
+form,
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.linha {
+  display: flex;
+  gap: 0.75rem;
+}
+.linha input {
+  flex: 1;
+}
