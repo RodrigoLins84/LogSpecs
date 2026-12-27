@@ -102,4 +102,17 @@ describe('Configuracoes', () => {
     expect(texto()).toContain('Endereço inválido');
     expect(raiz().querySelector<HTMLInputElement>('#endereco')?.value).toBe('ftp://x');
   });
+
+  it('escolher o modelo não testa a conexão de novo nem tira a lista da tela', async () => {
+    await abrir();
+    await responderModelos(['a-12b', 'b-12b']);
+    tela.componentInstance['escolher']('b-12b');
+    const pedido = http.expectOne({ method: 'PUT', url: CONFIGURACAO });
+    expect(pedido.request.body).toEqual({ endereco: ENDERECO, modelo: 'b-12b' });
+    pedido.flush({ endereco: ENDERECO, modelo: 'b-12b' });
+    await atualizar();
+    http.expectNone(MODELOS);
+    expect(raiz().querySelector('p-select')?.textContent).toContain('b-12b');
+    expect(texto()).toContain('Modelo b-12b salvo');
+  });
 });

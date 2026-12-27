@@ -20,3 +20,7 @@ form,
 .linha input {
   flex: 1;
 }
+/* Sem isto, o texto do "Testando" vai parar do outro lado da tela. */
+section > [role='status'] {
+  align-self: flex-start;
+}

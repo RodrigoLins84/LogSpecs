@@ -36,6 +36,8 @@ export class Configuracoes {
   private readonly atual = computed(() =>
     this.gravada.hasValue() ? this.gravada.value() : undefined,
   );
+  /** Separado de `atual`: escolher o modelo não muda o endereço, então não testa a conexão de novo. */
+  private readonly enderecoGravado = computed(() => this.atual()?.endereco);
   protected readonly endereco = linkedSignal(() => this.atual()?.endereco ?? '');
   protected readonly modelo = computed(() => this.atual()?.modelo);
   protected readonly enderecoMudou = computed(() => this.endereco() !== this.atual()?.endereco);
@@ -44,7 +46,7 @@ export class Configuracoes {
   private readonly testes = signal(0);
   protected readonly modelos = rxResource({
     params: () => {
-      const endereco = this.atual()?.endereco;
+      const endereco = this.enderecoGravado();
       return endereco === undefined ? undefined : { endereco, teste: this.testes() };
     },
     stream: () => this.api.invoke(listarModelos),
