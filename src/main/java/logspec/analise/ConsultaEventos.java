@@ -217,9 +217,27 @@ public class ConsultaEventos {
         List<Object> valores = new ArrayList<>();
         String onde = condicoes(analise, filtro, valores);
         valores.add(maximo);
-        try (Connection conexao = banco.getConnection();
-                PreparedStatement consulta = preparar(conexao, "select arquivo_ordem, linhas, length(texto) from evento"
-                        + " where " + onde + " order by id limit ?", valores);
+        try (Connection conexao = banco.getConnection()) {
+            return lugares(conexao, onde + " order by id limit ?", valores);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao localizar os eventos", e);
+        }
+    }
+
+    /** Os eventos pedidos, na ordem do log. */
+    List<Lugar> lugares(UUID analise, Collection<Long> ids) {
+        try (Connection conexao = banco.getConnection()) {
+            return lugares(conexao, "analise_id = ? and id = any(?) order by id",
+                    List.of(analise, conexao.createArrayOf("bigint", ids.toArray())));
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao localizar os eventos", e);
+        }
+    }
+
+    /** @param onde texto fixo do código, nunca do pedido */
+    private static List<Lugar> lugares(Connection conexao, String onde, List<Object> valores) throws SQLException {
+        try (PreparedStatement consulta = preparar(conexao,
+                "select arquivo_ordem, linhas, length(texto) from evento where " + onde, valores);
                 ResultSet l = consulta.executeQuery()) {
             List<Lugar> lugares = new ArrayList<>();
             while (l.next()) {
@@ -227,8 +245,6 @@ public class ConsultaEventos {
                 lugares.add(new Lugar(l.getInt(1), Stream.of(numeros).map(Integer::longValue).toList(), l.getInt(3)));
             }
             return lugares;
-        } catch (SQLException e) {
-            throw new IllegalStateException("Falha ao localizar os eventos", e);
         }
     }
 

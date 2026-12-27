@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -41,11 +42,24 @@ public class ConsultaLinhas {
 
     /** @param caminhos dos arquivos da análise, na ordem dela */
     LinhasOriginais buscar(UUID analise, List<String> caminhos, ConsultaEventos.Filtro filtro) {
+        Cabem cabem = ler(caminhos, eventos.lugares(analise, filtro, MAXIMO_DE_LINHAS));
+        return new LinhasOriginais(cabem.linhas(), cabem.eventos(), eventos.pagina(analise, filtro, 0, 1).total());
+    }
+
+    /** As linhas dos eventos pedidos, na ordem do log, com o mesmo limite. */
+    public List<String> dosEventos(UUID analise, List<String> caminhos, Collection<Long> ids) {
+        return ler(caminhos, eventos.lugares(analise, ids)).linhas();
+    }
+
+    private record Cabem(List<String> linhas, int eventos) {
+    }
+
+    private Cabem ler(List<String> caminhos, List<ConsultaEventos.Lugar> lugares) {
         SortedMap<Integer, List<Long>> porArquivo = new TreeMap<>();
         int linhas = 0;
         long caracteres = 0;
         int incluidos = 0;
-        for (ConsultaEventos.Lugar lugar : eventos.lugares(analise, filtro, MAXIMO_DE_LINHAS)) {
+        for (ConsultaEventos.Lugar lugar : lugares) {
             // Um evento sozinho que já passe do limite entra cortado: é melhor que não trazer nada.
             List<Long> numeros = lugar.linhas().subList(0, Math.min(lugar.linhas().size(), MAXIMO_DE_LINHAS));
             linhas += numeros.size();
@@ -67,6 +81,6 @@ public class ConsultaLinhas {
                 throw new UncheckedIOException(e);
             }
         });
-        return new LinhasOriginais(textos, incluidos, eventos.pagina(analise, filtro, 0, 1).total());
+        return new Cabem(textos, incluidos);
     }
 }

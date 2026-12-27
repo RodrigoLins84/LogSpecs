@@ -62,6 +62,35 @@
         },
         "required" : [ "arquivos", "criadaEm", "dataReferencia", "id", "regras", "situacao" ]
       },
+      "Andamento" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "analiseId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "situacao" : {
+            "$ref" : "#/components/schemas/SituacaoDaSugestao"
+          },
+          "tentativa" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tentativas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "erro" : {
+            "type" : "string"
+          },
+          "sugestao" : {
+            "$ref" : "#/components/schemas/RegraSugerida"
+          }
+        },
+        "required" : [ "analiseId", "id", "situacao", "tentativa", "tentativas" ]
+      },
       "Arquivo" : {
         "type" : "object",
         "properties" : {
@@ -757,6 +786,24 @@
           }
         }
       },
+      "PedidoDeSugestaoDeRegra" : {
+        "type" : "object",
+        "required" : [ "analiseId", "eventos" ],
+        "properties" : {
+          "analiseId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "eventos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "maxItems" : 40,
+            "minItems" : 1
+          }
+        }
+      },
       "PedidoDeTeste" : {
         "type" : "object",
         "required" : [ "regras", "linhas" ],
@@ -880,6 +927,52 @@
           }
         },
         "required" : [ "campos", "destaques" ]
+      },
+      "RegraSugerida" : {
+        "type" : "object",
+        "properties" : {
+          "conjuntoId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "regra" : { },
+          "agrupamento" : { },
+          "explicacao" : {
+            "type" : "string"
+          },
+          "modelo" : {
+            "type" : "string"
+          },
+          "valida" : {
+            "type" : "boolean"
+          },
+          "erros" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "avisos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "outrasNaoReconhecidas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "outrasReconhecidas" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "avisos", "conjuntoId", "erros", "explicacao", "linhas", "modelo", "outrasNaoReconhecidas", "outrasReconhecidas", "regra", "valida" ]
       },
       "RelatorioCompacto" : {
         "type" : "object",
@@ -1011,6 +1104,10 @@
       "Situacao" : {
         "type" : "string",
         "enum" : [ "NA_FILA", "PROCESSANDO", "CONCLUIDA", "FALHOU" ]
+      },
+      "SituacaoDaSugestao" : {
+        "type" : "string",
+        "enum" : [ "EM_ANDAMENTO", "PRONTA", "FALHOU" ]
       },
       "Sugestao" : {
         "type" : "object",
@@ -1815,6 +1912,96 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/assistente/sugestoes" : {
+      "post" : {
+        "summary" : "Começa a sugerir uma regra para as mensagens escolhidas",
+        "description" : "Responde na hora: consulte o andamento pelo id. O modelo recebe só as mensagens, e nada é gravado",
+        "operationId" : "sugerirRegra",
+        "tags" : [ "Assistente" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeSugestaoDeRegra"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Em andamento",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Andamento"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Já há uma em andamento, falta escolher o modelo ou a análise não está concluída",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/assistente/sugestoes/{id}" : {
+      "get" : {
+        "summary" : "Andamento de uma sugestão e, no fim, a regra sugerida",
+        "description" : "Fica em memória por 1 hora depois de pronta",
+        "operationId" : "obterSugestao",
+        "tags" : [ "Assistente" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Andamento"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "summary" : "Cancela ou descarta uma sugestão",
+        "description" : "Se o modelo ainda estiver escrevendo, a conexão com ele é fechada",
+        "operationId" : "cancelarSugestao",
+        "tags" : [ "Assistente" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Cancelada, ou já não existia"
           }
         }
       }

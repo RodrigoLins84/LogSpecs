@@ -2,18 +2,22 @@ package logspec.assistente;
 
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Uni;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.UUID;
 import logspec.erros.ProblemaHttp;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jboss.resteasy.reactive.ResponseStatus;
 
 /** Conexão com o LM Studio e o que se pede a ele. Se o navegador desistir, o pedido ao modelo também é desfeito. */
 @Path("/assistente")
@@ -23,11 +27,16 @@ public class AssistenteRecurso {
     private final Configuracoes configuracoes;
     private final ClienteLmStudio cliente;
     private final Explicador explicador;
+    private final PreparadorDeSugestao preparador;
+    private final Sugestoes sugestoes;
 
-    AssistenteRecurso(Configuracoes configuracoes, ClienteLmStudio cliente, Explicador explicador) {
+    AssistenteRecurso(Configuracoes configuracoes, ClienteLmStudio cliente, Explicador explicador,
+            PreparadorDeSugestao preparador, Sugestoes sugestoes) {
         this.configuracoes = configuracoes;
         this.cliente = cliente;
         this.explicador = explicador;
+        this.preparador = preparador;
+        this.sugestoes = sugestoes;
     }
 
     /** @param modelos ids, na ordem do LM Studio, sem os que só geram embeddings */
@@ -84,5 +93,38 @@ public class AssistenteRecurso {
             content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
     public Uni<Explicador.Explicacao> explicar(Explicador.PedidoDeExplicacao pedido) {
         return explicador.explicar(pedido);
+    }
+
+    @POST
+    @Path("/sugestoes")
+    @ResponseStatus(202)
+    @Operation(operationId = "sugerirRegra", summary = "Começa a sugerir uma regra para as mensagens escolhidas",
+            description = "Responde na hora: consulte o andamento pelo id. O modelo recebe só as mensagens, e nada é"
+                    + " gravado")
+    @APIResponse(responseCode = "202", description = "Em andamento", content = @Content(
+            mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = Sugestoes.Andamento.class)))
+    @APIResponse(responseCode = "409",
+            description = "Já há uma em andamento, falta escolher o modelo ou a análise não está concluída",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    public Sugestoes.Andamento sugerir(PreparadorDeSugestao.PedidoDeSugestaoDeRegra pedido) {
+        sugestoes.exigirLivre();
+        return sugestoes.iniciar(preparador.preparar(pedido));
+    }
+
+    @GET
+    @Path("/sugestoes/{id}")
+    @Operation(operationId = "obterSugestao", summary = "Andamento de uma sugestão e, no fim, a regra sugerida",
+            description = "Fica em memória por 1 hora depois de pronta")
+    public Sugestoes.Andamento sugestao(@PathParam("id") UUID id) {
+        return sugestoes.obter(id);
+    }
+
+    @DELETE
+    @Path("/sugestoes/{id}")
+    @Operation(operationId = "cancelarSugestao", summary = "Cancela ou descarta uma sugestão",
+            description = "Se o modelo ainda estiver escrevendo, a conexão com ele é fechada")
+    @APIResponse(responseCode = "204", description = "Cancelada, ou já não existia")
+    public void cancelar(@PathParam("id") UUID id) {
+        sugestoes.cancelar(id);
     }
 }

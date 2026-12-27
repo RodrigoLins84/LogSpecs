@@ -15,6 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import logspec.Api;
 
 /** Imita os dois endereços do LM Studio que o logspec usa, com respostas boas e ruins. */
@@ -77,6 +78,12 @@ final class LmStudioFalso implements AutoCloseable {
     LmStudioFalso aoConversar(Resposta resposta) {
         conversa = resposta;
         return this;
+    }
+
+    /** Uma resposta para cada pedido, na ordem. A última vale também para os seguintes. */
+    static Resposta emSequencia(Resposta... respostas) {
+        AtomicInteger proxima = new AtomicInteger();
+        return troca -> respostas[Math.min(proxima.getAndIncrement(), respostas.length - 1)].responder(troca);
     }
 
     String endereco() {
