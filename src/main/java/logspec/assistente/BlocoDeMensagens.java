@@ -30,6 +30,15 @@ record BlocoDeMensagens(String texto, int linhas, int linhasFora, int linhasRedu
                 todas.add((i == 0 ? evento.processo() + ": " : "") + evento.linhas().get(i));
             }
         }
+        return juntar(todas);
+    }
+
+    /** Só as mensagens, uma por linha, sem o processo: para o modelo dividi-las em partes. */
+    static BlocoDeMensagens deMensagens(List<String> mensagens) {
+        return juntar(mensagens);
+    }
+
+    private static BlocoDeMensagens juntar(List<String> todas) {
         StringBuilder texto = new StringBuilder("<mensagens>\n");
         int caracteres = 0;
         int linhas = 0;

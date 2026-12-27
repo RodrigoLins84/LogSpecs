@@ -121,12 +121,13 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- O schema tem uma cópia só, em contracts/ -->
+            <!-- Os schemas têm uma cópia só, em contracts/ -->
             <resource>
                 <directory>contracts</directory>
                 <targetPath>contracts</targetPath>
                 <includes>
                     <include>regras.schema.json</include>
+                    <include>sugestao-llm.schema.json</include>
                 </includes>
             </resource>
             <!-- Conjunto criado no primeiro uso -->

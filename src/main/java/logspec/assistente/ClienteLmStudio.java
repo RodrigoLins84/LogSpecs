@@ -3,6 +3,7 @@ package logspec.assistente;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.smallrye.mutiny.TimeoutException;
 import io.smallrye.mutiny.Uni;
 import jakarta.annotation.PreDestroy;
@@ -82,18 +83,27 @@ public class ClienteLmStudio {
     }
 
     public Uni<Resposta> conversar(String endereco, String modelo, List<Mensagem> mensagens, int maximoDeTokens) {
-        String corpo = json.valueToTree(Map.of(
+        return conversar(endereco, modelo, mensagens, maximoDeTokens, null);
+    }
+
+    /** @param schema formato que a resposta precisa seguir, ou nulo para texto livre */
+    public Uni<Resposta> conversar(String endereco, String modelo, List<Mensagem> mensagens, int maximoDeTokens,
+            JsonNode schema) {
+        ObjectNode corpo = json.valueToTree(Map.of(
                 "model", modelo,
                 "temperature", TEMPERATURA,
                 "stream", false,
                 "max_tokens", maximoDeTokens,
                 // Com raciocínio, um modelo local de 12B passou do limite de tempo para explicar uma linha.
                 "reasoning_effort", "none",
-                "messages", mensagens.stream().map(m -> Map.of("role", m.papel(), "content", m.texto())).toList()))
-                .toString();
+                "messages", mensagens.stream().map(m -> Map.of("role", m.papel(), "content", m.texto())).toList()));
+        if (schema != null) {
+            ObjectNode formato = corpo.putObject("response_format").put("type", "json_schema").putObject("json_schema");
+            formato.put("name", "resposta").put("strict", true).set("schema", schema);
+        }
         HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco + "/chat/completions"))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(corpo)).build();
+                .POST(HttpRequest.BodyPublishers.ofString(corpo.toString())).build();
         return enviar(endereco, pedido, limiteDaResposta).map(resposta -> {
             JsonNode escolha = resposta.path("choices").path(0);
             if (!escolha.path("message").isObject()) {

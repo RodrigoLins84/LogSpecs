@@ -55,6 +55,18 @@ class ClienteLmStudioTest {
     }
 
     @Test
+    void mandaOSchemaDaResposta() throws Exception {
+        JsonNode schema = Api.JSON.readTree("{\"type\": \"object\"}");
+
+        cliente.conversar(falso.endereco(), "m", OI, 50, schema).await().atMost(ESPERA);
+
+        assertEquals(Api.JSON.readTree("""
+                {"type": "json_schema", "json_schema": {"name": "resposta", "strict": true,
+                 "schema": {"type": "object"}}}"""),
+                Api.JSON.readTree(falso.pedido().corpo()).get("response_format"));
+    }
+
+    @Test
     void avisaQuandoARespostaFoiCortada() {
         falso.aoConversar(texto("pela meta", "length"));
         assertTrue(conversar().await().atMost(ESPERA).cortada());
