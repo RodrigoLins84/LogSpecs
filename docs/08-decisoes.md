@@ -62,6 +62,13 @@
 | D58 | O pedido de explicação leva ids de eventos, e o modelo não recebe host nem horário | O texto vem do banco, já limpo, e não ajudam a explicar. O LM Studio pode estar em outra máquina |
 | D59 | Limite de 40 linhas e 8.000 caracteres por explicação | Cabe, com a resposta, em um contexto de poucos milhares de tokens. O que fica de fora é dito na tela |
 | D60 | O botão Explicar existe também no detalhe do evento | Um stack trace já reconhecido não aparece em Não reconhecidos |
+| D61 | Sugestão em segundo plano, com a tela perguntando se terminou, e só em memória | Pedido do usuário. Três tentativas passam do tempo que o navegador espera. Nada vai para o banco sem o usuário salvar |
+| D62 | Uma sugestão por vez | Um modelo local atende mal dois pedidos juntos |
+| D63 | O usuário escolhe as linhas do grupo e qual é a primeira; o servidor monta o agrupamento | Pedido do usuário. Só ele sabe o que é um grupo, e o motor confere o resultado |
+| D64 | A sugestão é testada na versão mais nova das regras, e não na da análise | É nela que a regra será salva |
+| D65 | Padrão sem texto fixo é erro na sugestão, embora valha em uma regra escrita à mão | Casaria com quase tudo, e o modelo tende a isso quando erra |
+| D66 | O erro devolvido ao modelo não cita o log, e as mensagens que falharam vão em um bloco de dados | O log não pode virar instrução em uma nova tentativa |
+| D67 | Os modelos prontos do servidor vêm do conjunto de exemplo; os da tela são uma cópia conferida por teste | Evita que os dois se afastem |
 
 ## Pontos de atenção
 

@@ -33,6 +33,7 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `POST /analises/{id}/reprocessar` | Nova análise dos mesmos arquivos com outra versão das regras. Os arquivos são compartilhados, não copiados |
 | `GET /analises/{id}/eventos` | Página com filtros: severidade, categoria, regra, processo, período, texto, só não reconhecidos. `pagina` a partir de 0 e `tamanho` de 1 a 200 |
 | `GET /analises/{id}/eventos/{eventoId}` | Detalhe com todas as linhas do grupo |
+| `GET /analises/{id}/eventos/{eventoId}/vizinhos` | Eventos próximos com o mesmo host, processo e PID, para escolher as linhas de um grupo |
 | `GET /analises/{id}/nao-reconhecidos` | Página de mensagens não reconhecidas, agrupadas por processo e com os números trocados por `#`, da mais frequente para a menos. Cada grupo aponta para um evento de exemplo |
 | `GET /analises/{id}/linhas` | Linhas originais dos primeiros eventos, para testar regras: até 500, lidas do arquivo enviado. Filtros `texto` e `naoReconhecidos` |
 | `GET /analises/{id}/comparacao?com={outra}` | Não reconhecidos que saíram e entraram em relação a outra análise. Um evento é o mesmo se começa na mesma linha. Responde 422 se os arquivos não forem os mesmos |
@@ -42,7 +43,9 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Endereço do LM Studio e modelo, na tabela `configuracao`. Gravar não testa a conexão |
 | `GET /assistente/modelos` | Modelos do endereço gravado; é o teste de conexão. Responde 502 sem conexão e 504 se demorar, com o que fazer em `detail` |
 | `POST /assistente/explicar` | Função 1. Recebe `analiseId` e de 1 a 40 `eventos`. Responde 409 sem modelo escolhido, 502 e 504 como acima |
-| `POST /assistente/sugerir-regra` | Função 2 |
+| `POST /assistente/sugestoes` | Função 2, em segundo plano. Recebe `analiseId`, `eventos` e, para um grupo novo, `primeira`. Responde 202 com o `id`; 409 se já houver uma em andamento ou sem modelo escolhido |
+| `GET /assistente/sugestoes/{id}` | `EM_ANDAMENTO`, `PRONTA` ou `FALHOU`, a tentativa atual e, no fim, a regra. Fica em memória por 1 hora |
+| `DELETE /assistente/sugestoes/{id}` | Cancela, fechando a conexão com o LM Studio, ou descarta |
 
 Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver validação. Campo desconhecido ou repetido no pedido é erro. As consultas de resultado respondem 409 enquanto a análise não estiver `CONCLUIDA`.
 
