@@ -37,6 +37,10 @@ public class ErroApi extends RuntimeException {
         return new ErroApi(400, "As regras têm erros", null, problemas);
     }
 
+    public static ErroApi naoAutorizado(String mensagem) {
+        return new ErroApi(401, mensagem, null, List.of());
+    }
+
     public static ErroApi naoEncontrado(String mensagem) {
         return new ErroApi(404, mensagem, null, List.of());
     }

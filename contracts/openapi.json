@@ -9,6 +9,9 @@
   }, {
     "name" : "Logs das máquinas"
   }, {
+    "name" : "Recepção",
+    "description" : "Usada pelo enviador, com Authorization: Bearer e a chave do log"
+  }, {
     "name" : "Regras"
   }, {
     "name" : "Resultados"
@@ -700,6 +703,56 @@
         },
         "required" : [ "caminho", "criadoEm", "id", "maquina", "nome", "tipo" ]
       },
+      "Marcador" : {
+        "type" : "object",
+        "required" : [ "arquivo", "posicao", "dataUltimaLinha" ],
+        "properties" : {
+          "arquivo" : {
+            "type" : "string",
+            "pattern" : "[0-9a-f]{64}"
+          },
+          "posicao" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "dataUltimaLinha" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string"
+          }
+        }
+      },
+      "MarcadorAtual" : {
+        "type" : "object",
+        "properties" : {
+          "marcador" : {
+            "$ref" : "#/components/schemas/Marcador"
+          }
+        },
+        "required" : [ ]
+      },
+      "MarcadorDiferente" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "marcador" : {
+            "$ref" : "#/components/schemas/Marcador"
+          }
+        },
+        "required" : [ "detail", "status", "title", "type" ]
+      },
       "MensagemAgrupada" : {
         "type" : "object",
         "properties" : {
@@ -821,6 +874,35 @@
           }
         },
         "required" : [ "itens", "pagina", "tamanho", "total" ]
+      },
+      "Pagina1" : {
+        "type" : "object",
+        "properties" : {
+          "marcadorAnterior" : {
+            "$ref" : "#/components/schemas/Marcador"
+          },
+          "dataReferencia" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "arquivo" : {
+            "type" : "string",
+            "pattern" : "[0-9a-f]{64}"
+          },
+          "posicao" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 1
+          },
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 1000,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "arquivo", "posicao", "linhas" ]
       },
       "PaginaDeMensagens" : {
         "type" : "object",
@@ -2587,6 +2669,97 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/recepcao/marcador" : {
+      "get" : {
+        "summary" : "Diz até onde o envio de um log chegou",
+        "operationId" : "consultarMarcador",
+        "tags" : [ "Recepção" ],
+        "responses" : {
+          "401" : {
+            "description" : "Chave ausente, errada ou trocada",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "O marcador, se o log já recebeu algo",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarcadorAtual"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recepcao/paginas" : {
+      "post" : {
+        "summary" : "Grava de 1 a 1.000 linhas de um log: ou todas, ou nenhuma",
+        "operationId" : "receberPagina",
+        "tags" : [ "Recepção" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Pagina1"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "401" : {
+            "description" : "Chave ausente, errada ou trocada",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Gravada. Traz o novo marcador",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarcadorAtual"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "O marcador anterior não é o gravado. Traz o atual",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarcadorDiferente"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "Página com mais de 8 MB ou linha com mais de 1 MB",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
           }
         }
       }

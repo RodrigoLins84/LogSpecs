@@ -6,6 +6,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Chave que identifica um log no envio: 256 bits aleatórios. Com tantos bits, um SHA-256 sem sal já impede descobrir
@@ -14,6 +16,9 @@ import java.util.HexFormat;
 final class ChaveDeEnvio {
 
     private static final SecureRandom ALEATORIO = new SecureRandom();
+
+    /** 32 bytes em base64url. */
+    private static final Pattern FORMATO = Pattern.compile("[A-Za-z0-9_-]{43}");
 
     private final String valor;
 
@@ -25,6 +30,11 @@ final class ChaveDeEnvio {
         byte[] bytes = new byte[32];
         ALEATORIO.nextBytes(bytes);
         return new ChaveDeEnvio(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
+    }
+
+    /** @return vazio se o texto não tiver a forma de uma chave */
+    static Optional<ChaveDeEnvio> ler(String texto) {
+        return FORMATO.matcher(texto).matches() ? Optional.of(new ChaveDeEnvio(texto)) : Optional.empty();
     }
 
     /** Só para a resposta a quem criou ou trocou a chave. */
