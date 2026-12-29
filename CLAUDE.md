@@ -20,6 +20,7 @@ Sistema que lê arquivos syslog do Linux enviados pelo usuário, aplica regras e
 - `npm test` e `npm run lint`, em `src/main/webui`: testes e lint da interface
 - `npm run e2e`, em `src/main/webui`: testes no navegador, com o jar de `./mvnw package` e um banco temporário. Na primeira vez: `npx playwright install chromium-headless-shell`
 - `./mvnw package`: gera o aplicativo com a interface dentro
+- `../mvnw verify`, em `enviador/`: testes do enviador contra o jar do servidor. Antes, `./mvnw package` na raiz
 
 ## Estrutura do código
 
@@ -29,6 +30,7 @@ Sistema que lê arquivos syslog do Linux enviados pelo usuário, aplica regras e
 - `continuo/`: tipos de log e logs das máquinas (`docs/09-log-continuo.md`)
 - `assistente/`: conversa com o LM Studio
 - `relatorio/`: relatório compacto e descritivo
+- `enviador/`: programa das máquinas remotas, em projeto Maven próprio. **Java 11**, só com `jackson-core`. `Datador` copia a leitura de datas do motor: mudou lá, mude nele
 - `src/main/webui`: Angular, com uma pasta por tela em `app/telas`
 
 ## Regras que não podem ser quebradas

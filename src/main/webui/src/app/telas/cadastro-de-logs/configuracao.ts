@@ -26,6 +26,7 @@ export function comando(log: Log): string {
   return `java -Xmx64m -jar /opt/logspec/enviador.jar ${arquivoDeConfiguracao(log)}`;
 }
 
+/** Sem o resumo, o cron só manda e-mail quando há um aviso ou um erro. */
 export function linhaDoCron(log: Log): string {
-  return `*/5 * * * * ${comando(log)}`;
+  return `*/5 * * * * ${comando(log)} > /dev/null`;
 }

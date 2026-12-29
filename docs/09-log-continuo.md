@@ -1,6 +1,6 @@
 # 9. Log contínuo por máquina
 
-**Situação:** cadastro de tipos e logs (sprint 12) e recepção (sprint 13) prontos; o resto é proposta, para os sprints 14 a 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P1 e P2 (D75), P3 (D69), P4 (D70) e P8 (D71 e D76).
+**Situação:** cadastro de tipos e logs (sprint 12), recepção (sprint 13) e enviador (sprint 14) prontos; o resto é proposta, para os sprints 15 e 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P1 e P2 (D75), P3 (D69), P4 (D70), P8 (D71 e D76) e P9 a P12 (D80 a D83).
 
 ## O que muda
 
@@ -53,12 +53,15 @@ Por isso o marcador tem três partes:
 
 **Nem perda nem repetição.** O servidor guarda o marcador na mesma transação das linhas. Cada página traz o `marcadorAnterior` e o novo. Se o anterior não for o que o servidor tem, a resposta é 409 com o marcador certo, e o enviador continua dali. Isso cobre a resposta perdida, o arquivo de estado apagado e o banco restaurado de uma cópia antiga.
 
-**Rotação (`logrotate`).** Se o arquivo atual não é mais o do marcador, o enviador procura o antigo ao lado (`syslog.1`, `syslog-20261229`, `syslog.2.gz`), termina de enviá-lo, segue pelos mais novos em ordem e só então começa o atual. Se não o achar, usa `dataUltimaLinha`: pula o que for anterior e avisa que pode haver um buraco.
+**Rotação (`logrotate`).** Se o arquivo atual não é mais o do marcador, o enviador procura o antigo ao lado (`syslog.1`, `syslog-20261229`, `syslog.2.gz`), termina de enviá-lo, segue pelos mais novos em ordem e só então começa o atual. Se não o achar, usa `dataUltimaLinha`: recomeça na primeira linha com essa data ou posterior e avisa que pode haver um buraco (D85).
+
+O antigo só é dado como terminado quando um mais novo já tem uma linha completa (D84): logo depois da rotação, o programa que grava o log ainda escreve nele. Pelo mesmo motivo, só então vai uma última linha sem `\n`.
 
 **Primeiro envio.** Sem marcador no servidor nem estado local, o enviador manda todo o histórico que ainda existe na máquina: todos os arquivos rotacionados, também em `.gz`, do mais antigo para o mais novo, e por fim o atual.
 
 - A ordem vem do número ou da data no nome (`syslog.4.gz`, `syslog.3.gz`… `syslog.1`, `syslog`), e não da data de modificação, que uma cópia pode mudar.
-- Dois arquivos com a mesma primeira linha são o mesmo log, com e sem compressão: só um é enviado.
+- Dois arquivos com a mesma primeira linha são o mesmo log, com e sem compressão: só um é enviado, de preferência o sem compressão. Se os tamanhos não baterem, há um aviso.
+- Outros formatos, como `.xz`, ficam de fora, com aviso.
 - Um `.gz` corrompido é enviado até onde der para ler, com aviso, e o envio segue no próximo.
 - Pode levar várias execuções. Se for interrompido, recomeça do marcador, como qualquer envio.
 
@@ -115,7 +118,7 @@ Envia o que falta e termina. O mesmo comando serve no cron e na linha de comando
 
 ```
 java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties
-*/5 * * * * java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties
+*/5 * * * * java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties > /dev/null
 ```
 
 ```properties
@@ -131,7 +134,9 @@ estado=/var/lib/logspec/syslog_atanasio.estado
 3. Envia página a página. Depois de cada 200, grava o estado em um arquivo temporário e o renomeia, para uma queda de energia não o deixar pela metade.
 4. Para no fim do arquivo. Uma última linha ainda sem `\n` fica para a próxima execução.
 
-Sem conexão ou com erro 5xx, tenta mais 3 vezes, com espera crescente, e sai com código 1: o próximo cron recomeça do estado. Uma página também fecha antes das 1.000 linhas se chegar a 4 MB. O usuário do cron precisa poder ler o log (no Debian e no Armbian, grupo `adm`), e o arquivo com a chave deve ter permissão `600`.
+Sem conexão ou com erro 5xx, tenta mais 3 vezes, depois de 2, 8 e 32 segundos, e sai com código 1: o próximo cron recomeça do estado. Uma página também fecha antes das 1.000 linhas se o JSON chegar a 4 MB. Uma linha com mais de 1 MB, que o servidor recusaria, vai dividida em pedaços, com aviso (D83). O usuário do cron precisa poder ler o log (no Debian e no Armbian, grupo `adm`), e o arquivo com a chave deve ter permissão `600`.
+
+O resumo sai na saída padrão, e avisos e erros, na de erro. O arquivo de configuração é lido como UTF-8, e um campo desconhecido é erro. A trava é o arquivo `<estado>.trava`, que não deve ser apagado.
 
 ## Processamento
 

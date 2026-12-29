@@ -35,7 +35,9 @@ final class Relato {
     }
 
     void falhar(String motivo) {
-        resumir();
+        if (linhas > 0) {
+            resumir();
+        }
         erros.println("Erro: " + motivo);
     }
 

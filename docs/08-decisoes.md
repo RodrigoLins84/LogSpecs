@@ -81,6 +81,13 @@
 | D77 | O ano de cada linha recebida vem da linha anterior. `dataReferencia` só é obrigatória no primeiro envio e, depois, não pode contradizer o marcador | O servidor já sabe a data da última linha, e dois valores diferentes esconderiam um erro do enviador |
 | D78 | As linhas do log contínuo são gravadas como vieram, também as em branco | A contagem pode ser conferida com a do arquivo, e regras novas podem ser aplicadas ao original |
 | D79 | `evento_continuo` não copia as linhas nem o texto | `linha_log.evento_id` já leva a eles, e o log cresce sem limite |
+| D80 | Enviador em projeto separado, em `enviador/`, compilado com `release 11` (P9) | As máquinas usam Java 12, que roda esse jar. O 11 é o primeiro com o `HttpClient`, e o jar também serve em versões mais novas |
+| D81 | Só o `jackson-core` dentro do jar do enviador (P10) | Escreve e lê o pouco JSON que há, e o jar fica com 600 KB. Escrevê-lo à mão convida a erro com texto de log |
+| D82 | O primeiro envio inclui todos os arquivos rotacionados (P11) | Escolha do usuário: guardar o máximo de histórico disponível |
+| D83 | O enviador manda a linha inteira, sem interpretar (P12). Uma com mais de 1 MB vai dividida em pedaços, com aviso | Escolha do usuário: o servidor a recusaria para sempre. Depois de uma queda de energia, um bloco de zeros pode ficar colado à linha seguinte, e cortá-lo a perderia. A contagem no servidor fica maior que a do arquivo |
+| D84 | Um arquivo rotacionado só é dado como terminado quando um mais novo já tem uma linha completa | Logo depois da rotação, o programa que grava o log ainda escreve no arquivo antigo |
+| D85 | Sem o arquivo do marcador, o envio recomeça na primeira linha com data igual ou posterior a `dataUltimaLinha` | Repetir linhas do mesmo segundo é melhor que perdê-las |
+| D86 | Os testes de integração do enviador ficam em `enviador/` e rodam o jar contra o `quarkus-run.jar` | É o que roda de verdade, dos dois lados. Exige `./mvnw package` na raiz antes |
 
 ## Pontos de atenção
 

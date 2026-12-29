@@ -22,6 +22,6 @@ describe('configuração do enviador', () => {
     expect(comando(LOG)).toBe(
       'java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties',
     );
-    expect(linhaDoCron(LOG)).toBe(`*/5 * * * * ${comando(LOG)}`);
+    expect(linhaDoCron(LOG)).toBe(`*/5 * * * * ${comando(LOG)} > /dev/null`);
   });
 });

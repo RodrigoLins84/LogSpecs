@@ -45,7 +45,7 @@ java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json --dat
 
 ## Logs das máquinas (em construção)
 
-Já dá para cadastrar os logs que cada máquina vai enviar, e o servidor já os recebe. O programa que envia e o painel chegam nos próximos sprints.
+Já dá para cadastrar os logs que cada máquina vai enviar, e um programa em cada máquina os envia ao servidor. As linhas ficam no banco; as regras e o painel chegam nos próximos sprints.
 
 1. Em **Regras**, use **Novo conjunto** se o tipo de log precisar de regras próprias.
 2. Em **Tipos de log**, crie um tipo e escolha o conjunto.
@@ -57,7 +57,59 @@ Para receber logs de outras máquinas, o aplicativo precisa escutar na rede:
 QUARKUS_HTTP_HOST=0.0.0.0 java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Outras máquinas só alcançam a recepção, em `/api/recepcao/`, que exige a chave. As telas e o resto respondem 403 a elas: use-os no servidor, em `http://localhost:8080`, e não pelo IP da VPN. Libere a porta 8080 no firewall só para a interface da VPN, e não ponha um proxy reverso na mesma máquina, porque todo acesso pareceria local.
+Outras máquinas só alcançam a recepção, em `/api/recepcao/`, que exige a chave. As telas e o resto respondem 403 a elas: use-os no servidor, em `http://localhost:8080`, e não pelo IP da VPN. Libere a porta 8080 no firewall só para a interface da VPN, e não ponha um proxy reverso na mesma máquina, porque todo acesso pareceria local. Por exemplo, com o `ufw` e uma VPN na interface `wg0`:
+
+```bash
+sudo ufw allow in on wg0 to any port 8080 proto tcp
+```
+
+### Instalar o enviador em uma máquina
+
+É um jar só, que envia o que há de novo no log e termina. Precisa de Java 11 ou mais novo na máquina. No projeto, gere `enviador/target/enviador.jar` e copie-o para ela:
+
+```bash
+cd enviador && ../mvnw package
+```
+
+Na máquina, crie as pastas e um usuário que só lê os logs. No Debian e no Armbian, o grupo que pode lê-los é o `adm`:
+
+```bash
+sudo useradd --system --groups adm --shell /usr/sbin/nologin logspec
+sudo install -d /opt/logspec /etc/logspec
+sudo install -d -o logspec -m 700 /var/lib/logspec
+sudo install -m 644 enviador.jar /opt/logspec/
+```
+
+Crie o arquivo de configuração, legível só por esse usuário, e cole nele o conteúdo que a tela **Cadastro de logs** mostrou junto com a chave:
+
+```bash
+sudo install -o logspec -m 600 /dev/null /etc/logspec/syslog_atanasio.properties
+sudoedit /etc/logspec/syslog_atanasio.properties
+```
+
+Teste à mão. O primeiro envio manda também os arquivos rotacionados (`syslog.1`, `syslog.2.gz`…) e pode demorar. Se for interrompido, rode de novo:
+
+```bash
+sudo -u logspec java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties
+```
+
+Depois, agende com `sudo crontab -u logspec -e`:
+
+```
+*/5 * * * * java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties > /dev/null
+```
+
+O cron procura programas em poucas pastas: se `command -v java` não mostrar `/usr/bin/java`, use o caminho completo. Para outro log da mesma máquina, repita com outro cadastro, outra configuração e outra linha no cron.
+
+Para conferir a contagem, compare as linhas da máquina com as do banco, logo depois do primeiro envio:
+
+```bash
+sudo sh -c 'zcat -f /var/log/syslog /var/log/syslog.[0-9]* | wc -l'        # na máquina
+psql -h 127.0.0.1 -p 5433 -U logspec logspec -c "select l.maquina, l.nome, count(*)
+  from log_maquina l join linha_log on log_id = l.id group by l.id"         # no servidor; a senha é logspec
+```
+
+A máquina pode ter algumas a mais, que chegaram depois do envio. Quando o `logrotate` apagar os arquivos mais antigos, ela passa a ter menos.
 
 ## Assistente com o LM Studio
 
@@ -75,6 +127,7 @@ As respostas podem conter erros. Sem o LM Studio, o resto do sistema funciona no
 
 ```bash
 ./mvnw verify                # backend
+(cd enviador && ../mvnw verify)   # enviador, contra o jar do servidor; antes, rode ./mvnw package
 
 nvm use                      # Node 22, para os comandos npm
 cd src/main/webui
@@ -109,5 +162,6 @@ O projeto avança um sprint por vez, no Claude Code, com `/sprint N`. As regras 
 | `CLAUDE.md` | Regras do projeto, lidas pelo Claude Code em toda sessão |
 | `docs/` | Especificação do sistema |
 | `sprints/` | Tarefas e critérios de aceite de cada sprint |
+| `enviador/` | Programa que envia os logs das outras máquinas |
 | `contracts/` | Formatos que o código precisa respeitar (JSON Schema e SQL) |
 | `examples/` | Regras e logs de exemplo, com o resultado esperado |

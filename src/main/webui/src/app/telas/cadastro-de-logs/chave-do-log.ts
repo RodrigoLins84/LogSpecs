@@ -54,8 +54,8 @@ import { Copiavel } from './copiavel';
         <app-copiavel rotulo="Para enviar pela linha de comando" [texto]="comando()" />
         <app-copiavel rotulo="Para enviar a cada 5 minutos, no cron" [texto]="cron()" />
         <p class="discreto">
-          O enviador e a recepção ainda não existem nesta versão: guarde a configuração para quando
-          eles chegarem. O arquivo tem a chave, então dê a ele a permissão 600.
+          O arquivo tem a chave, então dê a ele a permissão 600. A instalação do enviador na máquina
+          está no README.md do projeto.
         </p>
         <p-button label="Já copiei a chave" icon="pi pi-check" (onClick)="fechar.emit()" />
       </div>

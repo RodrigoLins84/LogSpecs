@@ -220,6 +220,7 @@ class EnvioIT {
         assertEquals(1, saida.codigo());
         assertTrue(saida.texto().contains("Não consegui falar com"), saida.texto());
         assertFalse(saida.texto().contains(semServidor.log.chave()), saida.texto());
+        assertFalse(saida.texto().contains("Nada novo"), saida.texto());
     }
 
     @Test
