@@ -1,0 +1,57 @@
+<div class="topo">
+  <h1>Logs</h1>
+  <p-button
+    label="Atualizar"
+    icon="pi pi-refresh"
+    severity="secondary"
+    [outlined]="true"
+    [loading]="logs.isLoading()"
+    (onClick)="logs.reload()"
+  />
+</div>
+
+@if (logs.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="logs.reload()" />
+} @else if (!logs.hasValue()) {
+  <app-carregando />
+} @else if (linhas().length === 0) {
+  <p>
+    Nenhum log ainda. Cadastre um em <a routerLink="/cadastro-de-logs">Cadastro de logs</a> e
+    instale o enviador na máquina.
+  </p>
+} @else {
+  <p-table [value]="linhas()" dataKey="log.id">
+    <ng-template #header>
+      <tr>
+        <th scope="col">Nome</th>
+        <th scope="col">Máquina</th>
+        <th scope="col">Tipo</th>
+        <th scope="col">Período guardado</th>
+        <th scope="col">Último recebimento</th>
+        <th scope="col">Linhas</th>
+        <th scope="col">Situação das linhas</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-linha>
+      <tr>
+        <td>
+          <a [routerLink]="['/logs', linha.log.id]">{{ linha.log.nome }}</a>
+        </td>
+        <td>{{ linha.log.maquina }}</td>
+        <td>{{ linha.log.tipo.nome }}</td>
+        <td>{{ linha.periodo }}</td>
+        <td>{{ linha.recebido }}</td>
+        <td>{{ linha.total }}</td>
+        <td>
+          <span class="etiquetas">
+            @for (s of linha.situacoes; track s.valor) {
+              <app-situacao-da-linha [situacao]="s.valor" [quantidade]="s.quantidade" />
+            } @empty {
+              —
+            }
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+}

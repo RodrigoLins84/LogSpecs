@@ -21,6 +21,7 @@ describe('App', () => {
     expect(links.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
       ['Análises', '/analises'],
       ['Nova análise', '/analises/nova'],
+      ['Logs', '/logs'],
       ['Regras', '/regras'],
       ['Tipos de log', '/tipos-de-log'],
       ['Cadastro de logs', '/cadastro-de-logs'],
@@ -33,6 +34,7 @@ describe('App', () => {
     ['/analises', '/analises', 'Análises'],
     ['/analises/nova', '/analises/nova', 'Nova análise'],
     ['/analises/123', '/analises/123', 'Resultado'],
+    ['/logs', '/logs', 'Logs'],
     ['/regras', '/regras', 'Regras'],
     ['/tipos-de-log', '/tipos-de-log', 'Tipos de log'],
     ['/cadastro-de-logs', '/cadastro-de-logs', 'Cadastro de logs'],

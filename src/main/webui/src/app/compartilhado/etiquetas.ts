@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { Tag } from 'primeng/tag';
 
-import { Severidade, Situacao } from '../api/models';
+import { ContagemDeLinhas, Severidade, Situacao, SituacaoDaLinha } from '../api/models';
 import { numero } from './formatos';
 
 type Cor = 'danger' | 'warn' | 'info' | 'success' | 'secondary' | 'contrast';
@@ -54,4 +54,69 @@ export class EtiquetaSeveridade {
 export class EtiquetaSituacao {
   readonly situacao = input.required<Situacao>();
   protected readonly dados = computed(() => SITUACOES[this.situacao()]);
+}
+
+/** Legenda do log contínuo: sempre com cor, ícone e texto. */
+export const SITUACOES_DA_LINHA: readonly {
+  valor: SituacaoDaLinha;
+  nome: string;
+  curto: string;
+  cor: Cor;
+  icone: string;
+}[] = [
+  {
+    valor: 'NAO_PROCESSADA',
+    nome: 'Não processada',
+    curto: 'Não processada',
+    cor: 'secondary',
+    icone: 'pi pi-clock',
+  },
+  {
+    valor: 'PROCESSADA',
+    nome: 'Processada',
+    curto: 'Processada',
+    cor: 'success',
+    icone: 'pi pi-check',
+  },
+  {
+    valor: 'SEM_REGRA',
+    nome: 'Processada, sem regra compatível',
+    curto: 'Sem regra',
+    cor: 'warn',
+    icone: 'pi pi-question-circle',
+  },
+];
+
+/** Com `quantidade`, é um item da legenda, com o nome inteiro. Sem ela, é a marca de uma linha. */
+@Component({
+  selector: 'app-situacao-da-linha',
+  imports: [Tag],
+  template: `<p-tag [value]="texto()" [severity]="dados().cor" [icon]="dados().icone" />`,
+})
+export class EtiquetaSituacaoDaLinha {
+  readonly situacao = input.required<SituacaoDaLinha>();
+  readonly quantidade = input<number>();
+  protected readonly dados = computed(
+    () => SITUACOES_DA_LINHA.find((s) => s.valor === this.situacao()) ?? SITUACOES_DA_LINHA[0],
+  );
+  protected readonly texto = computed(() => {
+    const quantidade = this.quantidade();
+    return quantidade === undefined
+      ? this.dados().curto
+      : `${this.dados().nome}: ${numero(quantidade)}`;
+  });
+}
+
+export function quantidadeNaSituacao(
+  contagem: ContagemDeLinhas,
+  situacao: SituacaoDaLinha,
+): number {
+  switch (situacao) {
+    case 'NAO_PROCESSADA':
+      return contagem.naoProcessadas;
+    case 'PROCESSADA':
+      return contagem.processadas;
+    case 'SEM_REGRA':
+      return contagem.semRegra;
+  }
 }

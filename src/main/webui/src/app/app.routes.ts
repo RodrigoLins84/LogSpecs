@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./telas/resultado/resultado').then((m) => m.Resultado),
   },
   {
+    path: 'logs',
+    title: 'Logs · logspec',
+    loadComponent: () => import('./telas/logs/logs').then((m) => m.Logs),
+  },
+  {
     path: 'regras',
     title: 'Regras · logspec',
     loadComponent: () => import('./telas/regras/regras').then((m) => m.Regras),

@@ -6,10 +6,11 @@ const INTERVALO = 1500;
 export function recarregarEnquanto(
   recurso: Resource<unknown> & { reload(): boolean },
   emAndamento: () => boolean,
+  intervalo = INTERVALO,
 ): void {
   effect((aoLimpar) => {
     if (!recurso.isLoading() && recurso.hasValue() && emAndamento()) {
-      const espera = setTimeout(() => recurso.reload(), INTERVALO);
+      const espera = setTimeout(() => recurso.reload(), intervalo);
       aoLimpar(() => clearTimeout(espera));
     }
   });

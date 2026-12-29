@@ -32,6 +32,7 @@ export class App {
       routerLinkActiveOptions: { exact: true },
     },
     { label: 'Nova análise', icon: 'pi pi-upload', routerLink: '/analises/nova' },
+    { label: 'Logs', icon: 'pi pi-database', routerLink: '/logs' },
     { label: 'Regras', icon: 'pi pi-objects-column', routerLink: '/regras' },
     { label: 'Tipos de log', icon: 'pi pi-tags', routerLink: '/tipos-de-log' },
     { label: 'Cadastro de logs', icon: 'pi pi-server', routerLink: '/cadastro-de-logs' },
