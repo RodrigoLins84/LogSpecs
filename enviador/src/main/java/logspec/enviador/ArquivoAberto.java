@@ -25,6 +25,7 @@ final class ArquivoAberto implements Closeable {
 
     private final FileChannel canal;
     private final boolean compactado;
+    private boolean estragado;
 
     private ArquivoAberto(FileChannel canal, boolean compactado) {
         this.canal = canal;
@@ -53,6 +54,31 @@ final class ArquivoAberto implements Closeable {
         return compactado;
     }
 
+    /** @return se a leitura da identidade parou em um erro do {@code .gz} */
+    boolean estragado() {
+        return estragado;
+    }
+
+    /** @return do conteúdo descompactado, até onde der para ler */
+    long tamanho() throws IOException {
+        if (!compactado) {
+            return canal.size();
+        }
+        long tamanho = 0;
+        try {
+            InputStream conteudo = doInicio();
+            byte[] bloco = new byte[BLOCO_COMPACTADO];
+            for (int lidos = conteudo.read(bloco); lidos > 0; lidos = conteudo.read(bloco)) {
+                tamanho += lidos;
+            }
+        } catch (IOException e) {
+            if (!ehEstrago(e)) {
+                throw e;
+            }
+        }
+        return tamanho;
+    }
+
     /**
      * @param encerrado se nada mais será escrito: uma primeira linha sem {@code \n} já está completa
      * @return SHA-256 da primeira linha, em hexadecimal, ou nulo se ela ainda não existir ou estiver pela metade
@@ -78,6 +104,7 @@ final class ArquivoAberto implements Closeable {
             if (!compactado || !ehEstrago(e)) {
                 throw e;
             }
+            estragado = true;
         }
         return encerrado && lidosAoTodo > 0 ? hexadecimal(resumo.digest()) : null;
     }

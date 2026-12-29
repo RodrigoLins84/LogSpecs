@@ -1,6 +1,8 @@
 package logspec.enviador;
 
 import java.io.PrintStream;
+import java.util.HashSet;
+import java.util.Set;
 
 /** O que o usuário lê: o resumo na saída padrão, e os avisos na de erro, que o cron pode mandar por e-mail. */
 final class Relato {
@@ -9,6 +11,7 @@ final class Relato {
     private final PrintStream erros;
     private long linhas;
     private long paginas;
+    private final Set<String> avisos = new HashSet<>();
 
     Relato(PrintStream saida, PrintStream erros) {
         this.saida = saida;
@@ -24,8 +27,11 @@ final class Relato {
         }
     }
 
+    /** O mesmo aviso só aparece uma vez por execução. */
     void avisar(String aviso) {
-        erros.println("Aviso: " + aviso);
+        if (avisos.add(aviso)) {
+            erros.println("Aviso: " + aviso);
+        }
     }
 
     void falhar(String motivo) {
