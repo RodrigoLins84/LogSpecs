@@ -23,9 +23,11 @@ import org.jboss.resteasy.reactive.ResponseStatus;
 public class LogsRecurso {
 
     private final LogsDeMaquina logs;
+    private final Reprocessamento reprocessamento;
 
-    LogsRecurso(LogsDeMaquina logs) {
+    LogsRecurso(LogsDeMaquina logs, Reprocessamento reprocessamento) {
         this.logs = logs;
+        this.reprocessamento = reprocessamento;
     }
 
     @GET
@@ -77,5 +79,18 @@ public class LogsRecurso {
     @Operation(operationId = "trocarChaveDoLog", summary = "Troca a chave de envio. A antiga deixa de valer na hora")
     public LogsDeMaquina.LogComChave trocarChave(@PathParam("id") UUID id) {
         return logs.trocarChave(id);
+    }
+
+    @POST
+    @Path("/{id}/reprocessamento")
+    @ResponseStatus(202)
+    @APIResponse(responseCode = "202", description = "O período alargado e quantas linhas voltaram para a fila",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = Reprocessamento.PeriodoReprocessado.class)))
+    @Operation(operationId = "reprocessarPeriodo",
+            summary = "Apaga os eventos de um período e aplica de novo as regras, na versão mais nova")
+    public Reprocessamento.PeriodoReprocessado reprocessar(@PathParam("id") UUID id,
+            Reprocessamento.PeriodoPedido pedido) {
+        return reprocessamento.reprocessar(id, pedido);
     }
 }

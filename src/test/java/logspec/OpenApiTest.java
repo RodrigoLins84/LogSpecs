@@ -69,6 +69,7 @@ class OpenApiTest {
                 "PUT /api/logs/{id}",
                 "DELETE /api/logs/{id}",
                 "POST /api/logs/{id}/chave",
+                "POST /api/logs/{id}/reprocessamento",
                 "POST /api/recepcao/paginas",
                 "GET /api/recepcao/marcador",
                 "GET /api/tipos-de-log",

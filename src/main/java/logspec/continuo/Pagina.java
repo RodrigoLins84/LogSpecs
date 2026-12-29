@@ -28,8 +28,6 @@ public record Pagina(
 
     private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
     private static final int MAXIMO_BYTES_POR_CARACTERE = 3;
-    private static final int ANO_MINIMO = 1970;
-    private static final int ANO_MAXIMO = 9999;
 
     /** O que dá para conferir sem o banco. */
     void conferir() {
@@ -40,9 +38,8 @@ public record Pagina(
                 throw ErroApi.campoInvalido("marcadorAnterior.dataUltimaLinha", "Informe a data da última linha");
             }
         }
-        if (dataReferencia != null
-                && (dataReferencia.getYear() < ANO_MINIMO || dataReferencia.getYear() > ANO_MAXIMO)) {
-            throw ErroApi.campoInvalido("dataReferencia", "O ano precisa estar entre 1970 e 9999");
+        if (dataReferencia != null) {
+            Campos.ano("dataReferencia", dataReferencia);
         }
         conferirArquivo("arquivo", arquivo);
         conferirPosicao("posicao", posicao, 1);

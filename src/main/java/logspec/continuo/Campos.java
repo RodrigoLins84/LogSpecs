@@ -1,5 +1,6 @@
 package logspec.continuo;
 
+import java.time.LocalDateTime;
 import logspec.erros.ErroApi;
 
 /** Conferência dos textos de um cadastro. O erro diz qual é o campo. */
@@ -31,5 +32,12 @@ final class Campos {
             throw ErroApi.campoInvalido(campo, "Há um caractere de controle, que não é aceito");
         }
         return texto;
+    }
+
+    /** O PostgreSQL não guarda todos os anos que o Java lê. */
+    static void ano(String campo, LocalDateTime data) {
+        if (data.getYear() < 1970 || data.getYear() > 9999) {
+            throw ErroApi.campoInvalido(campo, "O ano precisa estar entre 1970 e 9999");
+        }
     }
 }

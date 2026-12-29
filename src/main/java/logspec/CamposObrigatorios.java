@@ -30,6 +30,7 @@ public class CamposObrigatorios implements OASFilter {
             Map.entry("MarcadorAtual", Set.of("marcador")),
             Map.entry("MarcadorDiferente", Set.of("marcador")),
             Map.entry("NaoReconhecido", Set.of("arquivo")),
+            Map.entry("PeriodoReprocessado", Set.of("de", "ate")),
             Map.entry("ProblemaHttp", Set.of("detail", "campo", "erros")),
             Map.entry("RegraSugerida", Set.of("agrupamento")),
             Map.entry("RelatorioCompacto", Set.of("periodo", "cortados")),

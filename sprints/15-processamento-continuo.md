@@ -13,7 +13,7 @@
 - [x] 15.2 Processador em segundo plano: eventos e situação das linhas na mesma transação
 - [x] 15.3 Fechamento dos grupos depois de 10 minutos sem páginas
 - [x] 15.4 Retomada ao iniciar o aplicativo
-- [ ] 15.5 Reprocessar período, pela API
+- [x] 15.5 Reprocessar período, pela API
 
 ## Critérios de aceite
 

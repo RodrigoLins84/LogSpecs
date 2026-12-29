@@ -1018,6 +1018,36 @@
         },
         "required" : [ "ate", "de" ]
       },
+      "PeriodoPedido" : {
+        "type" : "object",
+        "required" : [ "de", "ate" ],
+        "properties" : {
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string"
+          }
+        }
+      },
+      "PeriodoReprocessado" : {
+        "type" : "object",
+        "properties" : {
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "linhas" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "linhas" ]
+      },
       "ProblemaDeRegra" : {
         "type" : "object",
         "properties" : {
@@ -2669,6 +2699,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/logs/{id}/reprocessamento" : {
+      "post" : {
+        "summary" : "Apaga os eventos de um período e aplica de novo as regras, na versão mais nova",
+        "operationId" : "reprocessarPeriodo",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PeriodoPedido"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "O período alargado e quantas linhas voltaram para a fila",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeriodoReprocessado"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
           }
         }
       }
