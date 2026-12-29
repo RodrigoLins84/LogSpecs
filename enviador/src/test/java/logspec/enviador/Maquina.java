@@ -24,7 +24,11 @@ final class Maquina {
     private final Path configuracao;
 
     Maquina(Path pasta) throws Exception {
-        servidor = Servidor.iniciado();
+        this(pasta, Servidor.iniciado());
+    }
+
+    Maquina(Path pasta, Servidor servidor) throws Exception {
+        this.servidor = servidor;
         log = servidor.criarLog();
         Path raiz = Files.createTempDirectory(pasta, "maquina");
         syslog = Files.createDirectory(raiz.resolve("log")).resolve("syslog");
@@ -64,7 +68,11 @@ final class Maquina {
 
     /** @return o que o enviador escreveu */
     String enviar() throws IOException {
-        Enviador.Saida saida = Enviador.esperar(iniciar(servidor.endereco()));
+        return enviar(servidor);
+    }
+
+    String enviar(Servidor destino) throws IOException {
+        Enviador.Saida saida = Enviador.esperar(iniciar(destino.endereco()));
         assertEquals(0, saida.codigo(), saida.texto());
         return saida.texto();
     }
