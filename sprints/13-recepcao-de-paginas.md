@@ -10,7 +10,7 @@
 ## Tarefas
 
 - [x] 13.1 Migração com `evento_continuo` e `linha_log`
-- [ ] 13.2 No motor, datar linhas a partir de uma data de referência anterior a elas
+- [x] 13.2 No motor, datar linhas a partir de uma data de referência anterior a elas
 - [ ] 13.3 `POST /recepcao/paginas`: linhas e marcador em uma transação, com trava por log
 - [ ] 13.4 `GET /recepcao/marcador`
 - [ ] 13.5 Autenticação pela chave e filtro que só abre `/api/recepcao/` para outras máquinas

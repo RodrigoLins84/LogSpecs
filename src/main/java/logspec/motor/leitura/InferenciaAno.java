@@ -1,6 +1,7 @@
 package logspec.motor.leitura;
 
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.MonthDay;
 import java.time.Year;
 import java.util.HashSet;
@@ -16,6 +17,8 @@ final class InferenciaAno {
     private static final MonthDay DIA_BISSEXTO = MonthDay.of(2, 29);
     /** Maior distância entre dois anos bissextos seguidos (1896 a 1904). */
     private static final int MAX_ANOS_ATE_BISSEXTO = 8;
+
+    private static final int MESES_DE_UMA_VIRADA = 6;
 
     private final Set<Integer> viradasComDiaBissexto = new HashSet<>();
     private ContadorViradas contador = new ContadorViradas();
@@ -47,6 +50,12 @@ final class InferenciaAno {
         return dia.isValidYear(ano) ? Optional.of(dia.atYear(ano)) : Optional.empty();
     }
 
+    /** @return 1 se passar de um mês ao outro for virada de ano, -1 se for volta ao ano anterior, ou 0 */
+    static int virada(Month anterior, Month atual) {
+        int queda = anterior.getValue() - atual.getValue();
+        return queda > MESES_DE_UMA_VIRADA ? 1 : queda < -MESES_DE_UMA_VIRADA ? -1 : 0;
+    }
+
     private int comDiasBissextosValidos(int maiorAnoInicial) {
         for (int ano = maiorAnoInicial; ano >= maiorAnoInicial - MAX_ANOS_ATE_BISSEXTO; ano--) {
             int candidato = ano;
@@ -59,19 +68,12 @@ final class InferenciaAno {
 
     private static final class ContadorViradas {
 
-        private static final int MESES_DE_UMA_VIRADA = 6;
-
         private MonthDay anterior;
         private int viradas;
 
         int avancar(MonthDay dia) {
             if (anterior != null) {
-                int queda = anterior.getMonthValue() - dia.getMonthValue();
-                if (queda > MESES_DE_UMA_VIRADA) {
-                    viradas++;
-                } else if (queda < -MESES_DE_UMA_VIRADA) {
-                    viradas--;
-                }
+                viradas += virada(anterior.getMonth(), dia.getMonth());
             }
             anterior = dia;
             return viradas;
