@@ -25,7 +25,8 @@ public final class Agrupador {
     private final Consumer<Evento> saida;
     private final Deque<EventoAberto> fila = new ArrayDeque<>();
     private final Map<Origem, EventoAberto> abertos = new HashMap<>();
-    private final Map<String, LocalDateTime> ultimoHorario = new HashMap<>();
+    private String ultimoHost;
+    private LocalDateTime ultimoHorario;
 
     public Agrupador(ConjuntoRegrasCompilado regras, Consumer<Evento> saida) {
         this.regras = regras;
@@ -34,7 +35,7 @@ public final class Agrupador {
     }
 
     public void receber(Registro registro) {
-        fecharVencidos(registro);
+        fecharVencidos(registro.host(), registro.horario());
         CorpoReconhecido corpo = regras.cabecalhos().reconhecer(registro.processo(), registro.corpo());
         Origem origem = Origem.de(registro);
         EventoAberto aberto = abertos.get(origem);
@@ -56,13 +57,27 @@ public final class Agrupador {
         liberar();
     }
 
-    /** Só há o que conferir quando o relógio do host muda. */
-    private void fecharVencidos(Registro registro) {
-        if (registro.horario().equals(ultimoHorario.put(registro.host(), registro.horario()))) {
+    /**
+     * Uma linha de um evento já entregue: não abre nem aumenta nenhum evento, mas o horário dela pode fechar os que
+     * estão abertos.
+     */
+    public void passarTempo(String host, LocalDateTime horario) {
+        fecharVencidos(host, horario);
+        liberar();
+    }
+
+    /**
+     * Só não há o que conferir quando a linha anterior é do mesmo host e do mesmo horário. Depois de uma linha de outro
+     * host é preciso conferir sempre: um evento novo ainda não viu o relógio deste.
+     */
+    private void fecharVencidos(String host, LocalDateTime horario) {
+        if (horario.equals(ultimoHorario) && host.equals(ultimoHost)) {
             return;
         }
+        ultimoHost = host;
+        ultimoHorario = horario;
         abertos.values().removeIf(evento -> {
-            evento.fecharSeVenceu(registro);
+            evento.fecharSeVenceu(host, horario);
             return !evento.aberto();
         });
     }

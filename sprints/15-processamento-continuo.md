@@ -9,7 +9,7 @@
 
 ## Tarefas
 
-- [ ] 15.1 Entrada do motor que recebe linhas já datadas e devolve só os eventos fechados
+- [x] 15.1 Entrada do motor que recebe linhas já datadas e devolve só os eventos fechados
 - [ ] 15.2 Processador em segundo plano: eventos e situação das linhas na mesma transação
 - [ ] 15.3 Fechamento dos grupos depois de 10 minutos sem páginas
 - [ ] 15.4 Retomada ao iniciar o aplicativo

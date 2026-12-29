@@ -229,6 +229,15 @@ class AgrupadorTest {
         assertEquals(List.of(0, 0, 3), liberados);
     }
 
+    /** A linha 3 repete o horário da 1, mas é a primeira do outro host depois que o grupo começou. */
+    @Test
+    void oRelogioDoOutroHostContaDesdeAPrimeiraLinhaDepoisDoGrupo() throws IOException {
+        agrupar("Sep  7 21:30:00 outro CRON[1]: a", em(0, OOPS), "Sep  7 21:30:00 outro CRON[1]: b",
+                "Sep  7 21:30:03 outro CRON[1]: c");
+
+        assertEquals(List.of(1, 1, 1, 4), liberados);
+    }
+
     @Test
     void logLongoNaoSeAcumula() throws IOException {
         String[] linhas = new String[3000];

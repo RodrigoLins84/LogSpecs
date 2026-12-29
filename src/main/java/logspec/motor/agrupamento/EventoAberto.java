@@ -70,13 +70,13 @@ final class EventoAberto {
      * Fecha o evento se, pela linha dada, de qualquer origem, já passou o intervalo máximo. Cada host é medido pelo
      * próprio relógio, para que a diferença entre os relógios de dois hosts não parta um grupo.
      */
-    void fecharSeVenceu(Registro linha) {
-        LocalDateTime desde = linha.host().equals(registro.host())
+    void fecharSeVenceu(String host, LocalDateTime horario) {
+        LocalDateTime desde = host.equals(registro.host())
                 ? ultimoHorario
-                : outrosHosts.computeIfAbsent(linha.host(), host -> linha.horario());
+                : outrosHosts.computeIfAbsent(host, h -> horario);
         boolean venceu = inicioFim()
-                ? grupo.separa(desde, linha.horario())
-                : candidatos.stream().allMatch(c -> c.separa(desde, linha.horario()));
+                ? grupo.separa(desde, horario)
+                : candidatos.stream().allMatch(c -> c.separa(desde, horario));
         if (venceu) {
             fechar(Fechamento.INTERVALO);
         }
