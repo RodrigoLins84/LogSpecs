@@ -13,6 +13,14 @@
         />
       }
       <p-button
+        label="Novo conjunto"
+        icon="pi pi-plus"
+        severity="secondary"
+        [text]="true"
+        [disabled]="e.mudou()"
+        (onClick)="criandoConjunto.set(true)"
+      />
+      <p-button
         [label]="'Versão ' + e.numero()"
         icon="pi pi-history"
         severity="secondary"
@@ -237,6 +245,13 @@
     [aberta]="visivel()!.numero()"
     (abrir)="abrirVersao($event)"
     (fechar)="historico.set(false)"
+  />
+}
+@if (criandoConjunto() && conjuntos.hasValue()) {
+  <app-novo-conjunto
+    [conjuntos]="conjuntos.value()"
+    (criado)="abrirConjunto($event)"
+    (fechar)="criandoConjunto.set(false)"
   />
 }
 <p-confirmdialog />

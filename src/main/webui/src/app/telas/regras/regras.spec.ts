@@ -213,6 +213,87 @@ describe('Regras', () => {
     expect(await saida).toBe(true);
   });
 
+  describe('novo conjunto', () => {
+    async function preencher(nome: string, origem?: string): Promise<void> {
+      await clicar('Novo conjunto');
+      const campo = document.querySelector<HTMLInputElement>('#nome-do-conjunto');
+      if (campo) {
+        campo.value = nome;
+        campo.dispatchEvent(new Event('input'));
+      }
+      await atualizar();
+      if (origem) {
+        document.querySelector<HTMLElement>('app-novo-conjunto p-select')?.click();
+        await atualizar();
+        [...document.querySelectorAll<HTMLElement>('[role=option]')]
+          .find((o) => o.textContent?.trim() === origem)
+          ?.click();
+        await atualizar();
+      }
+      await clicar('Criar');
+    }
+
+    async function abrirCriado(regras: ConjuntoRegras): Promise<void> {
+      await responder('/api/conjuntos/n/versoes', [{ ...resumo(1), id: 'n1' }]);
+      await responder('/api/conjuntos/n/versoes/1', { ...resumo(1), conjuntoId: 'n', regras });
+      await validar();
+    }
+
+    it('cria um vazio e já o abre', async () => {
+      await preencher(' Placas ');
+      const pedido = http.expectOne({ url: '/api/conjuntos', method: 'POST' });
+      const regras = { versao: '1.0' as const, nome: 'Placas', regras: [] };
+      expect(pedido.request.body).toEqual({ regras });
+      pedido.flush({ ...resumo(1), id: 'n1', conjuntoId: 'n', regras });
+      await atualizar();
+      await abrirCriado(regras);
+      expect(texto()).toContain('Conjunto Placas criado.');
+      expect(texto()).toContain('Versão 1');
+      expect(tela.debugElement.query(By.directive(EditorFalso))).toBeNull();
+    });
+
+    it('copia a última versão salva de outro, só com o nome trocado', async () => {
+      await preencher('Cópia', 'Cópia de pi');
+      await responder('/api/conjuntos/c/versoes', [resumo(4)]);
+      const layout = { regras: { a: { x: 1, y: 2 } } };
+      await responder('/api/conjuntos/c/versoes/4', {
+        ...resumo(4),
+        conjuntoId: 'c',
+        regras: REGRAS,
+        layout,
+      });
+      const pedido = http.expectOne({ url: '/api/conjuntos', method: 'POST' });
+      const regras = { ...REGRAS, nome: 'Cópia' };
+      expect(pedido.request.body).toEqual({
+        regras,
+        layout,
+        comentario: 'Copiado de pi, versão 4',
+      });
+      pedido.flush({ ...resumo(1), id: 'n1', conjuntoId: 'n', regras });
+      await atualizar();
+      await abrirCriado(regras);
+      expect(editor().conjunto().nome).toBe('Cópia');
+    });
+
+    it('mostra o nome repetido na própria janela', async () => {
+      await preencher('pi');
+      http
+        .expectOne({ url: '/api/conjuntos', method: 'POST' })
+        .flush({ detail: 'Já existe um conjunto' }, { status: 409, statusText: 'x' });
+      await atualizar();
+      expect(texto()).toContain('Versão 2');
+      expect(document.querySelector('app-novo-conjunto, [role=dialog]')?.textContent).toContain(
+        'Já existe um conjunto',
+      );
+    });
+
+    it('espera salvar ou descartar as mudanças', async () => {
+      await alterar({ prioridade: 'alta' });
+      await validar();
+      expect(botao('Novo conjunto')?.disabled).toBe(true);
+    });
+  });
+
   it('explica quando não consegue validar', async () => {
     await alterar({ prioridade: 'alta' });
     await atualizar(450);

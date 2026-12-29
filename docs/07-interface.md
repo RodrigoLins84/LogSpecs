@@ -24,6 +24,7 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 - **Sugerir regra:** uma janela pergunta se as mensagens são do mesmo tipo ou de um mesmo grupo. A espera mostra a tentativa e pode ser cancelada. A sugestão abre na tela Regras (`?sugestao=`), sem salvar, com as linhas no teste ao vivo e um aviso do que conferir.
 - **Reprocessar:** no Resultado, analisa os mesmos arquivos com outra versão das regras, por padrão a mais nova. A análise nova abre com a comparação dos não reconhecidos, que fica no endereço (`?comparar=`).
 - **Regras:** botão "Salvar" cria versão, com comentário opcional. Sair com mudanças não salvas pede confirmação. O histórico abre uma versão antiga só para leitura; "Usar esta versão" a traz para a edição.
+- **Novo conjunto:** na tela Regras, cria um conjunto vazio ou copiado da última versão salva de outro, e já o abre. Fica desabilitado enquanto houver mudanças por salvar.
 - **Chave de envio:** aparece ao cadastrar o log e ao trocar a chave, em uma janela que só fecha pelo botão. Traz o arquivo de configuração, o comando e a linha do cron. O endereço do servidor é digitado ali e não fica gravado.
 - **Cadastros:** o erro aparece no campo que a API recusou.
 

@@ -14,7 +14,7 @@
 - [x] 12.3 API de tipos: listar, criar, alterar e excluir
 - [x] 12.4 API de logs: listar, criar, alterar, excluir e trocar a chave
 - [x] 12.5 Telas Tipos de log e Cadastro de log, com a chave mostrada uma vez
-- [ ] 12.6 Criar um conjunto de regras pela interface, vazio ou copiado de outro. Hoje só a API cria (D49), e cada tipo precisa do seu
+- [x] 12.6 Criar um conjunto de regras pela interface, vazio ou copiado de outro. Hoje só a API cria (D49), e cada tipo precisa do seu
 
 ## Critérios de aceite
 

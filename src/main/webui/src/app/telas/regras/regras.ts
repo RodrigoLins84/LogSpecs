@@ -33,7 +33,7 @@ import {
   salvarVersao,
   validarRegras,
 } from '../../api/functions';
-import { RegraSugerida, Versao } from '../../api/models';
+import { Conjunto, RegraSugerida, Versao } from '../../api/models';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { instante } from '../../compartilhado/formatos';
@@ -44,6 +44,7 @@ import { EditorBlocos } from './editor-blocos';
 import { Historico } from './historico';
 import { Agrupamento, ConjuntoRegras, Heartbeat, Item, Regra, TipoItem, TIPOS } from './modelo';
 import { TEXTOS } from './modelos';
+import { NovoConjunto } from './novo-conjunto';
 import { ComSaida } from './saida';
 import { AssistenteHeartbeat, Medida } from './teste/assistente-heartbeat';
 import { PainelTeste } from './teste/painel-teste';
@@ -65,6 +66,7 @@ const ESPERA_PARA_VALIDAR = 400;
     InputText,
     Listbox,
     Message,
+    NovoConjunto,
     PainelTeste,
     Select,
     Splitter,
@@ -89,9 +91,13 @@ export class Regras implements ComSaida {
   protected readonly textos = TEXTOS;
 
   protected readonly conjuntos = rxResource({ stream: () => this.api.invoke(listarConjuntos) });
-  protected readonly conjuntoId = linkedSignal<string | undefined>(() =>
-    this.conjuntos.hasValue() ? this.conjuntos.value()[0]?.id : undefined,
-  );
+  /** Continua no escolhido quando a lista muda, como ao criar um conjunto. */
+  protected readonly conjuntoId = linkedSignal<readonly Conjunto[], string | undefined>({
+    source: () => (this.conjuntos.hasValue() ? this.conjuntos.value() : []),
+    computation: (lista, anterior) =>
+      lista.some((c) => c.id === anterior?.value) ? anterior?.value : lista[0]?.id,
+  });
+  protected readonly criandoConjunto = signal(false);
   /** A versão atual do conjunto. O número vem do servidor: outra janela pode ter salvado. */
   protected readonly versao = rxResource({
     params: () => this.conjuntoId(),
@@ -297,6 +303,15 @@ export class Regras implements ComSaida {
           this.aviso.set({ texto: mensagemDeErro(e), erro: true });
         },
       });
+  }
+
+  protected abrirConjunto(novo: Conjunto): void {
+    this.criandoConjunto.set(false);
+    this.conjuntos.update((lista) =>
+      [...(lista ?? []), novo].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    );
+    this.conjuntoId.set(novo.id);
+    this.aviso.set({ texto: `Conjunto ${novo.nome} criado.`, erro: false });
   }
 
   protected abrirVersao(numero: number): void {
