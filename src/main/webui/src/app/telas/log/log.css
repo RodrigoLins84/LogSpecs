@@ -1,0 +1,54 @@
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.campo label,
+.rotulo {
+  font-weight: 600;
+}
+
+.botoes,
+.legenda,
+.paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.legenda,
+.paginas {
+  margin-block: 0.75rem;
+}
+
+.erro {
+  margin: 0.25rem 0 0;
+  color: light-dark(var(--p-red-700), var(--p-red-300));
+}
+
+.junto {
+  white-space: nowrap;
+}
+
+/* A mesma cor da etiqueta, na borda da linha inteira. */
+.linha > td:first-child {
+  border-inline-start: 4px solid var(--p-surface-400);
+}
+
+.linha.PROCESSADA > td:first-child {
+  border-inline-start-color: var(--p-green-500);
+}
+
+.linha.SEM_REGRA > td:first-child {
+  border-inline-start-color: var(--p-orange-500);
+}

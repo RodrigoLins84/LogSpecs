@@ -1,0 +1,229 @@
+<div class="topo">
+  <h1>Log</h1>
+  @if (periodo(); as p) {
+    <span class="etiquetas">
+      <p-button
+        label="Atualizar"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="atualizar()"
+      />
+      <p-button
+        label="Reprocessar período"
+        icon="pi pi-replay"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="!legenda()?.total"
+        [loading]="reprocessando()"
+        (onClick)="reprocessar(p, legenda()?.total ?? 0)"
+      />
+    </span>
+  }
+</div>
+
+@if (log.error(); as erro) {
+  <app-erro [erro]="erro" (tentar)="log.reload()" />
+} @else if (!log.hasValue()) {
+  <app-carregando />
+} @else {
+  @let l = log.value();
+  <p class="discreto">
+    <strong>{{ l.log.nome }}</strong> · {{ l.log.maquina }} · {{ l.log.caminho }} ·
+    {{ l.log.tipo.nome }}
+  </p>
+  @if (!l.periodo) {
+    <p>
+      A máquina ainda não enviou nenhuma linha. Confira a instalação do enviador, no
+      <code>README.md</code>.
+    </p>
+  } @else {
+    <form class="filtros" (ngSubmit)="mostrar()" aria-label="Período e filtros">
+      <div class="campo">
+        <label for="de">Data inicial</label>
+        <input
+          pInputText
+          type="datetime-local"
+          step="1"
+          id="de"
+          name="de"
+          aria-describedby="erro-periodo"
+          [ngModel]="rascunho().de"
+          (ngModelChange)="mudar({ de: $event })"
+        />
+      </div>
+      <div class="campo">
+        <label for="ate">Data final</label>
+        <input
+          pInputText
+          type="datetime-local"
+          step="1"
+          id="ate"
+          name="ate"
+          aria-describedby="erro-periodo"
+          [ngModel]="rascunho().ate"
+          (ngModelChange)="mudar({ ate: $event })"
+        />
+      </div>
+      <div class="campo">
+        <span id="rotulo-situacao" class="rotulo">Situação</span>
+        <p-multiselect
+          name="situacao"
+          ariaLabelledBy="rotulo-situacao"
+          [options]="$any(opcoes)"
+          optionLabel="nome"
+          optionValue="valor"
+          placeholder="Todas"
+          [filter]="false"
+          [showToggleAll]="false"
+          [showHeader]="false"
+          [ngModel]="rascunho().situacoes"
+          (ngModelChange)="mudar({ situacoes: $event ?? [] })"
+        />
+      </div>
+      <div class="campo">
+        <label for="texto">Texto na linha</label>
+        <input
+          pInputText
+          id="texto"
+          name="texto"
+          [ngModel]="rascunho().texto"
+          (ngModelChange)="mudar({ texto: $event })"
+        />
+      </div>
+      <div class="botoes">
+        <p-button type="submit" label="Mostrar" icon="pi pi-search" />
+        <p-button
+          label="Limpar filtros"
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="!filtrando()"
+          (onClick)="limparFiltros()"
+        />
+      </div>
+    </form>
+    <p id="erro-periodo" class="erro" role="alert">{{ erroNoPeriodo() }}</p>
+
+    @if (aviso(); as a) {
+      <p-message [severity]="a.erro ? 'error' : 'success'" [text]="a.texto" />
+    }
+
+    <section aria-label="Legenda">
+      @if (contagem.error(); as erro) {
+        <app-erro [erro]="erro" (tentar)="contagem.reload()" />
+      } @else if (legenda(); as g) {
+        <div class="legenda">
+          @for (s of g.itens; track s.valor) {
+            <app-situacao-da-linha [situacao]="s.valor" [quantidade]="s.quantidade" />
+          }
+          <span>Total no período: {{ quantidade(g.total, 'linha', 'linhas') }}</span>
+        </div>
+      }
+    </section>
+
+    @if (janela(); as j) {
+      <nav class="paginas" aria-label="Páginas de 24 horas">
+        @if (j.total > 1) {
+          <p-button
+            label="24 horas anteriores"
+            icon="pi pi-chevron-left"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            [disabled]="j.numero === 1"
+            (onClick)="irPara(j.numero - 1)"
+          />
+          <p-button
+            label="24 horas seguintes"
+            icon="pi pi-chevron-right"
+            iconPos="right"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            [disabled]="j.numero === j.total"
+            (onClick)="irPara(j.numero + 1)"
+          />
+          <strong>Página {{ j.numero }} de {{ j.total }}</strong>
+        }
+        <span>{{ j.texto }}</span>
+        @if (visiveis(); as v) {
+          <span role="status" class="discreto">
+            {{ quantidade(v.total, 'linha', 'linhas')
+            }}{{ filtrando() ? ' com estes filtros' : '' }}
+          </span>
+        }
+      </nav>
+    }
+
+    @if (linhas.error(); as erro) {
+      <app-erro [erro]="erro" (tentar)="linhas.reload()" />
+    } @else if (visiveis()) {
+      @let v = visiveis()!;
+      @if (v.total > 0) {
+        <p-table
+          [value]="v.itens"
+          dataKey="numero"
+          size="small"
+          [lazy]="true"
+          [lazyLoadOnInit]="false"
+          [paginator]="v.total > 100"
+          [first]="posicao().primeiro"
+          [rows]="posicao().tamanho"
+          [rowsPerPageOptions]="[100, 200, 500]"
+          [totalRecords]="v.total"
+          [loading]="linhas.status() === 'loading'"
+          (onLazyLoad)="paginar($event)"
+        >
+          <ng-template #header>
+            <tr>
+              <th scope="col">Horário</th>
+              <th scope="col">Situação</th>
+              <th scope="col">Severidade</th>
+              <th scope="col">Linha</th>
+              <th scope="col"><span class="p-hidden-accessible">Ações</span></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-linha>
+            <tr [class]="'linha ' + linha.situacao">
+              <td class="junto">{{ horarioDoLog(linha.horario) }}</td>
+              <td class="junto"><app-situacao-da-linha [situacao]="linha.situacao" /></td>
+              <td>
+                @if (linha.severidade) {
+                  <app-severidade [severidade]="linha.severidade" />
+                }
+              </td>
+              <td class="log">
+                {{ linha.texto }}
+                @if (linha.cortada) {
+                  <span class="discreto">(continua: abra a linha para ver inteira)</span>
+                }
+              </td>
+              <td>
+                <p-button
+                  icon="pi pi-search-plus"
+                  size="small"
+                  [text]="true"
+                  [ariaLabel]="'Abrir a linha ' + linha.numero"
+                  (onClick)="detalhe().abrir(linha.numero)"
+                />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      } @else {
+        <p>
+          {{
+            filtrando()
+              ? 'Nenhuma linha destas horas tem estes filtros.'
+              : 'O log não tem linhas nestas horas.'
+          }}
+        </p>
+      }
+    } @else {
+      <app-carregando />
+    }
+  }
+}
+
+<app-detalhe-da-linha [logId]="id()" />
+<p-confirmdialog [style]="{ width: '32rem' }" />

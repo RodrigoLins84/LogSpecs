@@ -11,9 +11,9 @@
 
 - [x] 16.1 API: resumo dos logs, linhas por período e contagem por situação
 - [x] 16.2 Tela Logs, com os logs disponíveis
-- [ ] 16.3 Tela Log: data inicial e final, filtros de situação e texto, linhas sob demanda
-- [ ] 16.4 Legenda com cor, ícone, texto e contagem no período
-- [ ] 16.5 Detalhe do evento e botão Reprocessar período, com confirmação
+- [x] 16.3 Tela Log: data inicial e final, filtros de situação e texto, linhas sob demanda
+- [x] 16.4 Legenda com cor, ícone, texto e contagem no período
+- [x] 16.5 Detalhe do evento e botão Reprocessar período, com confirmação
 - [ ] 16.6 Medir o espaço em disco por milhão de linhas e propor um prazo de guarda
 - [ ] 16.7 Script de cópia de segurança do banco e dos arquivos, e de restauração (era a 11.4)
 

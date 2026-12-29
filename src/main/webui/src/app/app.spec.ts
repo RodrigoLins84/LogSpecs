@@ -35,6 +35,7 @@ describe('App', () => {
     ['/analises/nova', '/analises/nova', 'Nova análise'],
     ['/analises/123', '/analises/123', 'Resultado'],
     ['/logs', '/logs', 'Logs'],
+    ['/logs/123', '/logs/123', 'Log'],
     ['/regras', '/regras', 'Regras'],
     ['/tipos-de-log', '/tipos-de-log', 'Tipos de log'],
     ['/cadastro-de-logs', '/cadastro-de-logs', 'Cadastro de logs'],
