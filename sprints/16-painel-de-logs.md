@@ -19,13 +19,13 @@
 
 ## Critérios de aceite
 
-- [ ] As três situações aparecem na tela com a cor da legenda, e a soma das contagens é o total do período
-- [ ] O filtro inclui as linhas nos horários exatos do início e do fim
-- [ ] O período fica no endereço e sobrevive a recarregar a página
-- [ ] Com 5 milhões de linhas em um log, abrir um dia leva menos de 1 s
-- [ ] Restaurar a cópia de segurança em um banco vazio recupera regras, análises e logs, e o enviador continua sem perda nem repetição
-- [ ] Uma linha com HTML aparece como texto
-- [ ] A legenda é legível nos temas claro e escuro, e sem distinguir cores
+- [x] As três situações aparecem na tela com a cor da legenda, e a soma das contagens é o total do período
+- [x] O filtro inclui as linhas nos horários exatos do início e do fim
+- [x] O período fica no endereço e sobrevive a recarregar a página
+- [x] Com 5 milhões de linhas em um log, abrir um dia leva menos de 1 s
+- [x] Restaurar a cópia de segurança em um banco vazio recupera regras, análises e logs, e o enviador continua sem perda nem repetição
+- [x] Uma linha com HTML aparece como texto
+- [x] A legenda é legível nos temas claro e escuro, e sem distinguir cores
 
 ## Verificação
 
