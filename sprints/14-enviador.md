@@ -30,7 +30,7 @@ Os automáticos rodam o jar contra o servidor real, com banco de teste.
 - [x] Uma linha pela metade só é enviada depois de completa
 - [x] Duas execuções ao mesmo tempo: a segunda sai sem enviar
 - [x] Um arquivo de 200 MB é enviado com `-Xmx64m`
-- [ ] **Manual:** na máquina real, com Java 12 e pela VPN: primeiro envio completo e um dia no cron, com a contagem de linhas conferida; anotar em `PROGRESSO.md`
+- [ ] **Manual:** na máquina real, com Java 12 e pela VPN: primeiro envio completo e um dia no cron, com a contagem de linhas conferida; anotar em `PROGRESSO.md` (primeiro envio conferido em 29/12/2026; o dia no cron não foi verificado, e o usuário encerrou o sprint assim)
 
 ## Verificação
 
