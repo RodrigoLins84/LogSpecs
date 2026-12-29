@@ -17,12 +17,12 @@
 
 ## Critérios de aceite
 
-- [ ] 1.000 linhas são aceitas e 1.001 são recusadas, sem gravar nada
-- [ ] A mesma página enviada duas vezes, também ao mesmo tempo, é gravada uma vez; a outra recebe 409 com o marcador atual
-- [ ] `syslog-virada-de-ano.log`, em uma página ou uma linha por página, fica com duas linhas em 2026 e uma em 2027
-- [ ] `syslog-orangepi.log` em páginas de 1, 7 e 1.000 linhas resulta no mesmo conteúdo no banco
-- [ ] Vindo de outro endereço, tudo fora de `/api/recepcao/` responde 403
-- [ ] A chave de um log não grava em outro
+- [x] 1.000 linhas são aceitas e 1.001 são recusadas, sem gravar nada
+- [x] A mesma página enviada duas vezes, também ao mesmo tempo, é gravada uma vez; a outra recebe 409 com o marcador atual
+- [x] `syslog-virada-de-ano.log`, em uma página ou uma linha por página, fica com duas linhas em 2026 e uma em 2027
+- [x] `syslog-orangepi.log` em páginas de 1, 7 e 1.000 linhas resulta no mesmo conteúdo no banco
+- [x] Vindo de outro endereço, tudo fora de `/api/recepcao/` responde 403
+- [x] A chave de um log não grava em outro
 
 ## Verificação
 
