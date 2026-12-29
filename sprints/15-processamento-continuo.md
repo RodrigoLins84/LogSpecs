@@ -17,13 +17,13 @@
 
 ## Critérios de aceite
 
-- [ ] `syslog-orangepi.log`, em páginas de 1, 7, 100 e 1.000 linhas, dá os mesmos eventos que `Analisador.analisar` com o arquivo inteiro
-- [ ] O mesmo com cortes sorteados e o processamento rodando entre as páginas
-- [ ] Um stack trace dividido entre duas páginas vira um evento só
-- [ ] Nenhuma linha fica sem situação, e toda linha processada aponta para o evento dela
-- [ ] Aplicativo parado no meio: ao voltar, completa sem eventos repetidos
-- [ ] Uma regra nova só muda linhas antigas depois de reprocessar o período
-- [ ] O motor continua sem importar Quarkus, Jakarta ou banco, e `syslog-orangepi.esperado.json` não muda
+- [x] `syslog-orangepi.log`, em páginas de 1, 7, 100 e 1.000 linhas, dá os mesmos eventos que `Analisador.analisar` com o arquivo inteiro
+- [x] O mesmo com cortes sorteados e o processamento rodando entre as páginas
+- [x] Um stack trace dividido entre duas páginas vira um evento só
+- [x] Nenhuma linha fica sem situação, e toda linha processada aponta para o evento dela
+- [x] Aplicativo parado no meio: ao voltar, completa sem eventos repetidos
+- [x] Uma regra nova só muda linhas antigas depois de reprocessar o período
+- [x] O motor continua sem importar Quarkus, Jakarta ou banco, e `syslog-orangepi.esperado.json` não muda
 
 ## Verificação
 

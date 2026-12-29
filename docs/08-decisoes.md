@@ -89,6 +89,13 @@
 | D85 | Sem o arquivo do marcador, o envio recomeça na primeira linha com data igual ou posterior a `dataUltimaLinha` | Repetir linhas do mesmo segundo é melhor que perdê-las |
 | D86 | Os testes de integração do enviador ficam em `enviador/` e rodam o jar contra o `quarkus-run.jar` | É o que roda de verdade, dos dois lados. Exige `./mvnw package` na raiz antes |
 | D87 | Campo opcional `rotacionados`, com outra pasta onde procurar os arquivos antigos. Sem ele, há um aviso se `/var/log.hdd` tiver algum | Visto na máquina real: o Armbian deixa `/var/log` na memória, copia-o para `/var/log.hdd`, faz a rotação lá e esvazia o original |
+| D88 | Um grupo aberto fica pendente no banco, e não em memória (P5). Cada lote é uma transação, com o log travado | Sobrevive a um reinício e o resultado não depende das páginas. A trava impede receber, reprocessar ou excluir no meio de um lote |
+| D89 | Um grupo aberto há 10 minutos sem páginas é fechado (P6). A verificação, de minuto em minuto, usa uma thread do JDK | Uma máquina que travou não manda a linha seguinte. Não é preciso a extensão de agendamento do Quarkus |
+| D90 | Uma regra nova só vale para linhas novas, até o usuário reprocessar um período (P7) | Reprocessar meses de log sem pedido seria lento e mudaria resultados já vistos |
+| D91 | Na releitura, as linhas já processadas passam pelo motor só para marcar o tempo | Reler só as pendentes, como estava proposto, mudava o resultado conforme o corte das páginas |
+| D92 | No log contínuo, uma linha em branco fica com o evento da anterior, assim como uma sem cabeçalho que chega depois de ele ser fechado | Escolha do usuário: como `SEM_REGRA`, encheriam o filtro que serve para achar regras faltando |
+| D93 | No agrupamento, o relógio de outro host conta desde a primeira linha dele depois da última do grupo. Antes, uma linha com o mesmo horário da anterior daquele host era ignorada | O resultado dependia do que veio antes do grupo. Só muda análises com mais de um host no mesmo log |
+| D94 | O reprocessamento abrange um trecho contínuo do log, pela ordem de chegada, e fecha os grupos no fim dele | Escolher linhas só pelo horário partiria eventos quando o relógio da máquina volta |
 
 ## Pontos de atenção
 

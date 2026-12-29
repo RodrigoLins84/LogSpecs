@@ -8,6 +8,16 @@ ResultadoAnalise analisar(ConjuntoRegrasCompilado regras, List<FonteLinhas> arqu
 
 Os eventos saem por `ConsumidorEventos`, em ordem, sem ficarem todos em memória. Compilar as regras é uma etapa separada, que devolve os erros de validação.
 
+Para o log contínuo, há outra entrada, que recebe linhas já com o ano e pode parar em qualquer ponto:
+
+```java
+AnalisadorContinuo analisador = new AnalisadorContinuo(regras, saida);
+analisador.receber(new LinhaDatada(numero, horario, texto, jaProcessada));
+analisador.concluir(); // só quando nada mais puder se juntar às linhas recebidas
+```
+
+`SaidaContinua` recebe só os eventos fechados. Um grupo aberto não sai: na vez seguinte, um analisador novo relê o log a partir da primeira linha que não saiu, com as que já saíram marcadas. A leitura dos registros, o agrupamento e as regras são os mesmos; heartbeats e rajadas ficam de fora (`09-log-continuo.md`).
+
 ## Etapas
 
 ### 1. Leitura
@@ -46,7 +56,7 @@ O primeiro que casar define os campos, o nível e a mensagem.
 ### 5. Agrupamento
 Conforme `02-regras-json.md`. Cada origem tem no máximo um grupo aberto por agrupamento. Um evento só é liberado quando se sabe que nada mais entrará nele; a ordem de saída é a da primeira linha.
 
-O intervalo vence com qualquer linha do log, mesmo que a origem não escreva mais. Cada host é medido pelo próprio relógio, para que relógios diferentes não partam um grupo. Assim, ficam em memória só os eventos que vêm depois de um que ainda está aberto.
+O intervalo vence com qualquer linha do log, mesmo que a origem não escreva mais. Cada host é medido pelo próprio relógio, para que relógios diferentes não partam um grupo: conta a partir da primeira linha dele depois da última do grupo. Assim, ficam em memória só os eventos que vêm depois de um que ainda está aberto.
 
 O grupo `inicio_fim` registra `fechamento`: `fim`, `limite`, `intervalo` ou `fim_do_log`. Um panic real costuma acabar em `fim_do_log`, porque a máquina para. Se o log continuar depois do reinício, o fechamento é `intervalo`.
 

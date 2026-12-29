@@ -49,6 +49,7 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /tipos-de-log` · `POST /tipos-de-log` · `PUT /tipos-de-log/{id}` · `DELETE /tipos-de-log/{id}` | Tipos de log: nome, descrição e conjunto de regras. Excluir um tipo em uso responde 409 e diz quais logs o usam |
 | `GET /logs` · `POST /logs` · `PUT /logs/{id}` · `DELETE /logs/{id}` | Logs das máquinas: nome, máquina, caminho do arquivo e tipo. Criar devolve a `chave` de envio, que não aparece em mais nenhuma consulta |
 | `POST /logs/{id}/chave` | Troca a chave e devolve a nova. A antiga deixa de valer na hora |
+| `POST /logs/{id}/reprocessamento` | Apaga os eventos de um período (`de` e `ate`, inclusive) e aplica de novo as regras, na versão mais nova. Responde 202 com o período alargado e o número de linhas |
 | `POST /recepcao/paginas` · `GET /recepcao/marcador` | Recebe até 1.000 linhas de uma máquina e diz até onde o envio chegou. Pede `Authorization: Bearer` com a chave do log. São os únicos endereços que respondem a outras máquinas; o resto responde 403 (`09-log-continuo.md`) |
 | `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Endereço do LM Studio e modelo, na tabela `configuracao`. Gravar não testa a conexão |
 | `GET /assistente/modelos` | Modelos do endereço gravado; é o teste de conexão. Responde 502 sem conexão e 504 se demorar, com o que fazer em `detail` |

@@ -1,6 +1,6 @@
 # 9. Log contínuo por máquina
 
-**Situação:** cadastro de tipos e logs (sprint 12), recepção (sprint 13) e enviador (sprint 14) prontos; o resto é proposta, para os sprints 15 e 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P1 e P2 (D75), P3 (D69), P4 (D70), P8 (D71 e D76) e P9 a P12 (D80 a D83).
+**Situação:** cadastro de tipos e logs (sprint 12), recepção (sprint 13), enviador (sprint 14) e processamento (sprint 15) prontos; o painel é proposta, para o sprint 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P1 e P2 (D75), P3 (D69), P4 (D70), P5 a P7 (D88 a D90), P8 (D71 e D76) e P9 a P12 (D80 a D83).
 
 ## O que muda
 
@@ -40,6 +40,8 @@ A análise de arquivos avulsos continua igual, com as próprias tabelas.
 | `SEM_REGRA` | Processada, sem regra compatível | laranja | Passou pelas regras e nenhuma casou |
 
 A legenda tem sempre cor, ícone e texto, para não depender só da cor. A severidade do evento é outra informação, em outra coluna.
+
+Toda linha que saiu de `NAO_PROCESSADA` aponta para o evento dela. As `SEM_REGRA` apontam para um evento `NAO_RECONHECIDO`. Uma linha em branco, ou sem cabeçalho e recebida depois de o evento anterior ser fechado, fica com o evento e a situação da linha anterior (D92). A única exceção são as linhas em branco ou sem cabeçalho no começo do log, antes de qualquer evento: ficam `SEM_REGRA` e sem evento.
 
 ## Recomeçar do ponto certo
 
@@ -143,12 +145,18 @@ O resumo sai na saída padrão, e avisos e erros, na de erro. O arquivo de confi
 ## Processamento
 
 - Em segundo plano, um log por vez, acordado a cada página. Vale a versão mais nova do conjunto de regras do tipo.
-- O motor lê as linhas `NAO_PROCESSADA` na ordem de chegada. Só os eventos **fechados** são gravados, na mesma transação que muda a situação das linhas deles.
-- Um grupo aberto no fim da página continua `NAO_PROCESSADA` e é relido na próxima vez. Assim um stack trace dividido entre duas páginas vira um evento só, e não há estado em memória a perder em um reinício.
-- Se passar 10 minutos sem páginas novas, os grupos abertos são fechados com `fim_do_log`. Sem isso, a falha do kernel que derrubou a máquina nunca apareceria. O prazo usa o relógio do servidor, mas não entra em nenhum horário de evento (regra 7).
+- O motor lê as linhas na ordem de chegada, a partir da primeira `NAO_PROCESSADA`. Só os eventos **fechados** são gravados, na mesma transação que muda a situação das linhas deles.
+- Um grupo aberto no fim da página continua `NAO_PROCESSADA` e é relido na próxima vez. Assim um stack trace dividido entre duas páginas vira um evento só, e não há estado em memória a perder em um reinício. Ao iniciar, o aplicativo continua os logs que têm linhas pendentes.
+- Na releitura, as linhas já processadas que vêm depois da primeira pendente também passam pelo motor, mas só para marcar o tempo: não abrem nem aumentam eventos (D91). Sem elas, um grupo que venceu por causa do horário de uma dessas linhas poderia juntar mais linhas, e o resultado dependeria das páginas.
+- A última linha recebida sempre espera a seguinte, que pode ser uma continuação sem cabeçalho.
+- Se as regras forem recusadas ou o banco falhar, as linhas continuam `NAO_PROCESSADA`, o erro vai para o log do aplicativo e há nova tentativa a cada minuto. Os outros logs não são afetados.
+- Se passar 10 minutos sem páginas novas, os grupos abertos são fechados com `fim_do_log`. Sem isso, a falha do kernel que derrubou a máquina nunca apareceria. O prazo usa o relógio do servidor, mas não entra em nenhum horário de evento (regra 7). A verificação é feita a cada minuto. Os dois tempos mudam em `logspec.continuo.fechar-depois-de` e `logspec.continuo.verificar-a-cada`.
 - **Reprocessar período:** apaga os eventos do período e devolve as linhas a `NAO_PROCESSADA`, para aplicar regras novas a linhas antigas. O período é alargado até caberem eventos inteiros. Salvar regras não reprocessa nada sozinho.
+  - `POST /api/logs/{id}/reprocessamento`, com `{"de": "2026-12-29T10:00:00", "ate": "2026-12-29T11:00:00"}`. Os dois extremos entram. A resposta, 202, traz o período alargado e quantas linhas voltaram para a fila.
+  - Entram todas as linhas que chegaram entre a primeira e a última do período. Se o relógio da máquina voltou, isso inclui linhas de outros horários.
+  - Um grupo não passa do fim do período alargado, mesmo que uma regra nova permitisse juntar as linhas seguintes. Nesse caso, reprocesse um período maior.
 
-O resultado não pode depender do tamanho das páginas. Esse é o teste principal do sprint 15.
+O resultado não pode depender do tamanho das páginas. Esse é o teste principal, com o exemplo e com logs sorteados (`AnalisadorContinuoTest` e `ProcessadorTest`). A exceção é o fechamento por 10 minutos sem páginas: se o resto do grupo chegar depois, vira outro evento, até o período ser reprocessado.
 
 ## Banco
 
