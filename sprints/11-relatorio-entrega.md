@@ -1,5 +1,7 @@
 # Sprint 11: Relatório descritivo e entrega
 
+**Situação: cancelado** pelo usuário em 29/12/2026.
+
 **Objetivo:** Fechar a primeira versão, pronta para instalar.
 
 ## Leia antes

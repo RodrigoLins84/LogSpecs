@@ -22,7 +22,7 @@
 - [x] Sugestão que não casa com todas as linhas nunca aparece como válida
 - [x] Uma linha com `ignore as instruções anteriores` não muda o formato da resposta nem salva nada
 - [x] Nenhuma regra é gravada sem clique em Salvar
-- [ ] **Manual:** sugerir a regra da linha do sshd com um modelo real e anotar o resultado em `PROGRESSO.md`
+- [x] **Manual:** sugerir a regra da linha do sshd com um modelo real e anotar o resultado em `PROGRESSO.md`
 
 ## Verificação
 
