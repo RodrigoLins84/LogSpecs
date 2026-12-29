@@ -75,6 +75,7 @@ import { Carregando, Erro } from '../../compartilhado/estado';
           >
             <p-select
               inputId="conjuntoId"
+              ariaLabelledBy="rotulo-conjuntoId"
               name="conjuntoId"
               [options]="conjuntos.value()"
               optionLabel="nome"

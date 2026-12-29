@@ -102,6 +102,7 @@ import { Carregando, Erro } from '../../compartilhado/estado';
           <app-campo rotulo="Tipo de log" para="tipoId" [falha]="falha()">
             <p-select
               inputId="tipoId"
+              ariaLabelledBy="rotulo-tipoId"
               name="tipoId"
               [options]="tipos.value()"
               optionLabel="nome"

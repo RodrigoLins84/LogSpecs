@@ -39,9 +39,10 @@ const VAZIO = '';
           maxlength="80"
           [(ngModel)]="nome"
         />
-        <label for="origem-do-conjunto">Começar com</label>
+        <label for="origem-do-conjunto" id="rotulo-origem">Começar com</label>
         <p-select
           inputId="origem-do-conjunto"
+          ariaLabelledBy="rotulo-origem"
           name="origem"
           [options]="origens()"
           optionLabel="nome"

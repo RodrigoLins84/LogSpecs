@@ -12,11 +12,14 @@ export function falhaDoFormulario(erro: unknown): FalhaDoFormulario {
   return { campo: campoDoErro(erro), mensagem: mensagemDeErro(erro) };
 }
 
-/** Rótulo, campo, ajuda e erro. O campo em si vai dentro, com `aria-describedby` igual a `"ajuda-" + para`. */
+/**
+ * Rótulo, campo, ajuda e erro. O campo em si vai dentro, com `aria-describedby` igual a `"ajuda-" + para`.
+ * Um `p-select` precisa também de `ariaLabelledBy` igual a `"rotulo-" + para`.
+ */
 @Component({
   selector: 'app-campo',
   template: `
-    <label [for]="para()">{{ rotulo() }}</label>
+    <label [for]="para()" [id]="'rotulo-' + para()">{{ rotulo() }}</label>
     <ng-content />
     <span [id]="'ajuda-' + para()">
       @if (erro(); as e) {
