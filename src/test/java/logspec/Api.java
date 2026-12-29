@@ -40,6 +40,11 @@ public final class Api {
                 .when().post(endereco).then();
     }
 
+    public static ValidatableResponse alterarJson(String endereco, Object corpo) {
+        return given().contentType(ContentType.JSON).body(JSON.valueToTree(corpo).toString())
+                .when().put(endereco).then();
+    }
+
     public static ValidatableResponse enviarLog(String versao, String data, String nome, byte[] conteudo) {
         return given().multiPart("arquivos", nome, conteudo)
                 .multiPart("versaoRegrasId", versao).multiPart("dataReferencia", data)

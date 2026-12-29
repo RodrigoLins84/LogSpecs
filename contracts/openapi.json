@@ -10,6 +10,8 @@
     "name" : "Regras"
   }, {
     "name" : "Resultados"
+  }, {
+    "name" : "Tipos de log"
   } ],
   "components" : {
     "schemas" : {
@@ -181,6 +183,35 @@
           }
         },
         "required" : [ "criadoEm", "id", "nome", "versaoAtual" ]
+      },
+      "ConjuntoDoTipo" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "nome" ]
+      },
+      "DadosDoTipo" : {
+        "type" : "object",
+        "required" : [ "nome", "conjuntoId" ],
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "maxLength" : 80
+          },
+          "descricao" : {
+            "type" : "string",
+            "maxLength" : 500
+          },
+          "conjuntoId" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }
       },
       "Destaque" : {
         "type" : "object",
@@ -877,6 +908,9 @@
           "detail" : {
             "type" : "string"
           },
+          "campo" : {
+            "type" : "string"
+          },
           "erros" : {
             "type" : "array",
             "items" : {
@@ -1193,6 +1227,27 @@
           }
         },
         "required" : [ "eventos", "linhas", "linhasSemCabecalho" ]
+      },
+      "TipoDeLog" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "conjunto" : {
+            "$ref" : "#/components/schemas/ConjuntoDoTipo"
+          },
+          "criadoEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "conjunto", "criadoEm", "id", "nome" ]
       },
       "Totais" : {
         "type" : "object",
@@ -2417,6 +2472,146 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Validacao"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/tipos-de-log" : {
+      "get" : {
+        "summary" : "Lista os tipos de log, em ordem alfabética",
+        "operationId" : "listarTiposDeLog",
+        "tags" : [ "Tipos de log" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TipoDeLog"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Cria um tipo de log",
+        "operationId" : "criarTipoDeLog",
+        "tags" : [ "Tipos de log" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DadosDoTipo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "O tipo criado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TipoDeLog"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Já existe um tipo com esse nome",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/tipos-de-log/{id}" : {
+      "delete" : {
+        "summary" : "Exclui um tipo de log que nenhum log usa",
+        "operationId" : "excluirTipoDeLog",
+        "tags" : [ "Tipos de log" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Excluído"
+          },
+          "409" : {
+            "description" : "Há logs com este tipo; o detalhe diz quais",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "summary" : "Altera um tipo de log",
+        "operationId" : "alterarTipoDeLog",
+        "tags" : [ "Tipos de log" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DadosDoTipo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O tipo alterado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TipoDeLog"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Já existe um tipo com esse nome",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
                 }
               }
             }

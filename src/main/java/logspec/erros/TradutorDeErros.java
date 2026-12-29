@@ -18,12 +18,12 @@ public class TradutorDeErros {
     @ServerExceptionMapper
     Response erroApi(ErroApi erro) {
         List<ProblemaDeRegra> erros = erro.problemas().stream().map(ProblemaDeRegra::de).toList();
-        return resposta(erro.situacao(), erro.getMessage(), erros.isEmpty() ? null : erros);
+        return resposta(erro.situacao(), erro.getMessage(), erro.campo(), erros.isEmpty() ? null : erros);
     }
 
     @ServerExceptionMapper
     Response json(JsonProcessingException erro) {
-        return resposta(400, "JSON inválido: " + erro.getOriginalMessage(), null);
+        return resposta(400, "JSON inválido: " + erro.getOriginalMessage());
     }
 
     /** Sem isto, vale o tradutor do Quarkus, que não usa Problem Details. */
@@ -34,7 +34,7 @@ public class TradutorDeErros {
                 .collect(Collectors.joining("."));
         return resposta(400, erro instanceof UnrecognizedPropertyException
                 ? "Campo desconhecido: " + caminho
-                : "Valor ausente ou inválido no pedido" + (caminho.isEmpty() ? "" : ": " + caminho), null);
+                : "Valor ausente ou inválido no pedido" + (caminho.isEmpty() ? "" : ": " + caminho));
     }
 
     @ServerExceptionMapper
@@ -45,21 +45,25 @@ public class TradutorDeErros {
         if (erro.getCause() instanceof JsonProcessingException json) {
             return json(json);
         }
-        return resposta(erro.getResponse().getStatus(), null, null);
+        return resposta(erro.getResponse().getStatus(), null);
     }
 
     /** O detalhe fica só no log do aplicativo. */
     @ServerExceptionMapper
     Response inesperado(Throwable erro) {
         LOG.error("Erro inesperado na API", erro);
-        return resposta(500, "Erro inesperado. Veja o log do aplicativo", null);
+        return resposta(500, "Erro inesperado. Veja o log do aplicativo");
     }
 
-    private static Response resposta(int situacao, String detalhe, List<ProblemaDeRegra> erros) {
+    private static Response resposta(int situacao, String detalhe) {
+        return resposta(situacao, detalhe, null, null);
+    }
+
+    private static Response resposta(int situacao, String detalhe, String campo, List<ProblemaDeRegra> erros) {
         Response.Status conhecida = Response.Status.fromStatusCode(situacao);
         String titulo = situacao == 422 ? "Unprocessable Content"
                 : conhecida == null ? "Erro " + situacao : conhecida.getReasonPhrase();
         return Response.status(situacao).type(ProblemaHttp.TIPO)
-                .entity(new ProblemaHttp("about:blank", titulo, situacao, detalhe, erros)).build();
+                .entity(new ProblemaHttp("about:blank", titulo, situacao, detalhe, campo, erros)).build();
     }
 }
