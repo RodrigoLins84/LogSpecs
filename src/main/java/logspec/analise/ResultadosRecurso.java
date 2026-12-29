@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
+import logspec.Parametros;
 import logspec.erros.ErroApi;
 import logspec.erros.ProblemaHttp;
 import logspec.motor.modelo.Severidade;
@@ -72,8 +73,8 @@ public class ResultadosRecurso {
                     schema = @Schema(type = SchemaType.INTEGER, defaultValue = "50")) String tamanho) {
         ConsultaEventos.Filtro filtro = new ConsultaEventos.Filtro(
                 severidade == null ? List.of() : severidade.stream().map(ResultadosRecurso::severidade).toList(),
-                semNulo("categoria", categoria), semNulo("regra", regra), semNulo("processo", processo),
-                Parametros.horario("de", de), Parametros.horario("ate", ate), semNulo("texto", texto),
+                Parametros.texto("categoria", categoria), Parametros.texto("regra", regra), Parametros.texto("processo", processo),
+                Parametros.horario("de", de), Parametros.horario("ate", ate), Parametros.texto("texto", texto),
                 Parametros.logico("naoReconhecidos", naoReconhecidos));
         int numero = Parametros.inteiro("pagina", pagina, 0, 0, Integer.MAX_VALUE);
         int quantidade = Parametros.inteiro("tamanho", tamanho, TAMANHO_PADRAO, 1, TAMANHO_MAXIMO);
@@ -113,7 +114,7 @@ public class ResultadosRecurso {
             @RestQuery @Parameter(description = "Só os eventos que nenhuma regra reconheceu",
                     schema = @Schema(type = SchemaType.BOOLEAN)) String naoReconhecidos) {
         ConsultaEventos.Filtro filtro = new ConsultaEventos.Filtro(List.of(), null, null, null, null, null,
-                semNulo("texto", texto), Parametros.logico("naoReconhecidos", naoReconhecidos));
+                Parametros.texto("texto", texto), Parametros.logico("naoReconhecidos", naoReconhecidos));
         List<String> caminhos = concluida(id, a -> a.arquivos.stream().map(f -> f.caminho).toList());
         return linhas.buscar(id, caminhos, filtro);
     }
@@ -203,10 +204,4 @@ public class ResultadosRecurso {
     }
 
     /** O PostgreSQL recusa esse caractere, e nenhum evento o tem. */
-    private static String semNulo(String nome, String valor) {
-        if (valor != null && valor.indexOf('\0') >= 0) {
-            throw ErroApi.pedidoInvalido("\"" + nome + "\" não pode ter o caractere nulo");
-        }
-        return valor;
-    }
 }

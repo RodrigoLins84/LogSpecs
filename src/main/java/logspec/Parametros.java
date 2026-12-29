@@ -1,4 +1,4 @@
-package logspec.analise;
+package logspec;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -7,12 +7,12 @@ import java.util.UUID;
 import logspec.erros.ErroApi;
 
 /** Lê parâmetros em texto. O JAX-RS responderia 404 a um valor inválido, sem dizer qual. */
-final class Parametros {
+public final class Parametros {
 
     private Parametros() {
     }
 
-    static UUID uuid(String nome, String valor) {
+    public static UUID uuid(String nome, String valor) {
         try {
             return UUID.fromString(exigir(nome, valor));
         } catch (IllegalArgumentException e) {
@@ -20,7 +20,7 @@ final class Parametros {
         }
     }
 
-    static LocalDate data(String nome, String valor) {
+    public static LocalDate data(String nome, String valor) {
         try {
             return LocalDate.parse(exigir(nome, valor));
         } catch (DateTimeException e) {
@@ -29,7 +29,7 @@ final class Parametros {
     }
 
     /** @return nulo se o parâmetro não vier */
-    static LocalDateTime horario(String nome, String valor) {
+    public static LocalDateTime horario(String nome, String valor) {
         try {
             return valor == null || valor.isEmpty() ? null : LocalDateTime.parse(valor);
         } catch (DateTimeException e) {
@@ -37,7 +37,7 @@ final class Parametros {
         }
     }
 
-    static int inteiro(String nome, String valor, int padrao, int minimo, int maximo) {
+    public static int inteiro(String nome, String valor, int padrao, int minimo, int maximo) {
         if (valor == null || valor.isEmpty()) {
             return padrao;
         }
@@ -53,12 +53,20 @@ final class Parametros {
     }
 
     /** @return falso se o parâmetro não vier */
-    static boolean logico(String nome, String valor) {
+    public static boolean logico(String nome, String valor) {
         return switch (valor == null ? "" : valor) {
             case "true" -> true;
             case "false", "" -> false;
             default -> throw ErroApi.pedidoInvalido("\"" + nome + "\" precisa ser true ou false");
         };
+    }
+
+    /** @return o próprio valor, ou nulo se o parâmetro não vier. O PostgreSQL não aceita o caractere nulo */
+    public static String texto(String nome, String valor) {
+        if (valor != null && valor.indexOf('\0') >= 0) {
+            throw ErroApi.pedidoInvalido("\"" + nome + "\" não pode ter o caractere nulo");
+        }
+        return valor;
     }
 
     private static String exigir(String nome, String valor) {

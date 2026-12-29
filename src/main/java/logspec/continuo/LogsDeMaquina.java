@@ -69,6 +69,11 @@ public class LogsDeMaquina {
     }
 
     @Transactional
+    LogDeMaquina obter(UUID id) {
+        return LogDeMaquina.de(exigir(banco.find(LogSalvo.class, id)));
+    }
+
+    @Transactional
     LogComChave criar(DadosDoLog dados) {
         ChaveDeEnvio chave = ChaveDeEnvio.nova();
         LogSalvo log = new LogSalvo();

@@ -65,6 +65,11 @@ class OpenApiTest {
                 "GET /api/analises/{id}/heartbeats",
                 "POST /api/analises/{id}/relatorio-descritivo",
                 "GET /api/logs",
+                "GET /api/logs/resumo",
+                "GET /api/logs/{id}",
+                "GET /api/logs/{id}/contagem",
+                "GET /api/logs/{id}/linhas",
+                "GET /api/logs/{id}/linhas/{numero}",
                 "POST /api/logs",
                 "PUT /api/logs/{id}",
                 "DELETE /api/logs/{id}",
@@ -109,16 +114,25 @@ class OpenApiTest {
         String versao = Api.criarConjunto(Api.regras());
         String analise = "/api/analises/" + Api.analisar(versao, Api.logDeExemplo());
         int evento = given().get(analise + "/eventos?naoReconhecidos=true").then().extract().path("itens[0].id");
-        Api.enviarJson("/api/logs", Map.of("nome", "syslog", "maquina", "orangepi", "caminho", "/var/log/syslog",
-                "tipoId", Api.criarTipoDeLog())).statusCode(201);
+        JsonNode criado = Api.JSON.readTree(Api.enviarJson("/api/logs", Map.of("nome", "syslog", "maquina", "orangepi",
+                "caminho", "/var/log/syslog", "tipoId", Api.criarTipoDeLog())).statusCode(201).extract().asString());
+        given().header("Authorization", "Bearer " + criado.get("chave").asText()).contentType("application/json")
+                .body(Api.JSON.valueToTree(Map.of("dataReferencia", "2026-09-07T21:00:00", "arquivo", "9f".repeat(32),
+                        "posicao", 1, "linhas", List.of("Sep  7 21:00:00 h app: um"))).toString())
+                .post("/api/recepcao/paginas").then().statusCode(200);
+        String log = "/api/logs/" + criado.at("/log/id").asText();
+        String periodo = "?de=2026-09-07T00:00:00&ate=2026-09-07T23:59:59";
         String vazia = "/api/analises/" + Api.analisar(versao, new byte[0]);
 
-        for (String endereco : List.of("/api/analises", "/api/conjuntos", "/api/tipos-de-log", "/api/logs", "/api/assistente/configuracao", analise, analise + "/eventos",
+        for (String endereco : List.of("/api/analises", "/api/conjuntos", "/api/tipos-de-log", "/api/logs",
+                "/api/logs/resumo", log, log + "/contagem" + periodo, log + "/linhas" + periodo, log + "/linhas/1",
+                "/api/assistente/configuracao", analise, analise + "/eventos",
                 analise + "/eventos/" + evento, analise + "/eventos/" + evento + "/vizinhos", analise + "/linhas", analise + "/nao-reconhecidos",
                 analise + "/relatorio",
                 analise + "/heartbeats", vazia,
                 vazia + "/relatorio", vazia + "/heartbeats", "/api/analises/nao-e-uuid")) {
-            String modelo = endereco.replaceAll("[0-9a-f-]{36}", "{id}").replaceAll("eventos/\\d+", "eventos/{eventoId}");
+            String modelo = endereco.replaceAll("\\?.*", "").replaceAll("[0-9a-f-]{36}", "{id}")
+                    .replaceAll("linhas/\\d+", "linhas/{numero}").replaceAll("eventos/\\d+", "eventos/{eventoId}");
             JsonNode schema = endereco.endsWith("nao-e-uuid")
                     ? documento.at("/components/schemas/ProblemaHttp")
                     : documento.path("paths").path(modelo).at("/get/responses/200/content/application~1json/schema");

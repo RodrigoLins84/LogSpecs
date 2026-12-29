@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import logspec.Parametros;
 import logspec.erros.ErroApi;
 import logspec.erros.ProblemaHttp;
 import org.eclipse.microprofile.openapi.annotations.Operation;

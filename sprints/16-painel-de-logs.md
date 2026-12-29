@@ -9,7 +9,7 @@
 
 ## Tarefas
 
-- [ ] 16.1 API: resumo dos logs, linhas por período e contagem por situação
+- [x] 16.1 API: resumo dos logs, linhas por período e contagem por situação
 - [ ] 16.2 Tela Logs, com os logs disponíveis
 - [ ] 16.3 Tela Log: data inicial e final, filtros de situação e texto, linhas sob demanda
 - [ ] 16.4 Legenda com cor, ícone, texto e contagem no período
