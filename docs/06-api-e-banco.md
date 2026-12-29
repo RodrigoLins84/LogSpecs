@@ -48,6 +48,10 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `POST /analises/{id}/relatorio-descritivo` | Função 3: gera com o modelo e grava na análise, no lugar do anterior. Sai em `relatorioDescritivo`, no `GET /analises/{id}`. Responde 409, 502 e 504 como `explicar` |
 | `GET /tipos-de-log` · `POST /tipos-de-log` · `PUT /tipos-de-log/{id}` · `DELETE /tipos-de-log/{id}` | Tipos de log: nome, descrição e conjunto de regras. Excluir um tipo em uso responde 409 e diz quais logs o usam |
 | `GET /logs` · `POST /logs` · `PUT /logs/{id}` · `DELETE /logs/{id}` | Logs das máquinas: nome, máquina, caminho do arquivo e tipo. Criar devolve a `chave` de envio, que não aparece em mais nenhuma consulta |
+| `GET /logs/resumo` · `GET /logs/{id}` | Período guardado de cada log e, no resumo, quantas linhas há em cada situação |
+| `GET /logs/{id}/contagem?de=&ate=` | Quantas linhas do período há em cada situação. O período pode ter qualquer tamanho, e os dois extremos entram |
+| `GET /logs/{id}/linhas?de=&ate=` | Linhas de no máximo 24 horas, na ordem de chegada. Filtros `situacao`, que pode se repetir, e `texto`. `pagina` a partir de 0 e `tamanho` de 1 a 500. O texto vem sem cores e cortado em 2.000 caracteres |
+| `GET /logs/{id}/linhas/{numero}` | Uma linha inteira e o evento dela, com até 1.000 linhas do grupo |
 | `POST /logs/{id}/chave` | Troca a chave e devolve a nova. A antiga deixa de valer na hora |
 | `POST /logs/{id}/reprocessamento` | Apaga os eventos de um período (`de` e `ate`, inclusive) e aplica de novo as regras, na versão mais nova. Responde 202 com o período alargado e o número de linhas |
 | `POST /recepcao/paginas` · `GET /recepcao/marcador` | Recebe até 1.000 linhas de uma máquina e diz até onde o envio chegou. Pede `Authorization: Bearer` com a chave do log. São os únicos endereços que respondem a outras máquinas; o resto responde 403 (`09-log-continuo.md`) |

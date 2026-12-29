@@ -43,13 +43,15 @@ java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json --dat
 2. No resultado, comece pelo **Resumo**, que mostra primeiro o que exige atenção.
 3. Em **Regras**, ajuste ou crie regras e salve. Depois, no resultado, use **Reprocessar** para comparar.
 
-## Logs das máquinas (em construção)
+## Logs das máquinas
 
-Já dá para cadastrar os logs que cada máquina vai enviar, e um programa em cada máquina os envia ao servidor. As linhas ficam no banco; as regras e o painel chegam nos próximos sprints.
+Cada máquina envia o log dela ao servidor, com um programa próprio. As linhas ficam no banco e passam pelas regras do tipo do log.
 
 1. Em **Regras**, use **Novo conjunto** se o tipo de log precisar de regras próprias.
 2. Em **Tipos de log**, crie um tipo e escolha o conjunto.
 3. Em **Cadastro de logs**, cadastre o log e copie a chave: ela só aparece uma vez. Máquinas com o mesmo nome são distinguidas pelo nome do log, como `syslog_atanasio` e `syslog_patioestacao`.
+4. Em **Logs**, clique no nome para ler qualquer período, em páginas de no máximo 24 horas. A cor, o ícone e o texto de cada linha dizem se ela já foi processada e se alguma regra a reconheceu.
+5. Depois de mudar as regras, use **Reprocessar período** para aplicá-las a linhas antigas.
 
 Para receber logs de outras máquinas, o aplicativo precisa escutar na rede:
 
@@ -116,6 +118,26 @@ psql -h 127.0.0.1 -p 5433 -U logspec logspec -c "select l.maquina, l.nome, count
 ```
 
 A máquina pode ter algumas a mais, que chegaram depois do envio. Quando o `logrotate` apagar os arquivos mais antigos, ela passa a ter menos.
+
+## Cópia de segurança
+
+```bash
+./copia-de-seguranca.sh criar                # em dados/copias; aceita outra pasta
+```
+
+A cópia tem o banco e os arquivos enviados, e pode ser feita com o aplicativo no ar. Ela contém os logs inteiros e só o seu usuário pode lê-la: guarde-a em outro disco, com o mesmo cuidado.
+
+Para restaurar, use um banco e uma pasta de arquivos novos. Os dados atuais não são apagados: ficam nas pastas renomeadas. Com o aplicativo parado:
+
+```bash
+./banco-local.sh parar
+mv dados/postgres dados/postgres.antigo
+mv dados/arquivos dados/arquivos.antigo
+./banco-local.sh iniciar
+./copia-de-seguranca.sh restaurar dados/copias/logspec-AAAAMMDD-HHMMSS.tar
+```
+
+Depois, inicie o aplicativo. Os enviadores das máquinas reenviam sozinhos o que chegou depois da cópia, se ainda estiver nos arquivos delas. Um servidor PostgreSQL mais antigo que o da cópia pode não aceitá-la.
 
 ## Assistente com o LM Studio
 

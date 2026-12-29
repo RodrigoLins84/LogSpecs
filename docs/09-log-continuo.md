@@ -1,6 +1,6 @@
 # 9. Log contínuo por máquina
 
-**Situação:** cadastro de tipos e logs (sprint 12), recepção (sprint 13), enviador (sprint 14) e processamento (sprint 15) prontos; o painel é proposta, para o sprint 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P1 e P2 (D75), P3 (D69), P4 (D70), P5 a P7 (D88 a D90), P8 (D71 e D76) e P9 a P12 (D80 a D83).
+**Situação:** cadastro de tipos e logs (sprint 12), recepção (sprint 13), enviador (sprint 14) e processamento (sprint 15) e painel (sprint 16) prontos. As decisões abaixo (P1 a P12) estão em `08-decisoes.md`, com número definitivo: P1 e P2 (D75), P3 (D69), P4 (D70), P5 a P7 (D88 a D90), P8 (D71 e D76) e P9 a P12 (D80 a D83).
 
 ## O que muda
 
@@ -212,9 +212,31 @@ Se a primeira linha de um log não tiver cabeçalho nem anterior, recebe o horá
 | Tela | Conteúdo |
 |---|---|
 | **Logs** (painel) | Os logs disponíveis: nome, máquina, tipo, período guardado, último recebimento e quantas linhas em cada situação |
-| **Log** | Linhas na ordem do log, com data inicial e final, filtro por situação e texto, legenda com a contagem no período e a cor em cada linha. Clicar abre o evento, com as linhas do grupo e os campos |
+| **Log** | Linhas na ordem de chegada, em páginas de no máximo 24 horas (D95), com data inicial e final, filtro por situação e texto, legenda com a contagem no período e a cor em cada linha. Clicar abre o evento, com as linhas do grupo e os campos |
 | **Tipos de log** | Cadastro, com a escolha do conjunto de regras |
 | **Cadastro de logs** | Nome, máquina, caminho do arquivo e tipo. Mostra a chave uma única vez, com o arquivo de configuração e o comando prontos para copiar. Permite trocar a chave: a antiga deixa de valer na hora |
+
+## Espaço em disco
+
+Medido em 29/12/2026, com o jar, as regras de exemplo e um syslog real de 14.261 linhas por dia, repetido por 351 dias: 5.005.611 linhas em um log, sem nenhum reprocessamento.
+
+| Por milhão de linhas | Tabela | Índices | Total |
+|---|---|---|---|
+| `linha_log` | 270 MB | 230 MB | 500 MB |
+| `evento_continuo` | 220 MB | 70 MB | 290 MB |
+| **Soma** | 490 MB | 300 MB | **cerca de 800 MB** |
+
+Quase toda linha desse log vira um evento. Um log com muitos stack traces ocupa menos em `evento_continuo`. Reprocessar deixa espaço vazio, que o PostgreSQL reaproveita mas não devolve ao disco.
+
+Uma máquina assim gera cerca de 11 MB por dia: 340 MB por mês ou **4 GB por ano**. O tempo de abrir um dia não depende do tamanho do log: 0,03 s com 5 milhões de linhas. Só a tela Logs, que conta tudo, cresce com ele: 0,3 s para essas linhas.
+
+**Prazo de guarda proposto: 12 meses**, à espera da decisão do usuário. São cerca de 4 GB por máquina, e permitem comparar com a mesma época do ano anterior. Nada é apagado hoje. Quando for implementado, a exclusão deve ser por período inteiro, com os eventos juntos, e sem apagar linhas não processadas.
+
+## Cópia de segurança
+
+`./copia-de-seguranca.sh criar` junta o banco e os arquivos enviados em um arquivo só, com o aplicativo no ar ou parado. `restaurar` só aceita um banco e uma pasta de arquivos vazios. Os passos estão no `README.md`.
+
+Depois de restaurar, o servidor tem um marcador mais antigo que o estado do enviador. O primeiro envio recebe 409 com o marcador certo e reenvia o que falta, desde que as linhas ainda existam na máquina: o que a rotação já tiver apagado lá se perde. Por isso, faça cópias em intervalos menores que o tempo que a máquina guarda os arquivos rotacionados.
 
 ## Segurança
 
@@ -249,5 +271,5 @@ O conteúdo das linhas continua não confiável (regra 6).
 
 - Falhas de heartbeat e rajadas no log contínuo. Exigem decidir o que é "início" e "fim" em um log que não acaba.
 - Explicar e Sugerir regra a partir do painel. Hoje dependem de uma análise.
-- Apagar linhas antigas automaticamente. O log cresce sem limite; o sprint 16 mede quanto ocupa, para decidir o prazo.
+- Apagar linhas antigas automaticamente. O log cresce sem limite; veja "Espaço em disco".
 - Alertas.

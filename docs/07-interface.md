@@ -7,6 +7,8 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 | **Análises** | Lista com situação, período e contagem por severidade; botões "Nova análise" e excluir, com confirmação | `p-table`, `p-tag` |
 | **Nova análise** | Envio de arquivos com ordem ajustável, data de referência, conjunto e versão | `p-fileupload`, `p-datepicker`, `p-select` |
 | **Resultado** | Abas Resumo, Eventos, Heartbeats, Não reconhecidos | `p-tabs`, `p-table` com carregamento sob demanda |
+| **Logs** | Os logs das máquinas, com período guardado, último recebimento e linhas em cada situação | `p-table`, `p-tag` |
+| **Log** | Linhas de um período, com filtros, legenda, detalhe do evento e Reprocessar período | `p-table` com carregamento sob demanda, `p-dialog` |
 | **Regras** | Itens à esquerda, Blockly no centro, teste ao vivo à direita | `p-splitter`, `p-listbox` |
 | **Tipos de log** | Cadastro: nome, descrição e conjunto de regras | `p-table`, `p-dialog`, `p-select` |
 | **Cadastro de logs** | Nome, máquina, arquivo e tipo de cada log. Mostra a chave de envio uma vez | `p-table`, `p-dialog`, `p-select` |
@@ -26,6 +28,10 @@ Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português.
 - **Regras:** botão "Salvar" cria versão, com comentário opcional. Sair com mudanças não salvas pede confirmação. O histórico abre uma versão antiga só para leitura; "Usar esta versão" a traz para a edição.
 - **Novo conjunto:** na tela Regras, cria um conjunto vazio ou copiado da última versão salva de outro, e já o abre. Fica desabilitado enquanto houver mudanças por salvar.
 - **Chave de envio:** aparece ao cadastrar o log e ao trocar a chave, em uma janela que só fecha pelo botão. Traz o arquivo de configuração, o comando e a linha do cron. O endereço do servidor é digitado ali e não fica gravado.
+- **Log, período:** sem período no endereço, abre o último dia que tem linhas. Um período longo é lido em páginas de no máximo 24 horas, a partir da data inicial. Período, página de 24 horas e filtros ficam no endereço (`?de=`, `?ate=`, `?pagina=`, `?situacao=`, `?texto=`). O segundo final entra inteiro, com as frações.
+- **Log, legenda:** cor, ícone e texto, com a contagem do período inteiro. Os filtros de situação e texto não mudam a legenda: valem para as linhas da página aberta, com um total à parte.
+- **Log, atualização:** a cada 5 segundos, enquanto o período tiver linhas não processadas. Fora isso, pelo botão Atualizar.
+- **Reprocessar período:** vale para o período inteiro, e não só para as 24 horas da tela. Pede confirmação e depois mostra o período alargado.
 - **Cadastros:** o erro aparece no campo que a API recusou.
 
 O Blockly é carregado só na tela Regras. Os componentes PrimeNG ficam nas telas e em `app/compartilhado`; serviços e conversões não dependem deles, para facilitar uma troca futura.
