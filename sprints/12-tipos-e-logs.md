@@ -9,7 +9,7 @@
 
 ## Tarefas
 
-- [ ] 12.1 Atualizar o escopo em `docs/01-visao-e-arquitetura.md`, que hoje exclui a leitura contínua
+- [x] 12.1 Atualizar o escopo em `docs/01-visao-e-arquitetura.md`, que hoje exclui a leitura contínua
 - [ ] 12.2 Migração com `tipo_log` e `log_maquina`
 - [ ] 12.3 API de tipos: listar, criar, alterar e excluir
 - [ ] 12.4 API de logs: listar, criar, alterar, excluir e trocar a chave

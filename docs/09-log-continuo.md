@@ -8,7 +8,7 @@ Hoje o usuário envia um arquivo e recebe uma análise fechada. Agora cada máqu
 
 ```
 Máquina remota                               Servidor logspec
-/var/log/syslog ── enviador (cron) ──► POST /api/recepcao/paginas
+/var/log/syslog ── enviador ─────────► POST /api/recepcao/paginas
                    até 1000 linhas              │ grava as linhas: NAO_PROCESSADA
                    guarda onde parou            ▼
                                          processamento em segundo plano
@@ -25,9 +25,11 @@ A análise de arquivos avulsos continua igual, com as próprias tabelas.
 | Nome | O que é |
 |---|---|
 | **Tipo de log** | Nome, descrição e o conjunto de regras que processa os logs desse tipo |
-| **Log** | Um arquivo de uma máquina: nome da máquina, nome do log, tipo e a chave de envio |
+| **Log** | Um arquivo de uma máquina: nome do log, nome da máquina, caminho do arquivo, tipo e a chave de envio |
 | **Página** | De 1 a 1.000 linhas seguidas, gravadas em uma transação |
 | **Marcador** | Até onde o envio chegou: arquivo, posição nele e data da última linha, já com o ano |
+
+**Máquinas com o mesmo nome.** Duas máquinas podem se chamar `orangepi` e as duas enviarem `/var/log/syslog`. O nome do log as distingue, como `syslog_atanasio` e `syslog_patioestacao`. Só não pode repetir a máquina **e** o nome do log. O servidor reconhece o log pela chave, e nunca pelo nome da máquina que aparece nas linhas.
 
 ## Situação da linha
 
@@ -100,8 +102,11 @@ A resposta devolve a `dataUltimaLinha` com o ano, e é ela que o enviador guarda
 
 Aplicativo Java separado, em `enviador/`, com `pom.xml` próprio: um único jar, sem Quarkus nem banco.
 
+Envia o que falta e termina. O mesmo comando serve no cron e na linha de comando, e cada log tem o próprio arquivo de configuração:
+
 ```
-*/5 * * * * java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/enviador.properties
+java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties
+*/5 * * * * java -Xmx64m -jar /opt/logspec/enviador.jar /etc/logspec/syslog_atanasio.properties
 ```
 
 ```properties
@@ -109,7 +114,7 @@ Aplicativo Java separado, em `enviador/`, com `pom.xml` próprio: um único jar,
 servidor=http://10.8.0.1:8080
 chave=...
 arquivo=/var/log/syslog
-estado=/var/lib/logspec/syslog.estado
+estado=/var/lib/logspec/syslog_atanasio.estado
 ```
 
 1. Pega uma trava. Se outra execução ainda estiver rodando, sai com sucesso.
@@ -144,6 +149,7 @@ create table log_maquina (
   id uuid primary key,
   maquina text not null,
   nome text not null,
+  caminho text not null,           -- do arquivo na máquina, só para montar a configuração
   tipo_id uuid not null references tipo_log(id),
   chave_sha256 text not null unique,
   marcador jsonb,
@@ -180,10 +186,10 @@ Se a primeira linha de um log não tiver cabeçalho nem anterior, recebe o horá
 
 | Tela | Conteúdo |
 |---|---|
-| **Logs** (painel) | Os logs disponíveis: máquina, nome, tipo, período guardado, último recebimento e quantas linhas em cada situação |
+| **Logs** (painel) | Os logs disponíveis: nome, máquina, tipo, período guardado, último recebimento e quantas linhas em cada situação |
 | **Log** | Linhas na ordem do log, com data inicial e final, filtro por situação e texto, legenda com a contagem no período e a cor em cada linha. Clicar abre o evento, com as linhas do grupo e os campos |
 | **Tipos de log** | Cadastro, com a escolha do conjunto de regras |
-| **Cadastro de log** | Máquina, nome e tipo. Mostra a chave uma única vez, com o arquivo de configuração pronto para copiar. Permite trocar a chave |
+| **Cadastro de log** | Nome, máquina, caminho do arquivo e tipo. Mostra a chave uma única vez, com o arquivo de configuração e o comando prontos para copiar. Permite trocar a chave: a antiga deixa de valer na hora |
 
 ## Segurança
 
