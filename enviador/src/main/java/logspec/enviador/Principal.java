@@ -56,7 +56,7 @@ public final class Principal {
     }
 
     private static void enviar(Configuracao configuracao, Relato relato) throws IOException, FalhaException {
-        ArquivosDoLog arquivos = new ArquivosDoLog(configuracao.arquivo(), relato);
+        ArquivosDoLog arquivos = new ArquivosDoLog(configuracao.arquivo(), configuracao.rotacionados(), relato);
         ClienteDoServidor servidor = new ClienteDoServidor(configuracao.servidor(), configuracao.chave(),
                 Duration.ofMillis(Long.getLong(PROPRIEDADE_DA_ESPERA, PRIMEIRA_ESPERA_MS)));
         new Envio(arquivos, new Estado(configuracao.estado()), servidor, relato).executar();

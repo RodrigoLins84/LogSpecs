@@ -127,6 +127,8 @@ servidor=http://10.8.0.1:8080
 chave=...
 arquivo=/var/log/syslog
 estado=/var/lib/logspec/syslog_atanasio.estado
+# opcional: outra pasta com os arquivos rotacionados, como no Armbian (D87)
+rotacionados=/var/log.hdd
 ```
 
 1. Pega uma trava. Se outra execução ainda estiver rodando, sai com sucesso.

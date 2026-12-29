@@ -88,6 +88,7 @@
 | D84 | Um arquivo rotacionado só é dado como terminado quando um mais novo já tem uma linha completa | Logo depois da rotação, o programa que grava o log ainda escreve no arquivo antigo |
 | D85 | Sem o arquivo do marcador, o envio recomeça na primeira linha com data igual ou posterior a `dataUltimaLinha` | Repetir linhas do mesmo segundo é melhor que perdê-las |
 | D86 | Os testes de integração do enviador ficam em `enviador/` e rodam o jar contra o `quarkus-run.jar` | É o que roda de verdade, dos dois lados. Exige `./mvnw package` na raiz antes |
+| D87 | Campo opcional `rotacionados`, com outra pasta onde procurar os arquivos antigos. Sem ele, há um aviso se `/var/log.hdd` tiver algum | Visto na máquina real: o Armbian deixa `/var/log` na memória, copia-o para `/var/log.hdd`, faz a rotação lá e esvazia o original |
 
 ## Pontos de atenção
 

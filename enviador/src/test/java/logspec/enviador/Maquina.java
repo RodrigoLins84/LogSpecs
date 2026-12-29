@@ -17,6 +17,8 @@ final class Maquina {
 
     final Path syslog;
     final Path estado;
+    /** Nulo para não ir na configuração. */
+    Path rotacionados;
     final Servidor servidor;
     final Servidor.Log log;
     private final Path configuracao;
@@ -54,7 +56,7 @@ final class Maquina {
 
     Process iniciar(URI endereco, String... opcoesDoJava) throws IOException {
         Files.writeString(configuracao, "servidor=" + endereco + "\nchave=" + log.chave() + "\narquivo=" + syslog
-                + "\nestado=" + estado + "\n", StandardCharsets.UTF_8);
+                + "\nestado=" + estado + "\n" + (rotacionados == null ? "" : "rotacionados=" + rotacionados + "\n"), StandardCharsets.UTF_8);
         List<String> opcoes = new java.util.ArrayList<>(List.of(opcoesDoJava));
         opcoes.add("-D" + Principal.PROPRIEDADE_DA_ESPERA + "=10");
         return Enviador.iniciar(opcoes, configuracao.toString());

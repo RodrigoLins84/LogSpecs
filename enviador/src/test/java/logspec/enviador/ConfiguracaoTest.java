@@ -2,6 +2,7 @@ package logspec.enviador;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +27,8 @@ class ConfiguracaoTest {
         assertEquals("abc", lida.chave());
         assertEquals(Path.of("/var/log/ação"), lida.arquivo());
         assertEquals(Path.of("/var/lib/logspec/a.estado"), lida.estado());
+        assertNull(lida.rotacionados());
+        assertEquals(Path.of("/var/log.hdd"), ler(COMPLETA + "rotacionados=/var/log.hdd\n").rotacionados());
     }
 
     @Test
@@ -34,6 +37,7 @@ class ConfiguracaoTest {
         recusada(COMPLETA.replace("chave=abc", "chave="), "chave");
         recusada(COMPLETA + "chavee=1\n", "chavee");
         recusada(COMPLETA.replace("/var/log/ação", "syslog"), "arquivo");
+        recusada(COMPLETA + "rotacionados=\n", "rotacionados");
         recusada(COMPLETA.replace("http://10.8.0.1:8080/", "10.8.0.1:8080"), "servidor");
         recusada(COMPLETA.replace("8080/", "8080/api"), "servidor");
         String erro = recusada(COMPLETA.replace("chave=abc", "chave=segredo é"), "chave");

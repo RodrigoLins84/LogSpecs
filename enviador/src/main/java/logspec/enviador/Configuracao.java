@@ -16,18 +16,20 @@ import java.util.TreeSet;
 /** O arquivo {@code .properties} de um log, em UTF-8. */
 final class Configuracao {
 
-    private static final Set<String> CAMPOS = Set.of("servidor", "chave", "arquivo", "estado");
+    private static final Set<String> CAMPOS = Set.of("servidor", "chave", "arquivo", "estado", "rotacionados");
 
     private final URI servidor;
     private final String chave;
     private final Path arquivo;
     private final Path estado;
+    private final Path rotacionados;
 
-    private Configuracao(URI servidor, String chave, Path arquivo, Path estado) {
+    private Configuracao(URI servidor, String chave, Path arquivo, Path estado, Path rotacionados) {
         this.servidor = servidor;
         this.chave = chave;
         this.arquivo = arquivo;
         this.estado = estado;
+        this.rotacionados = rotacionados;
     }
 
     static Configuracao ler(Path caminho) throws FalhaException {
@@ -50,7 +52,8 @@ final class Configuracao {
             throw new FalhaException("O campo chave de " + caminho + " tem caracteres inválidos");
         }
         return new Configuracao(endereco(obrigatorio(valores, "servidor", caminho)), chave,
-                absoluto(valores, "arquivo", caminho), absoluto(valores, "estado", caminho));
+                absoluto(valores, "arquivo", caminho), absoluto(valores, "estado", caminho),
+                valores.containsKey("rotacionados") ? absoluto(valores, "rotacionados", caminho) : null);
     }
 
     URI servidor() {
@@ -67,6 +70,11 @@ final class Configuracao {
 
     Path estado() {
         return estado;
+    }
+
+    /** @return outra pasta em que procurar os arquivos rotacionados, ou nulo */
+    Path rotacionados() {
+        return rotacionados;
     }
 
     private static String obrigatorio(Properties valores, String campo, Path caminho) throws FalhaException {

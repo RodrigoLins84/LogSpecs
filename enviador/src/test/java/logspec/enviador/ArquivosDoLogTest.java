@@ -83,7 +83,7 @@ class ArquivosDoLogTest {
 
     private ArquivosDoLog arquivos() {
         PrintStream texto = new PrintStream(avisos, true, StandardCharsets.UTF_8);
-        return new ArquivosDoLog(pasta.resolve("syslog"), new Relato(texto, texto));
+        return new ArquivosDoLog(pasta.resolve("syslog"), null, new Relato(texto, texto));
     }
 
     private List<String> nomes() throws Exception {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -193,6 +194,50 @@ class EnvioIT {
         assertTrue(saida.contains("puladas: 100"), saida);
         maquina.conferir(juntas(linhas(0, 200), linhas(400, 500)));
         assertFalse(maquina.enviar().contains("Aviso"));
+    }
+
+    /** Copia o log para o disco, faz a rotação lá e esvazia o da memória, como o armbian-ramlog. */
+    @Test
+    void rotacaoDoArmbianEmOutraPasta() throws Exception {
+        Maquina maquina = new Maquina(pasta);
+        Path disco = Files.createDirectory(maquina.syslog.getParent().resolveSibling("log.hdd"));
+        Arquivos.gravar(disco.resolve("syslog.1"), String.join("\n", linhas(0, 1100)) + "\n");
+        maquina.acrescentar(linhas(1100, 1200));
+        maquina.rotacionados = disco;
+        maquina.enviar();
+        maquina.conferir(linhas(0, 1200));
+
+        maquina.acrescentar(linhas(1200, 1300));
+        maquina.renomear(disco.resolve("syslog.1"), disco.resolve("syslog.2"));
+        maquina.compactar(disco.resolve("syslog.2"));
+        Files.copy(maquina.syslog, disco.resolve("syslog.1"));
+        // Uma execução entre a cópia e o esvaziamento vê o mesmo log nos dois lugares.
+        String saida = maquina.enviar();
+        assertFalse(saida.contains("Aviso"), saida);
+        maquina.conferir(linhas(0, 1300));
+        maquina.acrescentar(linhas(1300, 1310));
+        Files.copy(maquina.syslog, disco.resolve("syslog.1"), StandardCopyOption.REPLACE_EXISTING);
+        Files.write(maquina.syslog, new byte[0]);
+        maquina.acrescentar(linhas(1310, 1400));
+        saida = maquina.enviar();
+        assertFalse(saida.contains("Aviso"), saida);
+        maquina.conferir(linhas(0, 1400));
+    }
+
+    @Test
+    void semOCampoAvisaDosRotacionadosDoArmbian() throws Exception {
+        Maquina maquina = new Maquina(pasta);
+        Path disco = Files.createDirectory(maquina.syslog.getParent().resolveSibling("log.hdd"));
+        Arquivos.gravar(disco.resolve("syslog.1"), "antiga\n");
+        maquina.acrescentar(linhas(0, 1));
+        String saida = maquina.enviar();
+        assertTrue(saida.contains("rotacionados=" + disco), saida);
+        maquina.rotacionados = disco.resolve("nao-existe");
+        Files.delete(maquina.estado);
+        maquina.acrescentar(linhas(1, 2));
+        maquina.enviar();
+        Files.write(maquina.syslog, new byte[0]);
+        assertEquals(1, Enviador.esperar(maquina.iniciar(maquina.servidor.endereco())).codigo());
     }
 
     @Test

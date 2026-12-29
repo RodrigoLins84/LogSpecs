@@ -104,10 +104,13 @@ final class ArquivosDoLog {
     }
 
     private final Path atual;
+    private final Path outraPasta;
     private final Relato relato;
 
-    ArquivosDoLog(Path atual, Relato relato) {
+    /** @param outraPasta onde também procurar os rotacionados, ou nulo */
+    ArquivosDoLog(Path atual, Path outraPasta, Relato relato) {
         this.atual = atual;
+        this.outraPasta = outraPasta;
         this.relato = relato;
     }
 
@@ -189,17 +192,17 @@ final class ArquivosDoLog {
     }
 
     /** Do mais antigo para o mais novo, pelo número ou pela data do nome. A data de modificação muda em uma cópia. */
-    private List<Rotacionado> rotacionados() throws IOException {
-        String nome = atual.getFileName().toString();
-        List<Rotacionado> encontrados = new ArrayList<>();
-        try (Stream<Path> vizinhos = Files.list(atual.getParent())) {
-            for (Path vizinho : vizinhos.collect(Collectors.toList())) {
-                String outro = vizinho.getFileName().toString();
-                Matcher sufixo = SUFIXO.matcher(outro.startsWith(nome) ? outro.substring(nome.length()) : "");
-                if (sufixo.matches() && Files.isRegularFile(vizinho)) {
-                    encontrados.add(new Rotacionado(vizinho, sufixo));
-                }
+    private List<Rotacionado> rotacionados() throws IOException, FalhaException {
+        List<Rotacionado> encontrados = new ArrayList<>(rotacionadosEm(atual.getParent()));
+        if (outraPasta != null) {
+            if (!Files.isDirectory(outraPasta)) {
+                throw new FalhaException("Não achei a pasta do campo rotacionados: " + outraPasta);
             }
+            if (!Files.isSameFile(outraPasta, atual.getParent())) {
+                encontrados.addAll(rotacionadosEm(outraPasta));
+            }
+        } else {
+            avisarDoArmbian();
         }
         String ilegiveis = encontrados.stream().filter(r -> !r.legivel()).map(r -> r.caminho.toString()).sorted()
                 .collect(Collectors.joining(", "));
@@ -213,6 +216,31 @@ final class ArquivosDoLog {
         }
         encontrados.sort(Comparator.<Rotacionado, String>comparing(r -> r.data == null ? "" : r.data)
                 .thenComparing(r -> -r.numero).thenComparing(r -> r.caminho));
+        return encontrados;
+    }
+
+    /** O Armbian deixa /var/log na memória e faz a rotação em /var/log.hdd. */
+    private void avisarDoArmbian() throws IOException {
+        Path pasta = atual.resolveSibling("").toAbsolutePath().normalize();
+        Path noDisco = pasta.resolveSibling(pasta.getFileName() + ".hdd");
+        if (Files.isDirectory(noDisco) && !rotacionadosEm(noDisco).isEmpty()) {
+            relato.avisar("Há arquivos rotacionados em " + noDisco + ", que não estão sendo enviados. Acrescente à"
+                    + " configuração: rotacionados=" + noDisco);
+        }
+    }
+
+    private List<Rotacionado> rotacionadosEm(Path pasta) throws IOException {
+        String nome = atual.getFileName().toString();
+        List<Rotacionado> encontrados = new ArrayList<>();
+        try (Stream<Path> vizinhos = Files.list(pasta)) {
+            for (Path vizinho : vizinhos.collect(Collectors.toList())) {
+                String outro = vizinho.getFileName().toString();
+                Matcher sufixo = SUFIXO.matcher(outro.startsWith(nome) ? outro.substring(nome.length()) : "");
+                if (sufixo.matches() && Files.isRegularFile(vizinho)) {
+                    encontrados.add(new Rotacionado(vizinho, sufixo));
+                }
+            }
+        }
         return encontrados;
     }
 }

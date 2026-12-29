@@ -87,6 +87,12 @@ sudo install -o logspec -m 600 /dev/null /etc/logspec/syslog_atanasio.properties
 sudoedit /etc/logspec/syslog_atanasio.properties
 ```
 
+No Armbian, `/var/log` costuma ficar na memória, e a rotação é feita em `/var/log.hdd`. Se essa pasta existir na máquina, acrescente à configuração, **antes do primeiro envio**:
+
+```properties
+rotacionados=/var/log.hdd
+```
+
 Teste à mão. O primeiro envio manda também os arquivos rotacionados (`syslog.1`, `syslog.2.gz`…) e pode demorar. Se for interrompido, rode de novo:
 
 ```bash
