@@ -1,6 +1,6 @@
 # 9. Log contínuo por máquina
 
-**Situação:** cadastro de tipos e logs pronto (sprint 12); o resto é proposta, para os sprints 13 a 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P3 (D69), P4 (D70) e a chave de P8 (D71).
+**Situação:** cadastro de tipos e logs (sprint 12) e recepção (sprint 13) prontos; o resto é proposta, para os sprints 14 a 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P1 e P2 (D75), P3 (D69), P4 (D70) e P8 (D71 e D76).
 
 ## O que muda
 
@@ -66,10 +66,11 @@ Por isso o marcador tem três partes:
 
 O ano é decidido na recepção e gravado. Não muda depois.
 
-- O pedido leva `dataReferencia`: a data da última linha salva. No primeiro envio, quando ela não existe, é a data da primeira linha do arquivo mais antigo. O enviador a obtém lendo todos os arquivos uma vez, na ordem do envio, e contando as viradas de ano para trás a partir da data atual da máquina. Assim, um histórico de mais de um ano também recebe os anos certos.
+- Cada linha é datada a partir da anterior. Para a primeira de uma página, vale a `dataUltimaLinha` do marcador gravado.
+- No primeiro envio, quando não há marcador, o pedido leva `dataReferencia`: a data da primeira linha do arquivo mais antigo. O enviador a obtém lendo todos os arquivos uma vez, na ordem do envio, e contando as viradas de ano para trás a partir da data atual da máquina. Assim, um histórico de mais de um ano também recebe os anos certos.
 - Uma queda de mais de 6 meses em relação à linha anterior é virada de ano; uma subida de mais de 6 meses é volta ao ano anterior (D15).
-- Linhas em formato ISO já trazem o ano.
-- Linha sem cabeçalho recebe o horário da anterior.
+- Linhas em formato ISO já trazem o ano, que vale também para a linha seguinte.
+- Linha sem cabeçalho, em branco ou com uma data que não existe naquele ano recebe o horário da anterior.
 - Limite conhecido: um log com mais de 6 meses de silêncio é datado errado, como hoje.
 
 A resposta devolve a `dataUltimaLinha` com o ano, e é ela que o enviador guarda.
@@ -91,12 +92,20 @@ A resposta devolve a `dataUltimaLinha` com o ano, e é ela que o enviador guarda
 | Resposta | Quando |
 |---|---|
 | 200 | Gravada. Traz o novo `marcador` |
-| 400 | Mais de 1.000 linhas, nenhuma linha ou campo inválido |
+| 400 | Mais de 1.000 linhas, nenhuma linha, linha com `\n` no meio ou campo inválido |
 | 401 | Chave ausente, errada ou revogada |
-| 409 | `marcadorAnterior` diferente do gravado. Traz o `marcador` atual |
+| 409 | `marcadorAnterior` diferente do gravado. Traz o `marcador` atual, que falta se o servidor ainda não tiver nada |
 | 413 | Página com mais de 8 MB ou linha com mais de 1 MB (D37) |
 
-`GET /api/recepcao/marcador` devolve o marcador atual, para o enviador que perdeu o estado.
+Com erro, nada é gravado.
+
+- `dataReferencia` é obrigatória só no primeiro envio. Depois pode faltar; se vier, tem de ser igual à `dataUltimaLinha` do marcador.
+- `arquivo` é o SHA-256 em hexadecimal, com 64 letras minúsculas e números. No mesmo arquivo, `posicao` tem de crescer.
+- O limite de 1 MB por linha é em bytes UTF-8, e o de 8 MB é do JSON inteiro. Um byte zerado ocupa 6 no JSON (`\u0000`).
+- As linhas em branco também são gravadas, para a contagem bater com a do arquivo.
+- O texto fica como veio, com cores e `#033`. Só sai o `\r` do fim, e vira `�` o que o PostgreSQL não aceita: o caractere nulo e metade de um par UTF-16.
+
+`GET /api/recepcao/marcador` devolve `{"marcador": …}`, para o enviador que perdeu o estado, ou `{}` se o log ainda não recebeu nada.
 
 ## Enviador
 
@@ -162,8 +171,9 @@ create table evento_continuo (
   id bigint generated always as identity primary key,
   log_id uuid not null references log_maquina(id) on delete cascade,
   versao_regras_id uuid not null references versao_regras(id),
-  -- mais as colunas de "evento" que descrevem o resultado:
-  -- ocorrido_em, host, processo, pid, regra, categoria, severidade, campos, mensagem...
+  -- mais as colunas de "evento" que descrevem o resultado: ocorrido_em, host, processo, pid, cabecalho_interno,
+  -- agrupamento, regra, categoria, severidade, repeticoes, campos e mensagem.
+  -- As linhas e o texto estão em linha_log, pelo evento_id.
 );
 
 create table linha_log (
@@ -195,7 +205,8 @@ Se a primeira linha de um log não tiver cabeçalho nem anterior, recebe o horá
 
 O aplicativo não tem login e escuta só em `127.0.0.1` (D9). Para receber da rede, é preciso abri-lo, e isso não pode expor o resto:
 
-- com `quarkus.http.host` aberto, um filtro só deixa passar `/api/recepcao/` para quem não é a própria máquina. O resto responde 403;
+- para receber, inicie com `QUARKUS_HTTP_HOST=0.0.0.0`. O padrão continua `127.0.0.1`. Não use o IP da VPN: o `localhost` deixaria de responder, e com ele a interface;
+- um filtro só deixa passar `/api/recepcao/` para quem não acessa por loopback (`127.0.0.1` ou `::1`). O resto, com a interface, responde 403, mesmo no próprio servidor se o endereço usado for o da VPN. Vale o endereço da conexão; `X-Forwarded-For` é ignorado;
 - a chave vale para um log só, tem 256 bits aleatórios e fica no banco apenas como SHA-256;
 - as máquinas chegam ao servidor por VPN, que já criptografa o caminho, então HTTP basta. O firewall do servidor deve aceitar a porta 8080 só pela interface da VPN. Sem a VPN, seria preciso HTTPS ou um túnel SSH;
 - não ponha um proxy reverso na mesma máquina: todo acesso pareceria local e o filtro deixaria passar tudo.

@@ -10,6 +10,8 @@ A `V3` acrescenta a `analise` quem escreveu o relatório descritivo, quando, e s
 
 A `V4` cria `tipo_log` e `log_maquina`, do log contínuo (`09-log-continuo.md`). Não mexe nas tabelas das análises.
 
+A `V5` cria `linha_log` e `evento_continuo`, com as linhas recebidas das máquinas e os eventos achados nelas.
+
 `evento.texto` tem uma linha por linha do log, sem o cabeçalho do syslog, na ordem de `evento.linhas`.
 
 Salvar regras cria sempre uma versão nova. Uma análise aponta para a versão usada, então resultados antigos continuam explicáveis.
@@ -47,6 +49,7 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /tipos-de-log` · `POST /tipos-de-log` · `PUT /tipos-de-log/{id}` · `DELETE /tipos-de-log/{id}` | Tipos de log: nome, descrição e conjunto de regras. Excluir um tipo em uso responde 409 e diz quais logs o usam |
 | `GET /logs` · `POST /logs` · `PUT /logs/{id}` · `DELETE /logs/{id}` | Logs das máquinas: nome, máquina, caminho do arquivo e tipo. Criar devolve a `chave` de envio, que não aparece em mais nenhuma consulta |
 | `POST /logs/{id}/chave` | Troca a chave e devolve a nova. A antiga deixa de valer na hora |
+| `POST /recepcao/paginas` · `GET /recepcao/marcador` | Recebe até 1.000 linhas de uma máquina e diz até onde o envio chegou. Pede `Authorization: Bearer` com a chave do log. São os únicos endereços que respondem a outras máquinas; o resto responde 403 (`09-log-continuo.md`) |
 | `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Endereço do LM Studio e modelo, na tabela `configuracao`. Gravar não testa a conexão |
 | `GET /assistente/modelos` | Modelos do endereço gravado; é o teste de conexão. Responde 502 sem conexão e 504 se demorar, com o que fazer em `detail` |
 | `POST /assistente/explicar` | Função 1. Recebe `analiseId` e de 1 a 40 `eventos`. Responde 409 sem modelo escolhido, 502 e 504 como acima |

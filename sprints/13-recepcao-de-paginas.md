@@ -13,7 +13,7 @@
 - [x] 13.2 No motor, datar linhas a partir de uma data de referência anterior a elas
 - [x] 13.3 `POST /recepcao/paginas`: linhas e marcador em uma transação, com trava por log
 - [x] 13.4 `GET /recepcao/marcador`
-- [ ] 13.5 Autenticação pela chave e filtro que só abre `/api/recepcao/` para outras máquinas
+- [x] 13.5 Autenticação pela chave e filtro que só abre `/api/recepcao/` para outras máquinas
 
 ## Critérios de aceite
 

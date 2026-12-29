@@ -10,7 +10,7 @@
 | D6 | Envio manual de arquivos | Escolha do usuário. O motor recebe uma sequência de linhas, então a leitura contínua pode vir depois |
 | D7 | PostgreSQL | Escolha do usuário |
 | D8 | Heartbeat calculado pelo horário do log | O heartbeat é uma mensagem repetida no próprio log, e a análise é feita depois do fato |
-| D9 | Sem login, só em `127.0.0.1` | Uso local por uma pessoa. Rever antes de abrir para a rede |
+| D9 | Sem login, só em `127.0.0.1` | Uso local por uma pessoa. Revisto no sprint 13: pode escutar na rede para receber logs, e o resto continua só local (D76) |
 | D10 | Modelo recebe um schema plano | Modelos locais pequenos erram em estruturas aninhadas |
 | D11 | Sem classificação por palavras soltas | No logspec anterior, "fail" em "fail Over" virava erro |
 | D12 | Sem contêineres: PostgreSQL 17 embutido (`io.zonky.test:embedded-postgres`) nos testes e `./banco-local.sh` em dev | Escolha do usuário. O script usa os binários de PostgreSQL instalados na máquina (16 ou mais novo), com dados em `dados/postgres`. Em outra instalação, use `LOGSPEC_DB_URL`, `LOGSPEC_DB_USUARIO` e `LOGSPEC_DB_SENHA` |
@@ -76,6 +76,11 @@
 | D72 | O nome do log distingue máquinas com o mesmo nome e o mesmo arquivo; só o par máquina e nome é único. O nome aceita só letras sem acento, números, `.`, `-` e `_` | Pedido do usuário: `syslog_atanasio` e `syslog_patioestacao` são ambos o syslog de uma `orangepi`. O nome vira nome de arquivo e parte de um comando na máquina |
 | D73 | A tela Regras cria conjuntos, vazios ou copiados da última versão salva de outro. Renomear continua só pela API | Cada tipo de log precisa do seu |
 | D74 | Erro de cadastro traz `campo` no Problem Details, separado de `erros[]` | `erros[]` tem códigos da validação de regras, que não servem para um cadastro |
+| D75 | O marcador do envio tem arquivo, posição e data, e fica no servidor, gravado na mesma transação das linhas (P1 e P2) | 30% das linhas do log real dividem o segundo com outra, então só a data não basta. Guardá-lo com as linhas impede perda e repetição quando a resposta se perde |
+| D76 | De outra máquina, só `/api/recepcao/` responde (o filtro de P8). "Outra máquina" é tudo o que não chega por loopback, pelo endereço da conexão | Escolha do usuário: as telas são usadas só no servidor, em `http://localhost:8080`. Não há login que proteja o resto |
+| D77 | O ano de cada linha recebida vem da linha anterior. `dataReferencia` só é obrigatória no primeiro envio e, depois, não pode contradizer o marcador | O servidor já sabe a data da última linha, e dois valores diferentes esconderiam um erro do enviador |
+| D78 | As linhas do log contínuo são gravadas como vieram, também as em branco | A contagem pode ser conferida com a do arquivo, e regras novas podem ser aplicadas ao original |
+| D79 | `evento_continuo` não copia as linhas nem o texto | `linha_log.evento_id` já leva a eles, e o log cresce sem limite |
 
 ## Pontos de atenção
 

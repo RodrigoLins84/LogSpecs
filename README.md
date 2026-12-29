@@ -45,11 +45,19 @@ java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json --dat
 
 ## Logs das máquinas (em construção)
 
-Já dá para cadastrar os logs que cada máquina vai enviar. A recepção e o programa que envia chegam nos próximos sprints.
+Já dá para cadastrar os logs que cada máquina vai enviar, e o servidor já os recebe. O programa que envia e o painel chegam nos próximos sprints.
 
 1. Em **Regras**, use **Novo conjunto** se o tipo de log precisar de regras próprias.
 2. Em **Tipos de log**, crie um tipo e escolha o conjunto.
 3. Em **Cadastro de logs**, cadastre o log e copie a chave: ela só aparece uma vez. Máquinas com o mesmo nome são distinguidas pelo nome do log, como `syslog_atanasio` e `syslog_patioestacao`.
+
+Para receber logs de outras máquinas, o aplicativo precisa escutar na rede:
+
+```bash
+QUARKUS_HTTP_HOST=0.0.0.0 java -jar target/quarkus-app/quarkus-run.jar
+```
+
+Outras máquinas só alcançam a recepção, em `/api/recepcao/`, que exige a chave. As telas e o resto respondem 403 a elas: use-os no servidor, em `http://localhost:8080`, e não pelo IP da VPN. Libere a porta 8080 no firewall só para a interface da VPN, e não ponha um proxy reverso na mesma máquina, porque todo acesso pareceria local.
 
 ## Assistente com o LM Studio
 
