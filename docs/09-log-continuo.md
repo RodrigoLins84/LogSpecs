@@ -189,7 +189,7 @@ Se a primeira linha de um log não tiver cabeçalho nem anterior, recebe o horá
 | **Logs** (painel) | Os logs disponíveis: nome, máquina, tipo, período guardado, último recebimento e quantas linhas em cada situação |
 | **Log** | Linhas na ordem do log, com data inicial e final, filtro por situação e texto, legenda com a contagem no período e a cor em cada linha. Clicar abre o evento, com as linhas do grupo e os campos |
 | **Tipos de log** | Cadastro, com a escolha do conjunto de regras |
-| **Cadastro de log** | Nome, máquina, caminho do arquivo e tipo. Mostra a chave uma única vez, com o arquivo de configuração e o comando prontos para copiar. Permite trocar a chave: a antiga deixa de valer na hora |
+| **Cadastro de logs** | Nome, máquina, caminho do arquivo e tipo. Mostra a chave uma única vez, com o arquivo de configuração e o comando prontos para copiar. Permite trocar a chave: a antiga deixa de valer na hora |
 
 ## Segurança
 

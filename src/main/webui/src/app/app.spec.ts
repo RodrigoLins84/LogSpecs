@@ -22,6 +22,8 @@ describe('App', () => {
       ['Análises', '/analises'],
       ['Nova análise', '/analises/nova'],
       ['Regras', '/regras'],
+      ['Tipos de log', '/tipos-de-log'],
+      ['Cadastro de logs', '/cadastro-de-logs'],
       ['Configurações', '/configuracoes'],
     ]);
   });
@@ -32,6 +34,8 @@ describe('App', () => {
     ['/analises/nova', '/analises/nova', 'Nova análise'],
     ['/analises/123', '/analises/123', 'Resultado'],
     ['/regras', '/regras', 'Regras'],
+    ['/tipos-de-log', '/tipos-de-log', 'Tipos de log'],
+    ['/cadastro-de-logs', '/cadastro-de-logs', 'Cadastro de logs'],
     ['/configuracoes', '/configuracoes', 'Configurações'],
     ['/nao-existe', '/analises', 'Análises'],
   ])('%s abre %s com o título %s', async (endereco, destino, titulo) => {

@@ -26,6 +26,17 @@ export const routes: Routes = [
     canDeactivate: [confirmarSaida],
   },
   {
+    path: 'tipos-de-log',
+    title: 'Tipos de log · logspec',
+    loadComponent: () => import('./telas/tipos-de-log/tipos-de-log').then((m) => m.TiposDeLog),
+  },
+  {
+    path: 'cadastro-de-logs',
+    title: 'Cadastro de logs · logspec',
+    loadComponent: () =>
+      import('./telas/cadastro-de-logs/cadastro-de-logs').then((m) => m.CadastroDeLogs),
+  },
+  {
     path: 'configuracoes',
     title: 'Configurações · logspec',
     loadComponent: () => import('./telas/configuracoes/configuracoes').then((m) => m.Configuracoes),

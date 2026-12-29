@@ -64,3 +64,14 @@ a.p-button {
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
+
+/* Formulário em uma janela. */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.acoes-da-linha {
+  white-space: nowrap;
+}

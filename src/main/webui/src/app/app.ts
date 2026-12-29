@@ -33,6 +33,8 @@ export class App {
     },
     { label: 'Nova análise', icon: 'pi pi-upload', routerLink: '/analises/nova' },
     { label: 'Regras', icon: 'pi pi-objects-column', routerLink: '/regras' },
+    { label: 'Tipos de log', icon: 'pi pi-tags', routerLink: '/tipos-de-log' },
+    { label: 'Cadastro de logs', icon: 'pi pi-server', routerLink: '/cadastro-de-logs' },
     { label: 'Configurações', icon: 'pi pi-cog', routerLink: '/configuracoes' },
   ];
 }

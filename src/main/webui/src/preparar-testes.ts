@@ -20,3 +20,6 @@ window.ResizeObserver ??= class {
     // Idem.
   }
 };
+
+// O jsdom não rola a página, e a lista do p-select rola até a opção escolhida.
+Element.prototype.scrollIntoView ??= () => undefined;
