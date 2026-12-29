@@ -10,9 +10,9 @@
 ## Tarefas
 
 - [x] 15.1 Entrada do motor que recebe linhas já datadas e devolve só os eventos fechados
-- [ ] 15.2 Processador em segundo plano: eventos e situação das linhas na mesma transação
-- [ ] 15.3 Fechamento dos grupos depois de 10 minutos sem páginas
-- [ ] 15.4 Retomada ao iniciar o aplicativo
+- [x] 15.2 Processador em segundo plano: eventos e situação das linhas na mesma transação
+- [x] 15.3 Fechamento dos grupos depois de 10 minutos sem páginas
+- [x] 15.4 Retomada ao iniciar o aplicativo
 - [ ] 15.5 Reprocessar período, pela API
 
 ## Critérios de aceite

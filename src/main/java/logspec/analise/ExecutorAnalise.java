@@ -18,6 +18,7 @@ import logspec.motor.Analisador;
 import logspec.motor.ConjuntoRegrasCompilado;
 import logspec.motor.leitura.FonteLinhas;
 import logspec.motor.resultado.ResultadoAnalise;
+import logspec.regras.RegrasRecusadasException;
 import logspec.regras.ValidacaoRegras;
 import org.jboss.logging.Logger;
 
@@ -79,7 +80,7 @@ public class ExecutorAnalise {
     }
 
     private void analisar(Tarefa tarefa, BooleanSupplier parando) throws IOException, SQLException {
-        ConjuntoRegrasCompilado regras = compilar(tarefa.regras());
+        ConjuntoRegrasCompilado regras = validacao.compilar(tarefa.regras());
         List<FonteLinhas> fontes = tarefa.arquivos().stream()
                 .<FonteLinhas>map(caminho -> () -> armazem.abrir(caminho)).toList();
         try (GravadorResultado gravador = new GravadorResultado(conexoes, tarefa.id())) {
@@ -93,24 +94,6 @@ public class ExecutorAnalise {
         }
     }
 
-    /** Já foram validadas ao salvar, mas a validação pode ter ficado mais rígida desde então. */
-    private ConjuntoRegrasCompilado compilar(String regras) {
-        ValidacaoRegras.Resultado resultado = validacao.validar(regras);
-        if (!resultado.valido()) {
-            throw new RegrasRecusadas(resultado.problemas().getFirst().caminho() + ": "
-                    + resultado.problemas().getFirst().mensagem());
-        }
-        return ConjuntoRegrasCompilado.compilar(resultado.conjunto());
-    }
-
-    private static final class RegrasRecusadas extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        RegrasRecusadas(String mensagem) {
-            super(mensagem);
-        }
-    }
-
     private void falhar(UUID id, String motivo) {
         AnaliseSalva analise = banco.find(AnaliseSalva.class, id);
         analise.situacao = Situacao.FALHOU;
@@ -120,7 +103,7 @@ public class ExecutorAnalise {
 
     private static String motivo(Throwable e) {
         return switch (e) {
-            case RegrasRecusadas r -> "As regras desta versão não são mais aceitas: " + r.getMessage();
+            case RegrasRecusadasException r -> "As regras desta versão não são mais aceitas: " + r.getMessage();
             case NoSuchFileException n -> "Um dos arquivos enviados não está mais no disco";
             case IOException io -> "Falha ao ler os arquivos: " + io.getMessage();
             case OutOfMemoryError m -> "Faltou memória para a análise";

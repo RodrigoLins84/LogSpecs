@@ -24,10 +24,12 @@ public class RecepcaoRecurso {
 
     private final Recepcao recepcao;
     private final LogQueEnvia quemEnvia;
+    private final FilaDeLogs fila;
 
-    RecepcaoRecurso(Recepcao recepcao, LogQueEnvia quemEnvia) {
+    RecepcaoRecurso(Recepcao recepcao, LogQueEnvia quemEnvia, FilaDeLogs fila) {
         this.recepcao = recepcao;
         this.quemEnvia = quemEnvia;
+        this.fila = fila;
     }
 
     /** @param marcador falta se o log ainda não recebeu nada */
@@ -57,7 +59,9 @@ public class RecepcaoRecurso {
         if (pagina == null) {
             throw ErroApi.pedidoInvalido("Falta o corpo do pedido");
         }
-        return new MarcadorAtual(recepcao.receber(quemEnvia.chaveSha256(), pagina));
+        Recepcao.Recebida recebida = recepcao.receber(quemEnvia.chaveSha256(), pagina);
+        fila.acordar(recebida.log());
+        return new MarcadorAtual(recebida.marcador());
     }
 
     @GET

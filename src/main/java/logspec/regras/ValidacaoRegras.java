@@ -3,6 +3,7 @@ package logspec.regras;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Optional;
+import logspec.motor.ConjuntoRegrasCompilado;
 import logspec.motor.modelo.ConjuntoRegras;
 import logspec.motor.validacao.Problema;
 import logspec.motor.validacao.ValidadorRegras;
@@ -43,5 +44,15 @@ public class ValidacaoRegras {
         }
         List<Problema> problemas = ValidadorRegras.validar(conjunto);
         return new Resultado(problemas.stream().allMatch(Problema::aviso) ? conjunto : null, problemas);
+    }
+
+    /** Para regras já salvas: a validação pode ter ficado mais rígida desde então. */
+    public ConjuntoRegrasCompilado compilar(String json) {
+        Resultado resultado = validar(json);
+        if (!resultado.valido()) {
+            throw new RegrasRecusadasException(resultado.problemas().getFirst().caminho() + ": "
+                    + resultado.problemas().getFirst().mensagem());
+        }
+        return ConjuntoRegrasCompilado.compilar(resultado.conjunto());
     }
 }

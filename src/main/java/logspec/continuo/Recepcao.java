@@ -54,6 +54,10 @@ public class Recepcao {
     private record LogTravado(UUID id, Marcador marcador) {
     }
 
+    /** @param marcador o novo */
+    record Recebida(UUID log, Marcador marcador) {
+    }
+
     static ErroApi chaveRecusada() {
         return ErroApi.naoAutorizado("A chave de envio falta, está errada ou foi trocada");
     }
@@ -81,9 +85,8 @@ public class Recepcao {
         }
     }
 
-    /** @return o novo marcador */
     @Transactional
-    Marcador receber(String chaveSha256, Pagina pagina) {
+    Recebida receber(String chaveSha256, Pagina pagina) {
         pagina.conferir();
         try (Connection conexao = banco.getConnection()) {
             // Com a trava, a mesma página enviada duas vezes ao mesmo tempo espera e encontra o marcador já mudado.
@@ -93,7 +96,7 @@ public class Recepcao {
             LocalDateTime ultima = gravarLinhas(conexao, log.id(), pagina.linhas(), anterior);
             Marcador novo = new Marcador(pagina.arquivo(), pagina.posicao(), ultima);
             gravarMarcador(conexao, log.id(), novo);
-            return novo;
+            return new Recebida(log.id(), novo);
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }
