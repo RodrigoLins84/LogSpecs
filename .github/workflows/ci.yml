@@ -35,6 +35,33 @@ jobs:
       - run: npm run lint
       - run: npm test -- --watch=false
 
+  # Roda o jar do enviador, em Java 12, contra o servidor empacotado
+  enviador:
+    needs: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # O último é o que fica no PATH e roda o Maven
+      - uses: actions/setup-java@v6
+        id: java-das-maquinas
+        with:
+          distribution: zulu
+          java-version: 12
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B package -DskipTests
+      - name: Testes do enviador
+        working-directory: enviador
+        run: ../mvnw -B verify "-Djava.do.enviador=${{ steps.java-das-maquinas.outputs.path }}/bin/java"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: enviador
+          path: enviador/target/enviador.jar
+          if-no-files-found: error
+
   empacotamento:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
