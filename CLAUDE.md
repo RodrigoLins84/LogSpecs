@@ -26,6 +26,7 @@ Sistema que lê arquivos syslog do Linux enviados pelo usuário, aplica regras e
 - `motor/`: motor puro. **Não importa nada de Quarkus, Jakarta ou banco.** Entrada: regras + linhas. Saída: resultado
 - `regras/`: conjuntos e versões de regras
 - `analise/`: envio de arquivos, execução e consulta
+- `continuo/`: tipos de log e logs das máquinas (`docs/09-log-continuo.md`)
 - `assistente/`: conversa com o LM Studio
 - `relatorio/`: relatório compacto e descritivo
 - `src/main/webui`: Angular, com uma pasta por tela em `app/telas`

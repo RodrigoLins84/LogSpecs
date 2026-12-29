@@ -1,6 +1,6 @@
 # 9. Log contínuo por máquina
 
-**Situação: proposta**, para os sprints 12 a 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar.
+**Situação:** cadastro de tipos e logs pronto (sprint 12); o resto é proposta, para os sprints 13 a 16. As decisões abaixo (P1 a P12) entram em `08-decisoes.md`, com número definitivo, no sprint que as implementar. Já entraram P3 (D69), P4 (D70) e a chave de P8 (D71).
 
 ## O que muda
 

@@ -43,6 +43,14 @@ java -jar target/quarkus-app/quarkus-run.jar analisar --regras REGRAS.json --dat
 2. No resultado, comece pelo **Resumo**, que mostra primeiro o que exige atenção.
 3. Em **Regras**, ajuste ou crie regras e salve. Depois, no resultado, use **Reprocessar** para comparar.
 
+## Logs das máquinas (em construção)
+
+Já dá para cadastrar os logs que cada máquina vai enviar. A recepção e o programa que envia chegam nos próximos sprints.
+
+1. Em **Regras**, use **Novo conjunto** se o tipo de log precisar de regras próprias.
+2. Em **Tipos de log**, crie um tipo e escolha o conjunto.
+3. Em **Cadastro de logs**, cadastre o log e copie a chave: ela só aparece uma vez. Máquinas com o mesmo nome são distinguidas pelo nome do log, como `syslog_atanasio` e `syslog_patioestacao`.
+
 ## Assistente com o LM Studio
 
 Abra o LM Studio, inicie o servidor local dele e, em **Configurações**, teste a conexão e escolha o modelo. O endereço padrão é `http://localhost:1234/v1`.

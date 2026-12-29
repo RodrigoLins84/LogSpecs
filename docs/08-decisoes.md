@@ -50,7 +50,7 @@
 | D46 | `block.data` guarda o que o bloco não mostra, como um campo opcional escrito com o valor padrão | Sem isso, a ida e volta mudaria o JSON de itens que o usuário só abriu |
 | D47 | Bloco solto e condição repetida impedem salvar | Não têm lugar no JSON e sumiriam em silêncio |
 | D48 | Mudar um `id` não altera as referências a ele | A mudança ficaria escondida em outros itens. A validação aponta cada uma |
-| D49 | A tela Regras não cria nem renomeia conjuntos | Escolha do usuário no sprint 7. Pela API, isso já é possível |
+| D49 | A tela Regras não cria nem renomeia conjuntos | Escolha do usuário no sprint 7. Pela API, isso já é possível. **Substituída em parte por D73:** criar já dá |
 | D50 | As linhas para teste são lidas do arquivo enviado, por `GET /analises/{id}/linhas` | O banco guarda o texto sem o cabeçalho do syslog e sem as cores, e o teste precisa da linha inteira |
 | D51 | `/regras/testar` recebe a regra em edição e diz onde ela casa mas perde | Só com a vencedora, o usuário não saberia se a regra dele está errada ou se outra veio antes |
 | D52 | A análise a comparar fica no endereço (`?comparar=`), e não no banco | Dispensa migração e sobrevive a recarregar a página. Em troca, ao abrir a análise pela lista, a comparação não aparece |
@@ -70,6 +70,12 @@
 | D66 | O erro devolvido ao modelo não cita o log, e as mensagens que falharam vão em um bloco de dados | O log não pode virar instrução em uma nova tentativa |
 | D67 | Os modelos prontos do servidor vêm do conjunto de exemplo; os da tela são uma cópia conferida por teste | Evita que os dois se afastem |
 | D68 | O relatório descritivo parte do JSON do relatório compacto, e não do texto dele | O texto cita mensagens não reconhecidas, e o modelo não deve receber linhas do log. Serve também para análises antigas |
+| D69 | O tipo de log aponta para um conjunto de regras existente, e vale a versão mais nova (P3) | Aproveita o editor e o histórico |
+| D70 | Log contínuo em tabelas próprias, sem mexer em `analise` e `evento` (P4) | As análises não correm risco |
+| D71 | Uma chave de envio por log, com 256 bits aleatórios. O banco guarda só o SHA-256, e trocar a chave invalida a antiga na hora (P8, sem o filtro por origem, que é do sprint 13) | Uma chave que vaza dá acesso a um log só, e é trocada sem afetar os outros |
+| D72 | O nome do log distingue máquinas com o mesmo nome e o mesmo arquivo; só o par máquina e nome é único. O nome aceita só letras sem acento, números, `.`, `-` e `_` | Pedido do usuário: `syslog_atanasio` e `syslog_patioestacao` são ambos o syslog de uma `orangepi`. O nome vira nome de arquivo e parte de um comando na máquina |
+| D73 | A tela Regras cria conjuntos, vazios ou copiados da última versão salva de outro. Renomear continua só pela API | Cada tipo de log precisa do seu |
+| D74 | Erro de cadastro traz `campo` no Problem Details, separado de `erros[]` | `erros[]` tem códigos da validação de regras, que não servem para um cadastro |
 
 ## Pontos de atenção
 
@@ -78,4 +84,4 @@
 
 ## Ideias para depois
 
-Leitura contínua, syslog pela rede, alertas externos, comparação entre dias, agrupamentos sugeridos pelo modelo, importação dos `.logspec.xml` antigos.
+Syslog pela rede, alertas externos, comparação entre dias, agrupamentos sugeridos pelo modelo, importação dos `.logspec.xml` antigos.

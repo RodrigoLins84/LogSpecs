@@ -18,11 +18,11 @@
 
 ## Critérios de aceite
 
-- [ ] Excluir um tipo em uso responde 409 e diz quais logs o usam
-- [ ] A chave não aparece no banco, no log do aplicativo nem em nenhuma consulta depois da criação
-- [ ] Dois logs com a mesma máquina e o mesmo nome são recusados com o campo no erro
-- [ ] Pela interface, dá para criar um conjunto, um tipo que o usa e um log desse tipo
-- [ ] A migração roda em um banco com análises, e elas continuam abrindo
+- [x] Excluir um tipo em uso responde 409 e diz quais logs o usam
+- [x] A chave não aparece no banco, no log do aplicativo nem em nenhuma consulta depois da criação
+- [x] Dois logs com a mesma máquina e o mesmo nome são recusados com o campo no erro
+- [x] Pela interface, dá para criar um conjunto, um tipo que o usa e um log desse tipo
+- [x] A migração roda em um banco com análises, e elas continuam abrindo
 
 ## Verificação
 
