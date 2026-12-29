@@ -8,6 +8,8 @@ A `V2` acrescenta `analise.relatorio_texto` e `evento.linhas` (os números das l
 
 A `V3` acrescenta a `analise` quem escreveu o relatório descritivo, quando, e se ele foi cortado.
 
+A `V4` cria `tipo_log` e `log_maquina`, do log contínuo (`09-log-continuo.md`). Não mexe nas tabelas das análises.
+
 `evento.texto` tem uma linha por linha do log, sem o cabeçalho do syslog, na ordem de `evento.linhas`.
 
 Salvar regras cria sempre uma versão nova. Uma análise aponta para a versão usada, então resultados antigos continuam explicáveis.

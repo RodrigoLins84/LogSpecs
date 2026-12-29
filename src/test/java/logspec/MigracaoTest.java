@@ -34,7 +34,7 @@ class MigracaoTest {
         }
         assertEquals(
                 Set.of("conjunto_regras", "versao_regras", "analise", "arquivo_log",
-                        "evento", "falha_heartbeat", "rajada", "configuracao"),
+                        "evento", "falha_heartbeat", "rajada", "configuracao", "tipo_log", "log_maquina"),
                 tabelas);
     }
 
