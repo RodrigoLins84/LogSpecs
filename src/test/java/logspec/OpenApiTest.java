@@ -64,6 +64,11 @@ class OpenApiTest {
                 "GET /api/analises/{id}/relatorio",
                 "GET /api/analises/{id}/heartbeats",
                 "POST /api/analises/{id}/relatorio-descritivo",
+                "GET /api/logs",
+                "POST /api/logs",
+                "PUT /api/logs/{id}",
+                "DELETE /api/logs/{id}",
+                "POST /api/logs/{id}/chave",
                 "GET /api/tipos-de-log",
                 "POST /api/tipos-de-log",
                 "PUT /api/tipos-de-log/{id}",
@@ -101,9 +106,11 @@ class OpenApiTest {
         String versao = Api.criarConjunto(Api.regras());
         String analise = "/api/analises/" + Api.analisar(versao, Api.logDeExemplo());
         int evento = given().get(analise + "/eventos?naoReconhecidos=true").then().extract().path("itens[0].id");
+        Api.enviarJson("/api/logs", Map.of("nome", "syslog", "maquina", "orangepi", "caminho", "/var/log/syslog",
+                "tipoId", Api.criarTipoDeLog())).statusCode(201);
         String vazia = "/api/analises/" + Api.analisar(versao, new byte[0]);
 
-        for (String endereco : List.of("/api/analises", "/api/conjuntos", "/api/assistente/configuracao", analise, analise + "/eventos",
+        for (String endereco : List.of("/api/analises", "/api/conjuntos", "/api/tipos-de-log", "/api/logs", "/api/assistente/configuracao", analise, analise + "/eventos",
                 analise + "/eventos/" + evento, analise + "/eventos/" + evento + "/vizinhos", analise + "/linhas", analise + "/nao-reconhecidos",
                 analise + "/relatorio",
                 analise + "/heartbeats", vazia,

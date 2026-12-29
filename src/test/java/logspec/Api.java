@@ -82,6 +82,14 @@ public final class Api {
         throw new AssertionError("Esperava " + situacao + ", mas a análise está em " + atual);
     }
 
+    /** @return o id de um tipo de log com um conjunto de regras só dele */
+    public static String criarTipoDeLog() {
+        String conjunto = enviarJson("/api/conjuntos", Map.of("regras", regras())).statusCode(201)
+                .extract().path("conjuntoId");
+        return enviarJson("/api/tipos-de-log", Map.of("nome", "tipo-" + UUID.randomUUID(), "conjuntoId", conjunto))
+                .statusCode(201).extract().path("id");
+    }
+
     /** @return o id da versão 1 */
     public static String criarConjunto(ObjectNode regras) {
         return enviarJson("/api/conjuntos", Map.of("regras", regras)).statusCode(201).extract().path("id");

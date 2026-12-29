@@ -26,6 +26,7 @@ public class CamposObrigatorios implements OASFilter {
             Map.entry("EventoTestado", Set.of("cabecalhoInterno", "agrupamento", "regra", "regraTestada")),
             Map.entry("Grupo", Set.of("arquivo", "regra", "fechamento")),
             Map.entry("LinhaDoTempo", Set.of("inicioLog", "fimLog")),
+            Map.entry("LogDeMaquina", Set.of("ultimoRecebimento")),
             Map.entry("NaoReconhecido", Set.of("arquivo")),
             Map.entry("ProblemaHttp", Set.of("detail", "campo", "erros")),
             Map.entry("RegraSugerida", Set.of("agrupamento")),

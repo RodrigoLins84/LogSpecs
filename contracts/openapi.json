@@ -7,6 +7,8 @@
   }, {
     "name" : "Conjuntos de regras"
   }, {
+    "name" : "Logs das máquinas"
+  }, {
     "name" : "Regras"
   }, {
     "name" : "Resultados"
@@ -195,6 +197,27 @@
           }
         },
         "required" : [ "id", "nome" ]
+      },
+      "DadosDoLog" : {
+        "type" : "object",
+        "required" : [ "nome", "maquina", "caminho", "tipoId" ],
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "maxLength" : 80
+          },
+          "maquina" : {
+            "type" : "string",
+            "maxLength" : 253
+          },
+          "caminho" : {
+            "type" : "string",
+            "maxLength" : 500
+          },
+          "tipoId" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }
       },
       "DadosDoTipo" : {
         "type" : "object",
@@ -637,6 +660,45 @@
         "type" : "string",
         "format" : "date-time",
         "examples" : [ "2022-03-10T12:15:50" ]
+      },
+      "LogComChave" : {
+        "type" : "object",
+        "properties" : {
+          "log" : {
+            "$ref" : "#/components/schemas/LogDeMaquina"
+          },
+          "chave" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "chave", "log" ]
+      },
+      "LogDeMaquina" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "maquina" : {
+            "type" : "string"
+          },
+          "caminho" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "$ref" : "#/components/schemas/TipoDoLog"
+          },
+          "ultimoRecebimento" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "criadoEm" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        },
+        "required" : [ "caminho", "criadoEm", "id", "maquina", "nome", "tipo" ]
       },
       "MensagemAgrupada" : {
         "type" : "object",
@@ -1248,6 +1310,18 @@
           }
         },
         "required" : [ "conjunto", "criadoEm", "id", "nome" ]
+      },
+      "TipoDoLog" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "nome" ]
       },
       "Totais" : {
         "type" : "object",
@@ -2353,6 +2427,163 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Versao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logs" : {
+      "get" : {
+        "summary" : "Lista os logs cadastrados, em ordem alfabética",
+        "operationId" : "listarLogs",
+        "tags" : [ "Logs das máquinas" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LogDeMaquina"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Cadastra o log de uma máquina",
+        "operationId" : "criarLog",
+        "tags" : [ "Logs das máquinas" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DadosDoLog"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "O log e a chave de envio, que não aparece de novo",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LogComChave"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "A máquina já tem um log com esse nome",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/logs/{id}" : {
+      "delete" : {
+        "summary" : "Exclui um log, com tudo o que a máquina enviou",
+        "operationId" : "excluirLog",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Excluído"
+          }
+        }
+      },
+      "put" : {
+        "summary" : "Altera o cadastro de um log. A chave continua a mesma",
+        "operationId" : "alterarLog",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DadosDoLog"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "O log alterado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LogDeMaquina"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "A máquina já tem um log com esse nome",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/logs/{id}/chave" : {
+      "post" : {
+        "summary" : "Troca a chave de envio. A antiga deixa de valer na hora",
+        "operationId" : "trocarChaveDoLog",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "A chave nova, que não aparece de novo",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LogComChave"
                 }
               }
             }

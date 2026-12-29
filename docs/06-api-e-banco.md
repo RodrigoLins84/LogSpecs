@@ -44,6 +44,9 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /analises/{id}/relatorio` | Relatório compacto; `?formato=texto` para a versão em texto |
 | `GET /analises/{id}/heartbeats` | Para a linha do tempo: por série, primeira e última ocorrência, quantidade e falhas |
 | `POST /analises/{id}/relatorio-descritivo` | Função 3: gera com o modelo e grava na análise, no lugar do anterior. Sai em `relatorioDescritivo`, no `GET /analises/{id}`. Responde 409, 502 e 504 como `explicar` |
+| `GET /tipos-de-log` · `POST /tipos-de-log` · `PUT /tipos-de-log/{id}` · `DELETE /tipos-de-log/{id}` | Tipos de log: nome, descrição e conjunto de regras. Excluir um tipo em uso responde 409 e diz quais logs o usam |
+| `GET /logs` · `POST /logs` · `PUT /logs/{id}` · `DELETE /logs/{id}` | Logs das máquinas: nome, máquina, caminho do arquivo e tipo. Criar devolve a `chave` de envio, que não aparece em mais nenhuma consulta |
+| `POST /logs/{id}/chave` | Troca a chave e devolve a nova. A antiga deixa de valer na hora |
 | `GET /assistente/configuracao` · `PUT /assistente/configuracao` | Endereço do LM Studio e modelo, na tabela `configuracao`. Gravar não testa a conexão |
 | `GET /assistente/modelos` | Modelos do endereço gravado; é o teste de conexão. Responde 502 sem conexão e 504 se demorar, com o que fazer em `detail` |
 | `POST /assistente/explicar` | Função 1. Recebe `analiseId` e de 1 a 40 `eventos`. Responde 409 sem modelo escolhido, 502 e 504 como acima |
@@ -51,7 +54,7 @@ Base `/api`, JSON, documentada com OpenAPI. O cliente TypeScript é gerado de `c
 | `GET /assistente/sugestoes/{id}` | `EM_ANDAMENTO`, `PRONTA` ou `FALHOU`, a tentativa atual e, no fim, a regra. Fica em memória por 1 hora |
 | `DELETE /assistente/sugestoes/{id}` | Cancela, fechando a conexão com o LM Studio, ou descarta |
 
-Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver validação. Campo desconhecido ou repetido no pedido é erro. As consultas de resultado respondem 409 enquanto a análise não estiver `CONCLUIDA`.
+Erros seguem o formato Problem Details (RFC 9457), com `erros[]` quando houver validação de regras e `campo` quando o problema for de um campo só, nos cadastros. Campo desconhecido ou repetido no pedido é erro. As consultas de resultado respondem 409 enquanto a análise não estiver `CONCLUIDA`.
 
 ## Cuidados
 
