@@ -73,13 +73,12 @@ npm run e2e                  # no navegador; antes, rode ./mvnw package na raiz
 
 Crie um repositório vazio e **privado** no GitHub e um token *fine-grained* só para ele, com as permissões **Contents** e **Workflows** de leitura e escrita. Depois:
 
-```bash
-./sincronizar-github.sh TOKEN USUARIO/REPOSITORIO   # na primeira vez
-./sincronizar-github.sh TOKEN                       # depois
-./sincronizar-github.sh                             # pergunta o token
+```
+/sincronizar TOKEN USUARIO/REPOSITORIO   # no Claude Code, na primeira vez
+/sincronizar TOKEN                       # depois
 ```
 
-A última forma é a mais segura: um token escrito no comando fica no histórico do terminal. O comando não grava o token e nunca força o envio.
+Assim o token fica gravado na conversa do Claude Code. Use um com validade curta, só para este repositório. Para ele não ficar em lugar nenhum, rode `./sincronizar-github.sh` no terminal, que o pergunta. Nenhuma das formas grava o token no projeto nem força o envio.
 
 Antes de enviar, ele procura chaves, senhas e arquivos proibidos em todo o histórico da `main`. Os nomes que não podem sair, como o de um cliente, ficam em `.termos-sensiveis`, um por linha e fora do Git. Se achar algo, ele para e não envia nada. É uma rede de proteção, e não uma garantia: não reconhece um dado que ninguém listou.
 
