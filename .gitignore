@@ -7,6 +7,8 @@ dist/
 dados/
 # Log real: tem dados do equipamento e nunca vai para o repositório
 examples/syslog
+# Nomes que o sincronizar-github.sh não deixa sair
+.termos-sensiveis
 *.class
 .idea/
 .vscode/

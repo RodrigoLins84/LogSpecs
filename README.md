@@ -69,6 +69,20 @@ npx playwright install chromium-headless-shell   # só na primeira vez
 npm run e2e                  # no navegador; antes, rode ./mvnw package na raiz
 ```
 
+## Sincronizar com o GitHub
+
+Crie um repositório vazio e **privado** no GitHub e um token *fine-grained* só para ele, com as permissões **Contents** e **Workflows** de leitura e escrita. Depois:
+
+```bash
+./sincronizar-github.sh TOKEN USUARIO/REPOSITORIO   # na primeira vez
+./sincronizar-github.sh TOKEN                       # depois
+./sincronizar-github.sh                             # pergunta o token
+```
+
+A última forma é a mais segura: um token escrito no comando fica no histórico do terminal. O comando não grava o token e nunca força o envio.
+
+Antes de enviar, ele procura chaves, senhas e arquivos proibidos em todo o histórico da `main`. Os nomes que não podem sair, como o de um cliente, ficam em `.termos-sensiveis`, um por linha e fora do Git. Se achar algo, ele para e não envia nada. É uma rede de proteção, e não uma garantia: não reconhece um dado que ninguém listou.
+
 ## Desenvolvimento
 
 O projeto avança um sprint por vez, no Claude Code, com `/sprint N`. As regras do projeto estão em `CLAUDE.md`, e as decisões, em `docs/08-decisoes.md`.
