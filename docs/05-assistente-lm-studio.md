@@ -15,7 +15,7 @@ O LM Studio aplica o schema por `response_format` do tipo `json_schema`. Modelos
 
 ## Função 1: explicar
 
-O usuário marca de 1 a 40 mensagens em Não reconhecidos, ou abre o detalhe de um evento, e pede a explicação. A tela envia os ids dos eventos, e o servidor lê o texto no banco.
+O usuário marca de 1 a 40 mensagens em Não reconhecidos, ou abre o detalhe de um evento, e pede a explicação. A tela envia os ids dos eventos, e o servidor lê o texto no banco. No log contínuo, as mensagens vêm da tela Linhas sem regra, e o servidor tira o cabeçalho do syslog de cada linha antes de enviá-la.
 
 O modelo recebe o processo e as linhas, sem host nem horário, em um bloco `<mensagens>` como o da Função 2. Vão até 40 linhas e 8.000 caracteres, com 1.000 por linha; a tela diz o que ficou de fora. A resposta tem até 2.000 tokens e avisa quando foi cortada. Nada é gravado.
 
@@ -37,7 +37,7 @@ Ao pedir, o usuário diz o que marcou: **mensagens do mesmo tipo** (até 40) ou 
    - precisa casar com **todas** as linhas selecionadas (em um grupo, com a primeira);
    - conta quantos outros eventos da análise ela também captura, separando os que outra regra já reconhece.
 
-   O teste usa a versão mais nova do conjunto da análise, com a sugestão no fim da lista e prioridade `normal`.
+   O teste usa a versão mais nova do conjunto da análise, com a sugestão no fim da lista e prioridade `normal`. No log contínuo, o conjunto é o do tipo do log, e a contagem vale para o período aberto na tela.
 6. Se falhar, devolve ao modelo o erro exato e tenta de novo, no máximo 2 vezes.
 7. A interface abre a sugestão no Blockly, com as linhas no painel de teste. **Só é salva quando o usuário confirma.**
 

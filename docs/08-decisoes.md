@@ -97,10 +97,17 @@
 | D93 | No agrupamento, o relógio de outro host conta desde a primeira linha dele depois da última do grupo. Antes, uma linha com o mesmo horário da anterior daquele host era ignorada | O resultado dependia do que veio antes do grupo. Só muda análises com mais de um host no mesmo log |
 | D94 | O reprocessamento abrange um trecho contínuo do log, pela ordem de chegada, e fecha os grupos no fim dele | Escolher linhas só pelo horário partiria eventos quando o relógio da máquina volta |
 | D95 | As linhas de um log são lidas em páginas de no máximo 24 horas. A API recusa um pedido maior, e a tela divide o período escolhido | Escolha do usuário. Também limita o que um filtro de texto precisa ler |
-| D96 | A legenda conta o período inteiro e ignora os filtros de situação e texto | A soma das três situações é sempre o total do período |
+| D96 | A legenda conta o período inteiro e ignora os filtros de situação, severidade e texto | A soma das três situações é sempre o total do período |
 | D97 | Nenhum índice novo para o painel. A consulta separa primeiro o período (`with ... as materialized`) e só depois ordena | Pela ordem de chegada, o PostgreSQL percorria o log desde o começo: 0,7 s em vez de 0,02 s, com 5 milhões de linhas. Um índice com a situação ocuparia mais espaço sem ganho que se note |
 | D98 | O teste com 5 milhões de linhas roda em todo `./mvnw verify` | Só com esse volume o plano ruim aparece. Custa cerca de 1 minuto e 1,6 GB de disco, apagados no fim |
 | D99 | A cópia de segurança é um script com `pg_dump` e `tar`. A restauração exige um banco vazio | Funciona com o aplicativo parado e não pode apagar dados por engano. Os arquivos são copiados antes e depois do banco, para nenhuma análise ficar sem o dela |
+| D100 | No log contínuo, a API do assistente identifica um evento pelo número da primeira linha, e não pelo id | O id muda quando o período é reprocessado e deixa de seguir a ordem do log, de que o agrupamento depende |
+| D101 | Explicar e Sugerir regra usam o mesmo código para análises e logs: só muda a fonte dos eventos | Duas cópias se afastariam. A tela Linhas sem regra é a lista de Não reconhecidos com outra origem |
+| D102 | Salvar uma regra vinda do log não reprocessa nada sozinho. A tela mostra o link de volta ao período | Mantém a D90: quem decide quando mudar resultados antigos é o usuário |
+| D103 | Os vizinhos de uma linha são procurados só nas 2.000 linhas de cada lado | Um processo raro faria a busca percorrer o log inteiro |
+| D104 | A análise de um período do log copia as linhas para um arquivo, leva todas, sem os filtros, e usa a versão mais nova das regras | Usa o mesmo caminho de um arquivo enviado e não muda se o log mudar. Sem todas as linhas, heartbeats e rajadas dariam resultados errados |
+| D105 | Os números da barra lateral da tela Log não se atualizam sozinhos, só ao abrir a tela e pelo botão Atualizar | São do log inteiro: a cada 5 segundos, recontariam todas as linhas de todos os logs |
+| D106 | A página inicial é a tela Log, no primeiro log, em ordem alfabética, que já recebeu linhas | Escolha do usuário. O mais recente mudaria a cada envio, com várias máquinas |
 
 ## Pontos de atenção
 

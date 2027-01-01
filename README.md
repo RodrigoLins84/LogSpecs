@@ -50,7 +50,7 @@ Cada máquina envia o log dela ao servidor, com um programa próprio. As linhas 
 1. Em **Regras**, use **Novo conjunto** se o tipo de log precisar de regras próprias.
 2. Em **Tipos de log**, crie um tipo e escolha o conjunto.
 3. Em **Cadastro de logs**, cadastre o log e copie a chave: ela só aparece uma vez. Máquinas com o mesmo nome são distinguidas pelo nome do log, como `syslog_atanasio` e `syslog_patioestacao`.
-4. Em **Logs**, clique no nome para ler qualquer período, em páginas de no máximo 24 horas. A cor, o ícone e o texto de cada linha dizem se ela já foi processada e se alguma regra a reconheceu.
+4. Na tela **Log**, a página inicial, escolha o log na barra da esquerda para ler qualquer período, em páginas de no máximo 24 horas. A cor, o ícone e o texto de cada linha dizem se ela já foi processada e se alguma regra a reconheceu.
 5. Depois de mudar as regras, use **Reprocessar período** para aplicá-las a linhas antigas.
 
 Para receber logs de outras máquinas, o aplicativo precisa escutar na rede:
@@ -141,7 +141,7 @@ Depois, inicie o aplicativo. Os enviadores das máquinas reenviam sozinhos o que
 
 ## Assistente com o LM Studio
 
-Abra o LM Studio, inicie o servidor local dele e, em **Configurações**, teste a conexão e escolha o modelo. O endereço padrão é `http://localhost:1234/v1`.
+Abra o LM Studio, inicie o servidor local dele e, em **Configurações > Configurações do LLM**, teste a conexão e escolha o modelo. O endereço padrão é `http://localhost:1234/v1`.
 
 | Botão | Onde | O que vai para o modelo |
 |---|---|---|
