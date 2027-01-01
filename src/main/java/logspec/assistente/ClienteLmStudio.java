@@ -86,21 +86,43 @@ public class ClienteLmStudio {
         return conversar(endereco, modelo, mensagens, maximoDeTokens, null);
     }
 
+    /**
+     * Deixa o modelo raciocinar antes de responder. Demora várias vezes mais.
+     *
+     * @param maximoDeTokens conta também o raciocínio
+     */
+    public Uni<Resposta> conversarRaciocinando(String endereco, String modelo, List<Mensagem> mensagens,
+            int maximoDeTokens) {
+        ObjectNode corpo = corpo(modelo, mensagens, maximoDeTokens);
+        // Neste endereço o LM Studio recusa reasoning_effort "on", e os modelos só têm ligado e desligado.
+        corpo.put("reasoning", "on");
+        return conversar(endereco, corpo);
+    }
+
     /** @param schema formato que a resposta precisa seguir, ou nulo para texto livre */
     public Uni<Resposta> conversar(String endereco, String modelo, List<Mensagem> mensagens, int maximoDeTokens,
             JsonNode schema) {
-        ObjectNode corpo = json.valueToTree(Map.of(
-                "model", modelo,
-                "temperature", TEMPERATURA,
-                "stream", false,
-                "max_tokens", maximoDeTokens,
-                // Com raciocínio, um modelo local de 12B passou do limite de tempo para explicar uma linha.
-                "reasoning_effort", "none",
-                "messages", mensagens.stream().map(m -> Map.of("role", m.papel(), "content", m.texto())).toList()));
+        ObjectNode corpo = corpo(modelo, mensagens, maximoDeTokens);
+        // Com raciocínio, um modelo local de 12B levou 205 s para explicar uma linha. O LM Studio ignora "reasoning":
+        // "off" neste endereço: só isto desliga.
+        corpo.put("reasoning_effort", "none");
         if (schema != null) {
             ObjectNode formato = corpo.putObject("response_format").put("type", "json_schema").putObject("json_schema");
             formato.put("name", "resposta").put("strict", true).set("schema", schema);
         }
+        return conversar(endereco, corpo);
+    }
+
+    private ObjectNode corpo(String modelo, List<Mensagem> mensagens, int maximoDeTokens) {
+        return json.valueToTree(Map.of(
+                "model", modelo,
+                "temperature", TEMPERATURA,
+                "stream", false,
+                "max_tokens", maximoDeTokens,
+                "messages", mensagens.stream().map(m -> Map.of("role", m.papel(), "content", m.texto())).toList()));
+    }
+
+    private Uni<Resposta> conversar(String endereco, ObjectNode corpo) {
         HttpRequest pedido = HttpRequest.newBuilder(URI.create(endereco + "/chat/completions"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(corpo.toString())).build();

@@ -1,21 +1,36 @@
-import { Component, DestroyRef, inject, input, linkedSignal, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
-import { Subscription } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, Observable, Subscription, takeWhile, timer } from 'rxjs';
 
 import { Api } from '../../api/api';
-import { gerarRelatorioDescritivo } from '../../api/functions';
-import { RelatorioDescritivo } from '../../api/models';
+import {
+  cancelarRelatorioDescritivo,
+  gerarRelatorioDescritivo,
+  obterAndamentoDoRelatorio,
+} from '../../api/functions';
+import { AndamentoDoRelatorio, RelatorioDescritivo } from '../../api/models';
 import { Assistente } from '../../compartilhado/assistente';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando } from '../../compartilhado/estado';
 import { instante } from '../../compartilhado/formatos';
 
+const INTERVALO = 2000;
+
 /**
  * Botão que pede ao modelo o relatório da análise, e o último gerado, que fica gravado. O texto do modelo entra sempre
- * como texto, nunca como HTML. Sair da tela desfaz o pedido.
+ * como texto, nunca como HTML. O servidor cuida do modelo, e esta tela só pergunta se já terminou: dá para sair dela
+ * ou recarregar a página durante a espera.
  */
 @Component({
   selector: 'app-relatorio-do-modelo',
@@ -50,7 +65,7 @@ import { instante } from '../../compartilhado/formatos';
     @if (esperando()) {
       <div class="acao">
         <app-carregando
-          texto="O modelo está escrevendo. Pode levar até 3 minutos. Sair desta tela cancela."
+          texto="O modelo está raciocinando e escrevendo. Pode levar até 15 minutos. Você pode sair desta tela."
         />
         <p-button
           label="Cancelar"
@@ -113,7 +128,6 @@ import { instante } from '../../compartilhado/formatos';
 })
 export class RelatorioDoModelo {
   private readonly api = inject(Api);
-  private readonly destruicao = inject(DestroyRef);
 
   protected readonly assistente = inject(Assistente);
   protected readonly instante = instante;
@@ -122,37 +136,98 @@ export class RelatorioDoModelo {
   /** O último gerado, se houver. */
   readonly gravado = input<RelatorioDescritivo>();
 
+  /** O anterior continua na tela até o novo chegar: uma falha não o perde. */
   protected readonly relatorio = linkedSignal(() => this.gravado());
-  protected readonly esperando = signal(false);
+  private readonly andamento = linkedSignal<string, AndamentoDoRelatorio | undefined>({
+    source: this.analiseId,
+    computation: () => undefined,
+  });
+  private readonly enviando = signal(false);
+  protected readonly esperando = computed(
+    () => this.enviando() || this.andamento()?.situacao === 'EM_ANDAMENTO',
+  );
   protected readonly falha = signal<string | undefined>(undefined);
-  private pedido?: Subscription;
+  private consulta?: Subscription;
 
   constructor() {
     this.assistente.verificar();
-  }
-
-  /** O anterior continua na tela até o novo chegar: uma falha não o perde. */
-  protected gerar(): void {
-    this.esperando.set(true);
-    this.falha.set(undefined);
-    this.pedido = this.api
-      .invoke(gerarRelatorioDescritivo, { id: this.analiseId() })
-      .pipe(takeUntilDestroyed(this.destruicao))
-      .subscribe({
-        next: (relatorio) => {
-          this.esperando.set(false);
-          this.relatorio.set(relatorio);
-        },
-        error: (e: unknown) => {
-          this.esperando.set(false);
-          this.falha.set(mensagemDeErro(e));
-        },
+    // Ao abrir, pode haver um pedido feito antes de sair da tela.
+    effect((aoLimpar) => {
+      const id = this.analiseId();
+      untracked(() => {
+        this.falha.set(undefined);
+        this.acompanhar(id, 0);
       });
+      aoLimpar(() => this.consulta?.unsubscribe());
+    });
   }
 
-  /** Fecha o pedido ao servidor, que fecha o do modelo. */
+  protected gerar(): void {
+    const id = this.analiseId();
+    this.pedir(this.api.invoke(gerarRelatorioDescritivo, { id }), (andamento) => {
+      this.andamento.set(andamento);
+      this.acompanhar(id, INTERVALO);
+    });
+  }
+
+  /** O servidor fecha a conexão com o modelo. */
   protected cancelar(): void {
-    this.pedido?.unsubscribe();
-    this.esperando.set(false);
+    const id = this.analiseId();
+    this.pedir(this.api.invoke(cancelarRelatorioDescritivo, { id }), () =>
+      this.andamento.set(undefined),
+    );
+  }
+
+  private pedir<T>(pedido: Observable<T>, aoResponder: (resposta: T) => void): void {
+    const id = this.analiseId();
+    this.consulta?.unsubscribe();
+    this.falha.set(undefined);
+    this.enviando.set(true);
+    pedido.subscribe({
+      next: (resposta) => {
+        this.enviando.set(false);
+        if (id === this.analiseId()) {
+          aoResponder(resposta);
+        }
+      },
+      error: (e: unknown) => {
+        this.enviando.set(false);
+        this.falha.set(mensagemDeErro(e));
+        if (this.andamento()?.situacao === 'EM_ANDAMENTO') {
+          this.acompanhar(id, INTERVALO);
+        }
+      },
+    });
+  }
+
+  private acompanhar(id: string, espera: number): void {
+    this.consulta?.unsubscribe();
+    this.consulta = timer(espera, INTERVALO)
+      .pipe(
+        exhaustMap(() =>
+          this.api.invoke(obterAndamentoDoRelatorio, { id }).pipe(
+            // Sem resposta, continua perguntando: o modelo pode ainda estar trabalhando.
+            catchError((e: unknown) => {
+              this.falha.set(mensagemDeErro(e));
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeWhile((andamento) => andamento.situacao === 'EM_ANDAMENTO', true),
+      )
+      .subscribe((andamento) => this.receber(andamento));
+  }
+
+  private receber(andamento: AndamentoDoRelatorio): void {
+    const sumiu = andamento.situacao === 'NENHUM' && this.andamento()?.situacao === 'EM_ANDAMENTO';
+    this.andamento.set(andamento);
+    this.falha.set(
+      sumiu
+        ? 'O relatório foi cancelado em outra janela ou se perdeu porque o logspec reiniciou.'
+        : andamento.erro,
+    );
+    if (andamento.relatorio) {
+      this.relatorio.set(andamento.relatorio);
+    }
   }
 }

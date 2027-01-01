@@ -17,7 +17,8 @@ import logspec.relatorio.RelatorioParaModelo;
 @ApplicationScoped
 public class Relator {
 
-    private static final int MAXIMO_DE_TOKENS = 1_000;
+    /** O raciocínio também conta. O tamanho do relatório é pedido nas instruções. */
+    private static final int MAXIMO_DE_TOKENS = 8_000;
 
     private static final String INSTRUCOES = """
             Você escreve o relatório de uma análise de log do Linux para quem administra o equipamento. Responda em \
@@ -45,6 +46,7 @@ public class Relator {
         this.cliente = cliente;
     }
 
+    /** Lê a análise na hora. O modelo só é chamado quando alguém assina o resultado. */
     Uni<RelatorioDescritivo> escrever(UUID analise) {
         Analises.ParaRelatar dados = analises.paraRelatar(analise);
         Configuracoes.Configuracao configuracao = configuracoes.ler();
@@ -52,7 +54,7 @@ public class Relator {
             throw ErroApi.conflito("Escolha um modelo em Configurações");
         }
         String relatorio = RelatorioParaModelo.escrever(dados.relatorio(), leitor.ler(dados.regras()));
-        return cliente.conversar(configuracao.endereco(), configuracao.modelo(), List.of(
+        return cliente.conversarRaciocinando(configuracao.endereco(), configuracao.modelo(), List.of(
                 new ClienteLmStudio.Mensagem("system", INSTRUCOES),
                 new ClienteLmStudio.Mensagem("user", "<relatorio>\n" + relatorio + "</relatorio>")), MAXIMO_DE_TOKENS)
                 // A resposta chega em uma linha de execução do cliente HTTP, que não pode esperar pelo banco.

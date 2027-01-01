@@ -110,6 +110,21 @@
         },
         "required" : [ "id", "situacao", "tentativa", "tentativas" ]
       },
+      "AndamentoDoRelatorio" : {
+        "type" : "object",
+        "properties" : {
+          "situacao" : {
+            "$ref" : "#/components/schemas/SituacaoDoRelatorio"
+          },
+          "erro" : {
+            "type" : "string"
+          },
+          "relatorio" : {
+            "$ref" : "#/components/schemas/RelatorioDescritivo"
+          }
+        },
+        "required" : [ "situacao" ]
+      },
       "Arquivo" : {
         "type" : "object",
         "properties" : {
@@ -1604,6 +1619,10 @@
         "type" : "string",
         "enum" : [ "EM_ANDAMENTO", "PRONTA", "FALHOU" ]
       },
+      "SituacaoDoRelatorio" : {
+        "type" : "string",
+        "enum" : [ "NENHUM", "EM_ANDAMENTO", "PRONTO", "FALHOU" ]
+      },
       "Sugestao" : {
         "type" : "object",
         "properties" : {
@@ -2286,8 +2305,8 @@
     },
     "/api/analises/{id}/relatorio-descritivo" : {
       "post" : {
-        "summary" : "Relatório da análise, escrito pelo modelo",
-        "description" : "O modelo recebe os números do relatório compacto, e não as linhas do log. O texto é gravado na análise, no lugar do anterior",
+        "summary" : "Começa a gerar o relatório da análise com o modelo",
+        "description" : "Responde na hora: consulte o andamento. O modelo recebe os números do relatório compacto, e não as linhas do log. No fim, o texto é gravado na análise, no lugar do anterior",
         "operationId" : "gerarRelatorioDescritivo",
         "tags" : [ "Assistente" ],
         "parameters" : [ {
@@ -2299,18 +2318,18 @@
           }
         } ],
         "responses" : {
-          "200" : {
-            "description" : "O relatório",
+          "202" : {
+            "description" : "Em andamento",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/RelatorioDescritivo"
+                  "$ref" : "#/components/schemas/AndamentoDoRelatorio"
                 }
               }
             }
           },
           "409" : {
-            "description" : "Falta escolher o modelo, ou a análise não está concluída",
+            "description" : "Já há um em andamento, falta escolher o modelo ou a análise não está concluída",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2318,23 +2337,48 @@
                 }
               }
             }
-          },
-          "502" : {
-            "description" : "Sem conexão, ou o LM Studio recusou o pedido",
+          }
+        }
+      },
+      "delete" : {
+        "summary" : "Cancela o relatório em andamento",
+        "description" : "Fecha a conexão com o modelo. O relatório já gravado na análise continua lá",
+        "operationId" : "cancelarRelatorioDescritivo",
+        "tags" : [ "Assistente" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Cancelado, ou não havia nenhum"
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Andamento do relatório pedido ao modelo",
+        "description" : "Fica em memória por 1 hora depois de pronto. O último relatório gravado sai na análise",
+        "operationId" : "obterAndamentoDoRelatorio",
+        "tags" : [ "Assistente" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
             "content" : {
-              "application/problem+json" : {
+              "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ProblemaHttp"
-                }
-              }
-            }
-          },
-          "504" : {
-            "description" : "O modelo passou do limite de tempo",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemaHttp"
+                  "$ref" : "#/components/schemas/AndamentoDoRelatorio"
                 }
               }
             }

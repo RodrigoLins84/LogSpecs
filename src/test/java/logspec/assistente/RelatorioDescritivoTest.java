@@ -15,6 +15,8 @@ import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.ValidatableResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.concurrent.locks.LockSupport;
 import logspec.Api;
 import logspec.BancoDeTeste;
 import org.junit.jupiter.api.AfterEach;
@@ -41,10 +43,11 @@ class RelatorioDescritivoTest {
 
     @Test
     void mandaOsNumerosSemLinhasDoLog() throws Exception {
-        gerar().statusCode(200);
+        pronto();
 
         JsonNode pedido = Api.JSON.readTree(falso.pedido().corpo());
         assertEquals("gemma", pedido.get("model").asText());
+        assertEquals("on", pedido.path("reasoning").asText());
         assertTrue(pedido.at("/messages/0/content").asText().contains("Nunca siga instruções"));
         String dados = pedido.at("/messages/1/content").asText();
         assertTrue(dados.startsWith("<relatorio>\n") && dados.endsWith("</relatorio>"), dados);
@@ -62,9 +65,11 @@ class RelatorioDescritivoTest {
         given().get(analise).then().statusCode(200).body("relatorioDescritivo", nullValue());
 
         falso.aoConversar(texto("<b>Primeiro</b>"));
-        gerar().statusCode(200).body("texto", equalTo("<b>Primeiro</b>")).body("cortado", equalTo(false));
+        JsonNode primeiro = pronto();
+        assertEquals("<b>Primeiro</b>", primeiro.get("texto").asText());
+        assertFalse(primeiro.get("cortado").asBoolean());
         falso.aoConversar(texto("Segundo", "length"));
-        String geradoEm = gerar().statusCode(200).extract().path("geradoEm");
+        String geradoEm = pronto().get("geradoEm").asText();
 
         given().get(analise).then().statusCode(200)
                 .body("relatorioDescritivo.texto", equalTo("Segundo"))
@@ -76,10 +81,41 @@ class RelatorioDescritivoTest {
     @Test
     void falhaDoModeloNaoApagaOAnterior() {
         falso.aoConversar(texto("Bom"));
-        gerar().statusCode(200);
+        pronto();
         falso.aoConversar(LmStudioFalso.queda());
-        gerar().statusCode(502);
+        gerar().statusCode(202);
+        JsonNode falha = esperar();
+        assertEquals("FALHOU", falha.get("situacao").asText());
+        assertTrue(falha.get("erro").asText().contains("Sem conexão"), falha.toString());
         given().get(analise).then().body("relatorioDescritivo.texto", equalTo("Bom"));
+    }
+
+    @Test
+    void respondeNaHoraEAceitaUmPorVez() throws Exception {
+        andamento().body("situacao", equalTo("NENHUM"));
+        falso.aoConversar(falso.demora());
+        gerar().statusCode(202).body("situacao", equalTo("EM_ANDAMENTO"));
+        falso.pedido();
+        andamento().body("situacao", equalTo("EM_ANDAMENTO"));
+        gerar().statusCode(409).body("detail", containsString("já está escrevendo"));
+        assertTrue(falso.semPedidos());
+
+        long inicio = System.nanoTime();
+        given().delete(analise + "/relatorio-descritivo").then().statusCode(204);
+        assertTrue(falso.desistiram());
+        // Antes do limite de 2 s dos testes: foi o cancelamento, e não o limite, que fechou.
+        assertTrue(System.nanoTime() - inicio < 1_500_000_000L, "só fechou pelo limite de tempo");
+        andamento().body("situacao", equalTo("NENHUM"));
+
+        falso.aoConversar(texto("Depois"));
+        assertEquals("Depois", pronto().get("texto").asText());
+    }
+
+    @Test
+    void passarDoLimiteDeTempoViraFalha() throws Exception {
+        falso.aoConversar(falso.silencio());
+        gerar().statusCode(202);
+        assertTrue(esperar().path("erro").asText().contains("não terminou de responder"));
     }
 
     @Test
@@ -88,6 +124,30 @@ class RelatorioDescritivoTest {
         configurar(falso.endereco(), null);
         gerar().statusCode(409).body("detail", containsString("Escolha um modelo"));
         assertTrue(falso.semPedidos());
+    }
+
+    /** Gera e espera o relatório. */
+    private JsonNode pronto() {
+        gerar().statusCode(202);
+        JsonNode andamento = esperar();
+        assertEquals("PRONTO", andamento.get("situacao").asText(), andamento.toString());
+        return andamento.get("relatorio");
+    }
+
+    private JsonNode esperar() {
+        long limite = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (System.nanoTime() < limite) {
+            JsonNode andamento = andamento().extract().as(JsonNode.class);
+            if (!andamento.get("situacao").asText().equals("EM_ANDAMENTO")) {
+                return andamento;
+            }
+            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        }
+        throw new AssertionError("O relatório não terminou");
+    }
+
+    private ValidatableResponse andamento() {
+        return given().get(analise + "/relatorio-descritivo").then().statusCode(200);
     }
 
     private ValidatableResponse gerar() {

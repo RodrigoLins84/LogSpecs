@@ -55,6 +55,16 @@ class ClienteLmStudioTest {
     }
 
     @Test
+    void comRaciocinioMandaLigado() throws Exception {
+        cliente.conversarRaciocinando(falso.endereco(), "m", OI, 50).await().atMost(ESPERA);
+
+        // O LM Studio recusa "on" em reasoning_effort: os dois campos não podem ir juntos.
+        assertEquals(Api.JSON.readTree("""
+                {"model": "m", "temperature": 0.1, "stream": false, "max_tokens": 50, "reasoning": "on",
+                 "messages": [{"role": "user", "content": "oi"}]}"""), Api.JSON.readTree(falso.pedido().corpo()));
+    }
+
+    @Test
     void mandaOSchemaDaResposta() throws Exception {
         JsonNode schema = Api.JSON.readTree("{\"type\": \"object\"}");
 

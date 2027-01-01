@@ -8,6 +8,7 @@ import { RelatorioDescritivo } from '../../api/models';
 import { Assistente } from '../../compartilhado/assistente';
 import { RelatorioDoModelo } from './relatorio-do-modelo';
 
+const ENDERECO = '/api/analises/a1/relatorio-descritivo';
 const ATAQUE = '<img src=x onerror=alert(1)>\n<b>fim</b>';
 const RELATORIO: RelatorioDescritivo = {
   texto: ATAQUE,
@@ -26,6 +27,7 @@ describe('RelatorioDoModelo', () => {
     [...raiz().querySelectorAll('button')].find((b) => b.textContent?.trim() === nome);
 
   beforeEach(async () => {
+    vi.useFakeTimers();
     motivo.set(undefined);
     TestBed.configureTestingModule({
       providers: [
@@ -42,29 +44,38 @@ describe('RelatorioDoModelo', () => {
     http = TestBed.inject(HttpTestingController);
     tela = TestBed.createComponent(RelatorioDoModelo);
     tela.componentRef.setInput('analiseId', 'a1');
-    await atualizar();
+    await passar(0);
+    consulta().flush({ situacao: 'NENHUM' });
+    await passar(0);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.useRealTimers();
+  });
 
-  async function atualizar(): Promise<void> {
+  const consulta = () => http.expectOne({ url: ENDERECO, method: 'GET' });
+  const passar = async (ms: number) => {
     tela.detectChanges();
-    await new Promise((r) => setTimeout(r));
+    await vi.advanceTimersByTimeAsync(ms);
     tela.detectChanges();
-  }
+  };
 
-  async function clicar(nome: string) {
+  async function gerar(nome = 'Gerar relatório') {
     botao(nome)?.click();
-    await atualizar();
-    return http.expectOne('/api/analises/a1/relatorio-descritivo');
+    tela.detectChanges();
+    http.expectOne({ url: ENDERECO, method: 'POST' }).flush({ situacao: 'EM_ANDAMENTO' });
+    await passar(0);
   }
 
-  it('mostra o relatório como texto, com o aviso', async () => {
-    const pedido = await clicar('Gerar relatório');
-    expect(pedido.request.method).toBe('POST');
+  it('pergunta até ficar pronto e mostra o relatório como texto, com o aviso', async () => {
+    await gerar();
     expect(botao('Gerar relatório')?.disabled).toBe(true);
-    pedido.flush(RELATORIO);
-    await atualizar();
+    await passar(2000);
+    consulta().flush({ situacao: 'EM_ANDAMENTO' });
+    await passar(2000);
+    consulta().flush({ situacao: 'PRONTO', relatorio: RELATORIO });
+    await passar(5000);
     expect(raiz().querySelector('.texto')?.textContent).toBe(ATAQUE);
     expect(raiz().querySelector('img, b')).toBeNull();
     expect(texto()).toContain('Escrito por gemma em 27/12/2026');
@@ -74,33 +85,58 @@ describe('RelatorioDoModelo', () => {
 
   it('uma falha ao gerar de novo não perde o relatório gravado', async () => {
     tela.componentRef.setInput('gravado', { ...RELATORIO, texto: 'o anterior' });
-    await atualizar();
-    (await clicar('Gerar de novo')).flush(
-      { detail: 'Sem conexão com o LM Studio' },
-      { status: 502, statusText: 'x' },
-    );
-    await atualizar();
+    tela.detectChanges();
+    await gerar('Gerar de novo');
+    await passar(2000);
+    consulta().flush({ situacao: 'FALHOU', erro: 'Sem conexão com o LM Studio' });
+    await passar(5000);
     expect(texto()).toContain('Sem conexão com o LM Studio');
     expect(texto()).toContain('o anterior');
     expect(botao('Gerar de novo')?.disabled).toBe(false);
   });
 
-  it('cancelar e sair da tela desfazem o pedido', async () => {
-    const primeiro = await clicar('Gerar relatório');
+  it('recusado, explica e não fica esperando', async () => {
+    botao('Gerar relatório')?.click();
+    http
+      .expectOne({ url: ENDERECO, method: 'POST' })
+      .flush({ detail: 'Já está escrevendo' }, { status: 409, statusText: 'x' });
+    await passar(5000);
+    expect(texto()).toContain('Já está escrevendo');
+    expect(botao('Gerar relatório')?.disabled).toBe(false);
+  });
+
+  it('cancelar avisa o servidor; sair da tela só para de perguntar', async () => {
+    await gerar();
     botao('Cancelar')?.click();
-    await atualizar();
-    expect(primeiro.cancelled).toBe(true);
+    http.expectOne({ url: ENDERECO, method: 'DELETE' }).flush(null);
+    await passar(5000);
     expect(botao('Cancelar')).toBeUndefined();
 
-    const segundo = await clicar('Gerar relatório');
+    await gerar();
     tela.destroy();
-    expect(segundo.cancelled).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+
+  it('ao voltar para a tela, retoma a espera, mesmo com uma consulta sem resposta', async () => {
+    tela.componentRef.setInput('analiseId', 'a2');
+    await passar(0);
+    const outra = '/api/analises/a2/relatorio-descritivo';
+    http.expectOne(outra).flush({ situacao: 'EM_ANDAMENTO' });
+    await passar(2000);
+    expect(botao('Cancelar')).toBeDefined();
+    http.expectOne(outra).flush(null, { status: 500, statusText: 'x' });
+    await passar(2000);
+    expect(botao('Cancelar')).toBeDefined();
+    http.expectOne(outra).flush({ situacao: 'NENHUM' });
+    await passar(5000);
+    expect(botao('Cancelar')).toBeUndefined();
+    expect(texto()).toContain('se perdeu porque o logspec reiniciou');
   });
 
   it('sem o LM Studio, desativa o botão com o motivo, mas mostra o gravado', async () => {
     tela.componentRef.setInput('gravado', { ...RELATORIO, texto: 'o anterior' });
     motivo.set('Abra o LM Studio');
-    await atualizar();
+    await passar(0);
     expect(botao('Gerar de novo')?.disabled).toBe(true);
     expect(texto()).toContain('Abra o LM Studio');
     expect(texto()).toContain('o anterior');

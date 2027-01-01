@@ -64,6 +64,8 @@ class OpenApiTest {
                 "GET /api/analises/{id}/relatorio",
                 "GET /api/analises/{id}/heartbeats",
                 "POST /api/analises/{id}/relatorio-descritivo",
+                "GET /api/analises/{id}/relatorio-descritivo",
+                "DELETE /api/analises/{id}/relatorio-descritivo",
                 "GET /api/logs",
                 "GET /api/logs/resumo",
                 "GET /api/logs/{id}",
@@ -132,7 +134,7 @@ class OpenApiTest {
                 "/api/logs/resumo", log, log + "/contagem" + periodo, log + "/linhas" + periodo, log + "/linhas/1",
                 "/api/assistente/configuracao", analise, analise + "/eventos",
                 analise + "/eventos/" + evento, analise + "/eventos/" + evento + "/vizinhos", analise + "/linhas", analise + "/nao-reconhecidos",
-                analise + "/relatorio",
+                analise + "/relatorio", analise + "/relatorio-descritivo",
                 analise + "/heartbeats", vazia,
                 vazia + "/relatorio", vazia + "/heartbeats", "/api/analises/nao-e-uuid")) {
             String modelo = endereco.replaceAll("\\?.*", "").replaceAll("[0-9a-f-]{36}", "{id}")

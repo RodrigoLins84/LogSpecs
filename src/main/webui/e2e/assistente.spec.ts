@@ -80,6 +80,27 @@ test('gera o relatório da análise, que continua lá depois de recarregar', asy
   expect(falso.pedidos).toHaveLength(1);
 });
 
+test('o relatório continua sendo gerado fora da tela, e cancelar encerra o pedido', async ({
+  page,
+}) => {
+  await conectar(page);
+  await analisar(page, LOG_DE_EXEMPLO);
+  const analise = page.url();
+  falso.resposta = undefined;
+  const relatorio = page.getByRole('region', { name: 'Relatório do modelo' });
+  await relatorio.getByRole('button', { name: 'Gerar relatório' }).click();
+  await expect.poll(() => falso.pedidos.length).toBe(1);
+  expect(JSON.parse(falso.pedidos[0])).toMatchObject({ reasoning: 'on' });
+
+  await page.goto('/regras');
+  await page.goto(analise);
+  await expect(relatorio.getByText('O modelo está raciocinando')).toBeVisible();
+  expect(falso.desistencias).toBe(0);
+  await relatorio.getByRole('button', { name: 'Cancelar' }).click();
+  await expect.poll(() => falso.desistencias).toBe(1);
+  await expect(relatorio.getByRole('button', { name: 'Gerar relatório' })).toBeEnabled();
+});
+
 test('explica um stack trace pela janela de detalhe', async ({ page }) => {
   await conectar(page);
   await analisar(page, LOG_DE_EXEMPLO);

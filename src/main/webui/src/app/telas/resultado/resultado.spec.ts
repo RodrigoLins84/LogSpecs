@@ -103,7 +103,12 @@ describe('Resultado', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // O andamento do relatório do modelo é testado em relatorio-do-modelo.spec.ts.
+    http.match('/api/analises/a1/relatorio-descritivo');
+    http.match('/api/analises/a2/relatorio-descritivo');
+    http.verify();
+  });
 
   async function atualizar(): Promise<void> {
     await new Promise((r) => setTimeout(r));
