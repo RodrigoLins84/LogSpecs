@@ -128,3 +128,23 @@ test('as listas dos blocos acompanham o que foi criado nas outras abas', async (
   await page.getByRole('button', { name: 'Descartar', exact: true }).last().click();
   await expect(page).toHaveURL(/\/analises$/);
 });
+
+test('a lista de regras e o teste ao vivo rolam quando não cabem', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await abrir(page, 'Regras');
+  const ultima = page.locator('.lista').getByRole('option').last();
+  await expect(ultima).not.toBeInViewport();
+  await page.locator('.lista').hover();
+  await page.mouse.wheel(0, 10_000);
+  await expect(ultima).toBeInViewport();
+
+  // Sem cabeçalho de syslog, as linhas viram um evento só, mais alto que o painel.
+  const teste = page.getByRole('region', { name: 'Teste ao vivo' });
+  await teste.getByRole('textbox').fill(Array(40).fill('linha qualquer').join('\n'));
+  const fim = teste.locator('.linha').last();
+  await expect(fim).toContainText('40');
+  await expect(fim).not.toBeInViewport();
+  await teste.getByRole('list').hover();
+  await page.mouse.wheel(0, 10_000);
+  await expect(fim).toBeInViewport();
+});

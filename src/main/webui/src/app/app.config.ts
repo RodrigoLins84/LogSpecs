@@ -5,6 +5,7 @@ import Aura from '@primeuix/themes/aura';
 import { providePrimeNG } from 'primeng/config';
 
 import { routes } from './app.routes';
+import { CLASSE_ESCURO } from './compartilhado/tema';
 import { TEXTOS_PRIMENG } from './compartilhado/textos-primeng';
 
 export const appConfig: ApplicationConfig = {
@@ -12,9 +13,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     provideRouter(routes, withComponentInputBinding()),
-    // Claro ou escuro conforme a preferência do sistema.
+    // A classe acompanha a escolha do usuário ou a preferência do sistema.
     providePrimeNG({
-      theme: { preset: Aura, options: { darkModeSelector: 'system' } },
+      theme: { preset: Aura, options: { darkModeSelector: `.${CLASSE_ESCURO}` } },
       translation: TEXTOS_PRIMENG,
     }),
   ],

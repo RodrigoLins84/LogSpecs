@@ -17,6 +17,8 @@ describe('App', () => {
   it('mostra o menu com as telas', async () => {
     const tela = TestBed.createComponent(App);
     await tela.whenStable();
+    const marca = (tela.nativeElement as HTMLElement).querySelector('header .marca');
+    expect(marca?.textContent?.trim()).toBe('LogSpecs');
     const links = [...(tela.nativeElement as HTMLElement).querySelectorAll('p-menubar a[href]')];
     expect(links.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
       ['Log', '/'],

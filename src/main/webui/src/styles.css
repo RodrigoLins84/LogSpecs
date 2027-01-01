@@ -1,7 +1,11 @@
 @import 'primeicons/primeicons.css';
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+:root.escuro {
+  color-scheme: dark;
 }
 
 body {

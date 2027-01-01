@@ -1,6 +1,6 @@
 # 7. Interface
 
-Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português. Pensada para telas a partir de 1280 px.
+Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português. O seletor **Tema**, no menu, oferece Sistema (o padrão), Claro e Escuro, e a escolha fica guardada no navegador. Pensada para telas a partir de 1280 px.
 
 A página inicial é a tela **Log**, aberta no primeiro log, em ordem alfabética, que já recebeu linhas. Sem nenhum log, ela diz onde cadastrar. O menu tem Log, Análises, Regras e o grupo **Configurações**, com Sumário dos logs, Tipos de log, Cadastro de logs, Nova análise e Configurações do LLM.
 
