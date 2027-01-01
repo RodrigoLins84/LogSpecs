@@ -20,8 +20,9 @@ public class CamposObrigatorios implements OASFilter {
     static final Map<String, Set<String>> PODEM_FALTAR = Map.ofEntries(
             Map.entry("Analise", Set.of("erro", "inicioLog", "fimLog", "concluidaEm", "totais", "porSeveridade",
                     "relatorioDescritivo")),
-            Map.entry("Andamento", Set.of("erro", "sugestao")),
+            Map.entry("Andamento", Set.of("analiseId", "logId", "de", "ate", "erro", "sugestao")),
             Map.entry("Configuracao", Set.of("modelo")),
+            Map.entry("EventoProximo", Set.of("nomeDaRegra")),
             Map.entry("EventoResumido", Set.of("pid", "cabecalhoInterno", "agrupamento", "regra")),
             Map.entry("EventoTestado", Set.of("cabecalhoInterno", "agrupamento", "regra", "regraTestada")),
             Map.entry("Grupo", Set.of("arquivo", "regra", "fechamento")),

@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
+import logspec.motor.modelo.Severidade;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +36,7 @@ class PainelComMuitasLinhasTest {
             DataSource banco = postgres.getPostgresDatabase();
             encher(banco);
             PainelDeLogs painel = new PainelDeLogs(banco, new ObjectMapper());
+            EventosDoLog eventos = new EventosDoLog(banco, new ObjectMapper());
 
             // No começo, no meio e no fim: a posição do dia no log muda o plano.
             for (String dia : List.of("2026-10-02", "2026-11-15", "2026-11-28")) {
@@ -43,7 +45,7 @@ class PainelComMuitasLinhasTest {
                 long inicio = System.nanoTime();
                 painel.periodo(LOG);
                 PainelDeLogs.ContagemDeLinhas contagem = painel.contar(LOG, periodo);
-                PainelDeLogs.PaginaDeLinhas pagina = painel.linhas(LOG, periodo, List.of(), null, 0, 200);
+                PainelDeLogs.PaginaDeLinhas pagina = painel.linhas(LOG, periodo, List.of(), List.of(), null, 0, 200);
                 Duration tempo = Duration.ofNanos(System.nanoTime() - inicio);
 
                 assertEquals(200, pagina.itens().size());
@@ -52,6 +54,24 @@ class PainelComMuitasLinhasTest {
                 assertEquals(contagem.total(),
                         contagem.naoProcessadas() + contagem.processadas() + contagem.semRegra());
                 assertTrue(tempo.compareTo(LIMITE) < 0, () -> dia + " levou " + tempo);
+
+                inicio = System.nanoTime();
+                var porSeveridade = painel.linhas(LOG, periodo, List.of(), List.of(Severidade.INFO), null, 0, 200);
+                var severidades = painel.contarPorSeveridade(LOG, periodo);
+                Duration doFiltro = Duration.ofNanos(System.nanoTime() - inicio);
+                assertEquals(contagem.semRegra(), porSeveridade.total());
+                assertEquals(contagem.semRegra(), severidades.info());
+                assertEquals(contagem.total(), severidades.info() + severidades.semSeveridade());
+                assertTrue(doFiltro.compareTo(LIMITE) < 0, () -> "por severidade, " + dia + " levou " + doFiltro);
+
+                inicio = System.nanoTime();
+                var semRegra = eventos.semRegra(LOG, periodo, 0, 50);
+                var vizinhos = eventos.vizinhos(LOG, semRegra.itens().getFirst().exemploId());
+                Duration doEditor = Duration.ofNanos(System.nanoTime() - inicio);
+                assertEquals(1, semRegra.total());
+                assertEquals(contagem.semRegra(), semRegra.itens().getFirst().eventos());
+                assertEquals(110, vizinhos.size());
+                assertTrue(doEditor.compareTo(LIMITE) < 0, () -> "sem regra, " + dia + " levou " + doEditor);
             }
         }
         // O banco apaga só a própria pasta.
@@ -76,7 +96,17 @@ class PainelComMuitasLinhasTest {
                         || md5(n::text),
                       case when n %% 10 = 0 then 'SEM_REGRA' else 'PROCESSADA' end
                     from generate_series(1, %d) n""".formatted(LINHAS));
-            comando.execute("vacuum analyze linha_log");
+            // Só as linhas sem regra ganham evento: são as que o editor de regras procura.
+            comando.execute("""
+                    insert into versao_regras (id, conjunto_id, numero, regras) values
+                      ('00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001', 1, '{}');
+                    insert into evento_continuo (id, log_id, versao_regras_id, ocorrido_em, host, processo, categoria,
+                      severidade, mensagem) overriding system value
+                    select numero, log_id, '00000000-0000-0000-0000-000000000004', horario, 'orangepipcplus', 'app',
+                      'NAO_RECONHECIDO', 'INFO', 'mensagem ' || numero || ' do tamanho comum em um syslog'
+                    from linha_log where situacao = 'SEM_REGRA';
+                    update linha_log set evento_id = numero where situacao = 'SEM_REGRA'""");
+            comando.execute("vacuum analyze linha_log, evento_continuo");
         }
     }
 }

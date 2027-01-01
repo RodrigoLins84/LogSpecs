@@ -37,6 +37,15 @@ public final class LeitorRegistros {
         return new ResumoLeitura(leitor.linhas, leitor.semCabecalho);
     }
 
+    /**
+     * A linha sem data, host e processo, como em {@link Registro#corpo}.
+     *
+     * @param linha já limpa; se não tiver cabeçalho, volta inteira
+     */
+    public static String semCabecalho(String linha) {
+        return CabecalhoSyslog.ler(linha).map(MontadorDeRegistros::corpo).orElse(linha);
+    }
+
     private void receber(Linha linha) {
         linhas++;
         if (!montador.receber(linha, this::horario)) {

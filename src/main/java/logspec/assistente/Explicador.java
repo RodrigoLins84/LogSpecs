@@ -9,10 +9,11 @@ import java.util.TreeSet;
 import java.util.UUID;
 import logspec.analise.Analises;
 import logspec.analise.ConsultaEventos;
+import logspec.continuo.EventosDoLog;
 import logspec.erros.ErroApi;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-/** Pede ao modelo a explicação de eventos de uma análise. Não grava nada. */
+/** Pede ao modelo a explicação de eventos de uma análise ou de um log contínuo. Não grava nada. */
 @ApplicationScoped
 public class Explicador {
 
@@ -32,17 +33,25 @@ public class Explicador {
 
     private final Analises analises;
     private final ConsultaEventos eventos;
+    private final EventosDoLog eventosDoLog;
     private final Configuracoes configuracoes;
     private final ClienteLmStudio cliente;
 
-    Explicador(Analises analises, ConsultaEventos eventos, Configuracoes configuracoes, ClienteLmStudio cliente) {
+    Explicador(Analises analises, ConsultaEventos eventos, EventosDoLog eventosDoLog, Configuracoes configuracoes,
+            ClienteLmStudio cliente) {
         this.analises = analises;
         this.eventos = eventos;
+        this.eventosDoLog = eventosDoLog;
         this.configuracoes = configuracoes;
         this.cliente = cliente;
     }
 
-    public record PedidoDeExplicacao(@Schema(required = true) UUID analiseId,
+    /**
+     * @param analiseId falta se os eventos forem de um log contínuo
+     * @param logId falta se os eventos forem de uma análise
+     * @param eventos ids ou, em um log contínuo, o número de uma linha de cada evento
+     */
+    public record PedidoDeExplicacao(UUID analiseId, UUID logId,
             @Schema(required = true, minItems = 1, maxItems = MAXIMO_DE_EVENTOS) List<Long> eventos) {
     }
 
@@ -58,10 +67,10 @@ public class Explicador {
     }
 
     Uni<Explicacao> explicar(PedidoDeExplicacao pedido) {
-        if (pedido == null || pedido.analiseId() == null || pedido.eventos() == null
-                || pedido.eventos().stream().anyMatch(e -> e == null)) {
-            throw ErroApi.pedidoInvalido("Informe \"analiseId\" e \"eventos\"");
+        if (pedido == null || pedido.eventos() == null || pedido.eventos().stream().anyMatch(e -> e == null)) {
+            throw ErroApi.pedidoInvalido("Informe \"eventos\"");
         }
+        Origem.exigirUma(pedido.analiseId(), pedido.logId());
         Set<Long> ids = new TreeSet<>(pedido.eventos());
         if (ids.isEmpty() || ids.size() > MAXIMO_DE_EVENTOS) {
             throw ErroApi.pedidoInvalido("Escolha de 1 a " + MAXIMO_DE_EVENTOS + " eventos para explicar");
@@ -70,16 +79,25 @@ public class Explicador {
         if (configuracao.modelo() == null) {
             throw ErroApi.conflito("Escolha um modelo em Configurações");
         }
-        QuarkusTransaction.requiringNew().run(() -> analises.exigirConcluida(pedido.analiseId()));
-        List<ConsultaEventos.TextoDoEvento> textos = eventos.textos(pedido.analiseId(), ids);
-        if (textos.size() < ids.size()) {
-            throw ErroApi.naoEncontrado("Evento não encontrado nesta análise");
-        }
-        BlocoDeMensagens bloco = BlocoDeMensagens.montar(textos);
+        BlocoDeMensagens bloco = BlocoDeMensagens.montar(textos(pedido, ids));
         return cliente.conversar(configuracao.endereco(), configuracao.modelo(), List.of(
                 new ClienteLmStudio.Mensagem("system", INSTRUCOES),
                 new ClienteLmStudio.Mensagem("user", bloco.texto())), MAXIMO_DE_TOKENS)
                 .map(r -> new Explicacao(r.texto(), configuracao.modelo(), bloco.linhas(), bloco.linhasFora(),
                         bloco.linhasReduzidas(), r.cortada()));
+    }
+
+    private List<ConsultaEventos.TextoDoEvento> textos(PedidoDeExplicacao pedido, Set<Long> ids) {
+        boolean doLog = pedido.logId() != null;
+        if (!doLog) {
+            QuarkusTransaction.requiringNew().run(() -> analises.exigirConcluida(pedido.analiseId()));
+        }
+        List<ConsultaEventos.TextoDoEvento> textos =
+                doLog ? eventosDoLog.textos(pedido.logId(), ids) : eventos.textos(pedido.analiseId(), ids);
+        if (textos.size() < ids.size()) {
+            throw ErroApi.naoEncontrado(
+                    doLog ? EventosDoLog.LINHAS_MUDARAM : "Evento não encontrado nesta análise");
+        }
+        return textos;
     }
 }

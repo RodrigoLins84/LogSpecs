@@ -81,6 +81,15 @@
           "analiseId" : {
             "$ref" : "#/components/schemas/UUID"
           },
+          "logId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
           "situacao" : {
             "$ref" : "#/components/schemas/SituacaoDaSugestao"
           },
@@ -99,7 +108,7 @@
             "$ref" : "#/components/schemas/RegraSugerida"
           }
         },
-        "required" : [ "analiseId", "id", "situacao", "tentativa", "tentativas" ]
+        "required" : [ "id", "situacao", "tentativa", "tentativas" ]
       },
       "Arquivo" : {
         "type" : "object",
@@ -222,6 +231,32 @@
           }
         },
         "required" : [ "naoProcessadas", "processadas", "semRegra", "total" ]
+      },
+      "ContagemPorSeveridade" : {
+        "type" : "object",
+        "properties" : {
+          "critico" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "erro" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aviso" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "info" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "semSeveridade" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "aviso", "critico", "erro", "info", "semSeveridade" ]
       },
       "DadosDoLog" : {
         "type" : "object",
@@ -390,6 +425,25 @@
           }
         },
         "required" : [ "evento", "linhas" ]
+      },
+      "EventoProximo" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ocorridoEm" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "nomeDaRegra" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "mensagem", "numero", "ocorridoEm" ]
       },
       "EventoResumido" : {
         "type" : "object",
@@ -1095,9 +1149,11 @@
       },
       "PedidoDeExplicacao" : {
         "type" : "object",
-        "required" : [ "analiseId", "eventos" ],
         "properties" : {
           "analiseId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "logId" : {
             "$ref" : "#/components/schemas/UUID"
           },
           "eventos" : {
@@ -1109,7 +1165,8 @@
             "maxItems" : 40,
             "minItems" : 1
           }
-        }
+        },
+        "required" : [ "eventos" ]
       },
       "PedidoDeSugestao" : {
         "type" : "object",
@@ -1131,10 +1188,18 @@
       },
       "PedidoDeSugestaoDeRegra" : {
         "type" : "object",
-        "required" : [ "analiseId", "eventos" ],
         "properties" : {
           "analiseId" : {
             "$ref" : "#/components/schemas/UUID"
+          },
+          "logId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "de" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "ate" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
           },
           "eventos" : {
             "type" : "array",
@@ -1149,7 +1214,8 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }
+        },
+        "required" : [ "eventos" ]
       },
       "PedidoDeTeste" : {
         "type" : "object",
@@ -2919,6 +2985,67 @@
         }
       }
     },
+    "/api/logs/{id}/analises" : {
+      "post" : {
+        "summary" : "Cria uma análise com as linhas de um período, na versão mais nova das regras do tipo do log",
+        "description" : "As linhas são copiadas: a análise não muda se o log receber outras ou for reprocessado",
+        "operationId" : "analisarPeriodo",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PeriodoPedido"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Na fila",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Analise"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "O período tem linhas demais para uma análise",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Não há linhas no período",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemaHttp"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        }
+      }
+    },
     "/api/logs/{id}/chave" : {
       "post" : {
         "summary" : "Troca a chave de envio. A antiga deixa de valer na hora",
@@ -2990,10 +3117,54 @@
         }
       }
     },
+    "/api/logs/{id}/contagem-por-severidade" : {
+      "get" : {
+        "summary" : "Quantas linhas de um período há em cada severidade",
+        "description" : "Vale a severidade do evento da linha. A soma é o total do período, que pode ter qualquer tamanho",
+        "operationId" : "contarLinhasPorSeveridade",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "description" : "Horário do log, inclusive",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "name" : "ate",
+          "in" : "query"
+        }, {
+          "description" : "Horário do log, inclusive",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "name" : "de",
+          "in" : "query"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContagemPorSeveridade"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/logs/{id}/linhas" : {
       "get" : {
         "summary" : "Linhas de até 24 horas de um log, na ordem de chegada",
-        "description" : "Os filtros se somam. situacao pode se repetir: vale qualquer uma delas",
+        "description" : "Os filtros se somam. situacao e severidade podem se repetir: vale qualquer uma delas. A severidade é a do evento: com esse filtro, as linhas sem evento ficam de fora",
         "operationId" : "listarLinhasDoLog",
         "tags" : [ "Logs das máquinas" ],
         "parameters" : [ {
@@ -3026,6 +3197,15 @@
             "default" : 0
           },
           "name" : "pagina",
+          "in" : "query"
+        }, {
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Severidade"
+            }
+          },
+          "name" : "severidade",
           "in" : "query"
         }, {
           "schema" : {
@@ -3101,6 +3281,45 @@
         }
       }
     },
+    "/api/logs/{id}/linhas/{numero}/vizinhos" : {
+      "get" : {
+        "summary" : "Eventos próximos do da linha, com o mesmo host, processo e PID, na ordem de chegada",
+        "description" : "Até 10 antes e 99 depois, com o próprio evento, entre as 2.000 linhas de cada lado. Serve para escolher as linhas de um grupo",
+        "operationId" : "listarVizinhosDaLinha",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "numero",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventoProximo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/logs/{id}/reprocessamento" : {
       "post" : {
         "summary" : "Apaga os eventos de um período e aplica de novo as regras, na versão mais nova",
@@ -3137,6 +3356,66 @@
           },
           "400" : {
             "description" : "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/logs/{id}/sem-regra" : {
+      "get" : {
+        "summary" : "Mensagens de um período que nenhuma regra reconheceu, agrupadas, da mais frequente para a menos",
+        "description" : "Ficam juntas as do mesmo processo que só diferem nos números, trocados por #. exemploId é o número de uma linha do log. O período pode ter qualquer tamanho e vale para o começo do evento",
+        "operationId" : "listarMensagensSemRegra",
+        "tags" : [ "Logs das máquinas" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "description" : "Horário do log, inclusive",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "name" : "ate",
+          "in" : "query"
+        }, {
+          "description" : "Horário do log, inclusive",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDateTime"
+          },
+          "name" : "de",
+          "in" : "query"
+        }, {
+          "description" : "A partir de 0",
+          "schema" : {
+            "type" : "integer",
+            "default" : 0
+          },
+          "name" : "pagina",
+          "in" : "query"
+        }, {
+          "description" : "De 1 a 200",
+          "schema" : {
+            "type" : "integer",
+            "default" : 50
+          },
+          "name" : "tamanho",
+          "in" : "query"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaDeMensagens"
+                }
+              }
+            }
           }
         }
       }

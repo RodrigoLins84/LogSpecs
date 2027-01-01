@@ -28,17 +28,17 @@ import logspec.motor.leitura.Fontes;
 import logspec.motor.regra.Evento;
 
 /** Log de uma máquina de mentira, com as regras do exemplo: envia pela API e consulta o banco. */
-final class LogDeTeste {
+public final class LogDeTeste {
 
     private final DataSource banco;
-    final UUID id;
-    final String conjunto;
-    final ObjectNode regras;
+    public final UUID id;
+    public final String conjunto;
+    public final ObjectNode regras;
     private final String chave;
     private Map<String, Object> marcador;
     private int posicao;
 
-    LogDeTeste(DataSource banco) {
+    public LogDeTeste(DataSource banco) {
         this.banco = banco;
         regras = Api.regras();
         conjunto = Api.enviarJson("/api/conjuntos", Map.of("regras", regras)).statusCode(201)
@@ -53,7 +53,7 @@ final class LogDeTeste {
         chave = criado.extract().path("chave");
     }
 
-    void enviar(String... linhas) {
+    public void enviar(String... linhas) {
         enviar(List.of(linhas));
     }
 
@@ -75,6 +75,14 @@ final class LogDeTeste {
     void ultimoRecebimentoHa(int segundos) {
         executar("update log_maquina set ultimo_recebimento = now() - make_interval(secs => " + segundos
                 + ") where id = ?");
+    }
+
+    /** Aplica as regras a tudo, sem esperar mais linhas. */
+    public void fechar(Processador processador) {
+        ultimoRecebimentoHa(3600);
+        while (processador.processarLote(id, () -> false)) {
+            // segue até o fim
+        }
     }
 
     void executar(String sql) {

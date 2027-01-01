@@ -54,22 +54,28 @@ public class ConsultaLinhas {
     private record Cabem(List<String> linhas, int eventos) {
     }
 
-    private Cabem ler(List<String> caminhos, List<ConsultaEventos.Lugar> lugares) {
-        SortedMap<Integer, List<Long>> porArquivo = new TreeMap<>();
+    /** Os primeiros eventos que cabem no teste de regras. */
+    public static List<ConsultaEventos.Lugar> queCabem(List<ConsultaEventos.Lugar> lugares) {
+        List<ConsultaEventos.Lugar> cabem = new ArrayList<>();
         int linhas = 0;
         long caracteres = 0;
-        int incluidos = 0;
         for (ConsultaEventos.Lugar lugar : lugares) {
             // Um evento sozinho que já passe do limite entra cortado: é melhor que não trazer nada.
             List<Long> numeros = lugar.linhas().subList(0, Math.min(lugar.linhas().size(), MAXIMO_DE_LINHAS));
             linhas += numeros.size();
             caracteres += lugar.caracteres();
-            if (incluidos > 0 && (linhas > MAXIMO_DE_LINHAS || caracteres > MAXIMO_DE_CARACTERES)) {
+            if (!cabem.isEmpty() && (linhas > MAXIMO_DE_LINHAS || caracteres > MAXIMO_DE_CARACTERES)) {
                 break;
             }
-            porArquivo.computeIfAbsent(lugar.arquivo(), a -> new ArrayList<>()).addAll(numeros);
-            incluidos++;
+            cabem.add(new ConsultaEventos.Lugar(lugar.arquivo(), numeros, lugar.caracteres()));
         }
+        return cabem;
+    }
+
+    private Cabem ler(List<String> caminhos, List<ConsultaEventos.Lugar> lugares) {
+        List<ConsultaEventos.Lugar> cabem = queCabem(lugares);
+        SortedMap<Integer, List<Long>> porArquivo = new TreeMap<>();
+        cabem.forEach(l -> porArquivo.computeIfAbsent(l.arquivo(), a -> new ArrayList<>()).addAll(l.linhas()));
         List<String> textos = new ArrayList<>();
         porArquivo.forEach((arquivo, numeros) -> {
             String caminho = caminhos.get(arquivo);
@@ -81,6 +87,6 @@ public class ConsultaLinhas {
                 throw new UncheckedIOException(e);
             }
         });
-        return new Cabem(textos, incluidos);
+        return new Cabem(textos, cabem.size());
     }
 }

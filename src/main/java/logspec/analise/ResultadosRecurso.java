@@ -72,7 +72,7 @@ public class ResultadosRecurso {
             @RestQuery @Parameter(description = "De 1 a 200",
                     schema = @Schema(type = SchemaType.INTEGER, defaultValue = "50")) String tamanho) {
         ConsultaEventos.Filtro filtro = new ConsultaEventos.Filtro(
-                severidade == null ? List.of() : severidade.stream().map(ResultadosRecurso::severidade).toList(),
+                Parametros.severidades(severidade),
                 Parametros.texto("categoria", categoria), Parametros.texto("regra", regra), Parametros.texto("processo", processo),
                 Parametros.horario("de", de), Parametros.horario("ate", ate), Parametros.texto("texto", texto),
                 Parametros.logico("naoReconhecidos", naoReconhecidos));
@@ -193,14 +193,6 @@ public class ResultadosRecurso {
 
     private <T> T concluida(UUID id, Function<AnaliseSalva, T> uso) {
         return QuarkusTransaction.requiringNew().call(() -> uso.apply(analises.exigirConcluida(id)));
-    }
-
-    private static Severidade severidade(String valor) {
-        try {
-            return Severidade.valueOf(valor);
-        } catch (IllegalArgumentException e) {
-            throw ErroApi.pedidoInvalido("Severidade desconhecida: " + valor);
-        }
     }
 
     /** O PostgreSQL recusa esse caractere, e nenhum evento o tem. */

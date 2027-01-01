@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.UUID;
-import logspec.analise.ConsultaEventos;
 import logspec.analise.ConsultaEventos.EventoParaRegra;
 import logspec.erros.ErroApi;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -20,12 +19,6 @@ public class Sugeridor {
     static final int MAXIMO_DE_TENTATIVAS = 3;
     private static final int MAXIMO_DE_TOKENS = 2_000;
 
-    private final ConsultaEventos eventos;
-
-    Sugeridor(ConsultaEventos eventos) {
-        this.eventos = eventos;
-    }
-
     /**
      * @param conjuntoId o conjunto em que a regra foi testada, na versão mais nova
      * @param regra no formato de {@code contracts/regras.schema.json}
@@ -34,8 +27,8 @@ public class Sugeridor {
      * @param valida casa com todas as mensagens escolhidas e não tem erros
      * @param erros o que falta corrigir; vazio se for válida
      * @param linhas originais das mensagens escolhidas, para testar
-     * @param outrasNaoReconhecidas outros eventos da análise que a regra pega e que nenhuma regra reconheceu
-     * @param outrasReconhecidas outros eventos da análise que a regra pega, mas que outra regra já reconheceu
+     * @param outrasNaoReconhecidas outros eventos da análise, ou do período do log, que a regra pega e que nenhuma regra reconheceu
+     * @param outrasReconhecidas outros eventos de lá que a regra pega, mas que outra regra já reconheceu
      */
     public record RegraSugerida(
             UUID conjuntoId,
@@ -127,10 +120,10 @@ public class Sugeridor {
             avisos.add("As mensagens escolhidas são longas, e o modelo não recebeu todo o texto delas. O teste usou tudo");
         }
         ContagemDeCapturas contagem = avaliacao.regra() == null ? ContagemDeCapturas.NENHUMA
-                : ContagemDeCapturas.contar(eventos, pedido.analise(), avaliacao.regra(),
+                : ContagemDeCapturas.contar(pedido.fonte(), avaliacao.regra(),
                         pedido.mensagens().stream().map(EventoParaRegra::processo).distinct().toList(),
                         pedido.escolhidos(), pedido.comoNoGrupo());
-        return new RegraSugerida(pedido.conjuntoId(), escolhida.convertida().regra(), pedido.agrupamento(),
+        return new RegraSugerida(pedido.fonte().conjunto(), escolhida.convertida().regra(), pedido.agrupamento(),
                 escolhida.convertida().explicacao(), pedido.modelo(), erros.isEmpty(), erros, avisos, pedido.linhas(),
                 contagem.naoReconhecidos(), contagem.reconhecidos());
     }

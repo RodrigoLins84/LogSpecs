@@ -3,8 +3,10 @@ package logspec;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import logspec.erros.ErroApi;
+import logspec.motor.modelo.Severidade;
 
 /** Lê parâmetros em texto. O JAX-RS responderia 404 a um valor inválido, sem dizer qual. */
 public final class Parametros {
@@ -34,6 +36,19 @@ public final class Parametros {
             return valor == null || valor.isEmpty() ? null : LocalDateTime.parse(valor);
         } catch (DateTimeException e) {
             throw ErroApi.pedidoInvalido("\"" + nome + "\" não é um horário AAAA-MM-DDTHH:MM:SS: " + valor);
+        }
+    }
+
+    /** @return vazia se não vier nenhuma */
+    public static List<Severidade> severidades(List<String> valores) {
+        return valores == null ? List.of() : valores.stream().map(Parametros::severidade).toList();
+    }
+
+    private static Severidade severidade(String valor) {
+        try {
+            return Severidade.valueOf(valor);
+        } catch (IllegalArgumentException e) {
+            throw ErroApi.pedidoInvalido("Severidade desconhecida: " + valor);
         }
     }
 

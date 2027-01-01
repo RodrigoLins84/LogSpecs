@@ -127,10 +127,32 @@ class PainelDeLogsTest {
     }
 
     @Test
+    void filtraPelaSeveridadeDoEvento() {
+        LogDeTeste log = new LogDeTeste(banco);
+        log.enviar(em(0, "app: um"), em(1, ERRO), em(1, QUADRO));
+        fechar(log);
+        log.enviar(em(2, "app: pendente"));
+        // Todas as linhas do stack trace, e não só a primeira.
+        dia(given().queryParam("severidade", "ERRO"), log).body("itens.numero", contains(2, 3))
+                .body("total", equalTo(2));
+        // A que ainda não tem evento não tem severidade.
+        dia(given().queryParam("severidade", "ERRO", "INFO"), log).body("itens.numero", contains(1, 2, 3));
+        dia(given().queryParam("severidade", "ERRO").queryParam("situacao", "SEM_REGRA"), log)
+                .body("total", equalTo(0));
+        dia(given().queryParam("severidade", "CRITICO"), log).body("total", equalTo(0));
+
+        pedir(log, "contagem-por-severidade", "2026-09-07T00:00:00", "2026-09-07T23:59:59").statusCode(200)
+                .body("critico", equalTo(0)).body("erro", equalTo(2)).body("aviso", equalTo(0))
+                .body("info", equalTo(1)).body("semSeveridade", equalTo(1));
+        pedir(log, "contagem-por-severidade", "2026-09-07T21:00:01", "2026-09-07T21:00:01").statusCode(200)
+                .body("erro", equalTo(2)).body("info", equalTo(0)).body("semSeveridade", equalTo(0));
+    }
+
+    @Test
     void pedidoInvalido() {
         LogDeTeste log = new LogDeTeste(banco);
         String hora = "2026-09-07T21:00:00";
-        for (String consulta : List.of("linhas", "contagem")) {
+        for (String consulta : List.of("linhas", "contagem", "contagem-por-severidade")) {
             pedir(log, consulta, null, hora).statusCode(400).body("campo", equalTo("de"));
             pedir(log, consulta, hora, null).statusCode(400).body("campo", equalTo("ate"));
             pedir(log, consulta, hora, "2026-09-07T20:59:59").statusCode(400).body("campo", equalTo("ate"));
@@ -141,6 +163,7 @@ class PainelDeLogsTest {
         }
         given().get("/api/logs/" + UUID.randomUUID()).then().statusCode(404);
         dia(given().queryParam("situacao", "OUTRA"), log, 400).body("detail", containsString("OUTRA"));
+        dia(given().queryParam("severidade", "OUTRA"), log, 400).body("detail", containsString("OUTRA"));
         dia(given().queryParam("texto", "a\0b"), log, 400);
         dia(given().queryParam("tamanho", "501"), log, 400);
     }

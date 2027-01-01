@@ -84,7 +84,7 @@ public class ConsultaEventos {
      * @param mensagem com cada número trocado por {@code #}
      * @param ocorrencias conta também as repetições que o syslog resumiu em uma linha
      * @param severidade a mais grave do grupo
-     * @param exemploId primeiro evento do grupo
+     * @param exemploId primeiro evento do grupo; em um log contínuo, o número da primeira linha dele
      */
     public record MensagemAgrupada(String processo, String mensagem, long eventos, long ocorrencias,
             Severidade severidade, LocalDateTime primeira, LocalDateTime ultima, long exemploId) {
@@ -97,23 +97,30 @@ public class ConsultaEventos {
     /** Agrupa no banco: o relatório só guarda os primeiros não reconhecidos. Da mais frequente para a menos. */
     PaginaDeMensagens naoReconhecidos(UUID analise, int pagina, int tamanho) {
         try (Connection conexao = banco.getConnection()) {
-            return mensagens(conexao, agrupados("analise_id = ? and regra is null"), List.of(analise), pagina, tamanho);
+            return mensagens(conexao, agrupados("evento", "analise_id = ? and regra is null"), List.of(analise), pagina, tamanho);
         } catch (SQLException e) {
             throw new IllegalStateException("Falha ao agrupar os não reconhecidos", e);
         }
     }
 
-    /** @param condicao texto fixo do código, nunca do pedido */
-    private static String agrupados(String condicao) {
+    /**
+     * Um grupo por linha, com o menor id em {@code exemplo}. A tabela pode ser qualquer uma com as colunas de
+     * {@code evento} que aparecem aqui.
+     *
+     * @param tabela texto fixo do código, nunca do pedido
+     * @param condicao texto fixo do código, nunca do pedido
+     */
+    public static String agrupados(String tabela, String condicao) {
         return """
                 select processo, regexp_replace(mensagem, '[0-9]+', '#', 'g') padrao, count(*) eventos,
                        sum(repeticoes) ocorrencias,
                        max(array_position(array['INFO','AVISO','ERRO','CRITICO'], severidade)) gravidade,
                        min(ocorrido_em) primeira, max(ocorrido_em) ultima, min(id) exemplo
-                from evento where\s""" + condicao + " group by 1, 2";
+                from\s""" + tabela + " where " + condicao + " group by 1, 2";
     }
 
-    private static PaginaDeMensagens mensagens(Connection conexao, String grupos, List<Object> parametros, int pagina,
+    /** @param grupos texto fixo do código, com as colunas de {@link #agrupados} */
+    public static PaginaDeMensagens mensagens(Connection conexao, String grupos, List<Object> parametros, int pagina,
             int tamanho) throws SQLException {
         List<MensagemAgrupada> itens = new ArrayList<>();
         long total = 0;
@@ -168,7 +175,7 @@ public class ConsultaEventos {
 
     private static PaginaDeMensagens soNaPrimeira(Connection conexao, UUID primeira, UUID segunda)
             throws SQLException {
-        String grupos = agrupados("""
+        String grupos = agrupados("evento", """
                 analise_id = ? and regra is null and not exists (
                     select 1 from evento o where o.analise_id = ? and o.regra is null
                         and o.arquivo_ordem = evento.arquivo_ordem and o.linha = evento.linha)""");
@@ -210,8 +217,8 @@ public class ConsultaEventos {
         }
     }
 
-    /** Onde está um evento nos arquivos. */
-    record Lugar(int arquivo, List<Long> linhas, int caracteres) {
+    /** Onde está um evento nos arquivos. No log contínuo, o arquivo é sempre 0 e as linhas seguem a ordem de chegada. */
+    public record Lugar(int arquivo, List<Long> linhas, int caracteres) {
     }
 
     /** Os primeiros eventos do filtro, na ordem do log. */

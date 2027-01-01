@@ -7,13 +7,17 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.MediaType;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import logspec.Parametros;
+import logspec.analise.Analises;
+import logspec.analise.ConsultaEventos;
 import logspec.erros.ErroApi;
 import logspec.erros.ProblemaHttp;
+import logspec.motor.modelo.Severidade;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -31,12 +35,17 @@ public class LogsRecurso {
 
     private final LogsDeMaquina logs;
     private final PainelDeLogs painel;
+    private final EventosDoLog eventos;
     private final Reprocessamento reprocessamento;
+    private final AnaliseDoPeriodo analiseDoPeriodo;
 
-    LogsRecurso(LogsDeMaquina logs, PainelDeLogs painel, Reprocessamento reprocessamento) {
+    LogsRecurso(LogsDeMaquina logs, PainelDeLogs painel, EventosDoLog eventos, Reprocessamento reprocessamento,
+            AnaliseDoPeriodo analiseDoPeriodo) {
         this.logs = logs;
         this.painel = painel;
+        this.eventos = eventos;
         this.reprocessamento = reprocessamento;
+        this.analiseDoPeriodo = analiseDoPeriodo;
     }
 
     @GET
@@ -85,9 +94,26 @@ public class LogsRecurso {
     }
 
     @GET
+    @Path("/{id}/contagem-por-severidade")
+    @Operation(operationId = "contarLinhasPorSeveridade",
+            summary = "Quantas linhas de um período há em cada severidade",
+            description = "Vale a severidade do evento da linha. A soma é o total do período, que pode ter qualquer"
+                    + " tamanho")
+    public PainelDeLogs.ContagemPorSeveridade contarPorSeveridade(@PathParam("id") UUID id,
+            @RestQuery @Parameter(description = "Horário do log, inclusive", required = true,
+                    schema = @Schema(implementation = LocalDateTime.class)) String de,
+            @RestQuery @Parameter(description = "Horário do log, inclusive", required = true,
+                    schema = @Schema(implementation = LocalDateTime.class)) String ate) {
+        PainelDeLogs.Periodo periodo = periodo(de, ate);
+        logs.obter(id);
+        return painel.contarPorSeveridade(id, periodo);
+    }
+
+    @GET
     @Path("/{id}/linhas")
     @Operation(operationId = "listarLinhasDoLog", summary = "Linhas de até 24 horas de um log, na ordem de chegada",
-            description = "Os filtros se somam. situacao pode se repetir: vale qualquer uma delas")
+            description = "Os filtros se somam. situacao e severidade podem se repetir: vale qualquer uma delas. A"
+                    + " severidade é a do evento: com esse filtro, as linhas sem evento ficam de fora")
     public PainelDeLogs.PaginaDeLinhas linhas(@PathParam("id") UUID id,
             @RestQuery @Parameter(description = "Horário do log, inclusive", required = true,
                     schema = @Schema(implementation = LocalDateTime.class)) String de,
@@ -95,6 +121,8 @@ public class LogsRecurso {
                     required = true, schema = @Schema(implementation = LocalDateTime.class)) String ate,
             @RestQuery @Parameter(schema = @Schema(type = SchemaType.ARRAY, implementation = SituacaoDaLinha.class))
             List<String> situacao,
+            @RestQuery @Parameter(schema = @Schema(type = SchemaType.ARRAY, implementation = Severidade.class))
+            List<String> severidade,
             @RestQuery @Parameter(description = "Trecho da linha original, sem diferenciar maiúsculas") String texto,
             @RestQuery @Parameter(description = "A partir de 0",
                     schema = @Schema(type = SchemaType.INTEGER, defaultValue = "0")) String pagina,
@@ -106,11 +134,12 @@ public class LogsRecurso {
         }
         List<SituacaoDaLinha> situacoes = situacao == null ? List.of()
                 : situacao.stream().map(LogsRecurso::situacao).toList();
+        List<Severidade> severidades = Parametros.severidades(severidade);
         int numero = Parametros.inteiro("pagina", pagina, 0, 0, Integer.MAX_VALUE);
         int quantidade = Parametros.inteiro("tamanho", tamanho, 200, 1, 500);
         String trecho = Parametros.texto("texto", texto);
         logs.obter(id);
-        return painel.linhas(id, periodo, situacoes, trecho, numero, quantidade);
+        return painel.linhas(id, periodo, situacoes, severidades, trecho, numero, quantidade);
     }
 
     @GET
@@ -120,21 +149,44 @@ public class LogsRecurso {
         return painel.linha(id, numero).orElseThrow(() -> ErroApi.naoEncontrado("Linha não encontrada"));
     }
 
+    @GET
+    @Path("/{id}/linhas/{numero}/vizinhos")
+    @Operation(operationId = "listarVizinhosDaLinha",
+            summary = "Eventos próximos do da linha, com o mesmo host, processo e PID, na ordem de chegada",
+            description = "Até 10 antes e 99 depois, com o próprio evento, entre as 2.000 linhas de cada lado. Serve"
+                    + " para escolher as linhas de um grupo")
+    public List<EventosDoLog.EventoProximo> vizinhos(@PathParam("id") UUID id, @PathParam("numero") long numero) {
+        List<EventosDoLog.EventoProximo> vizinhos = eventos.vizinhos(id, numero);
+        if (vizinhos.isEmpty()) {
+            throw ErroApi.naoEncontrado("A linha não existe ou ainda não foi processada");
+        }
+        return vizinhos;
+    }
+
+    @GET
+    @Path("/{id}/sem-regra")
+    @Operation(operationId = "listarMensagensSemRegra",
+            summary = "Mensagens de um período que nenhuma regra reconheceu, agrupadas, da mais frequente para a menos",
+            description = "Ficam juntas as do mesmo processo que só diferem nos números, trocados por #. exemploId é o"
+                    + " número de uma linha do log. O período pode ter qualquer tamanho e vale para o começo do evento")
+    public ConsultaEventos.PaginaDeMensagens semRegra(@PathParam("id") UUID id,
+            @RestQuery @Parameter(description = "Horário do log, inclusive", required = true,
+                    schema = @Schema(implementation = LocalDateTime.class)) String de,
+            @RestQuery @Parameter(description = "Horário do log, inclusive", required = true,
+                    schema = @Schema(implementation = LocalDateTime.class)) String ate,
+            @RestQuery @Parameter(description = "A partir de 0",
+                    schema = @Schema(type = SchemaType.INTEGER, defaultValue = "0")) String pagina,
+            @RestQuery @Parameter(description = "De 1 a 200",
+                    schema = @Schema(type = SchemaType.INTEGER, defaultValue = "50")) String tamanho) {
+        PainelDeLogs.Periodo periodo = periodo(de, ate);
+        int numero = Parametros.inteiro("pagina", pagina, 0, 0, Integer.MAX_VALUE);
+        int quantidade = Parametros.inteiro("tamanho", tamanho, 50, 1, 200);
+        logs.obter(id);
+        return eventos.semRegra(id, periodo, numero, quantidade);
+    }
+
     private static PainelDeLogs.Periodo periodo(String de, String ate) {
-        LocalDateTime inicio = Parametros.horario("de", de);
-        LocalDateTime fim = Parametros.horario("ate", ate);
-        if (inicio == null) {
-            throw ErroApi.campoInvalido("de", "Informe o início do período");
-        }
-        if (fim == null) {
-            throw ErroApi.campoInvalido("ate", "Informe o fim do período");
-        }
-        Campos.ano("de", inicio);
-        Campos.ano("ate", fim);
-        if (fim.isBefore(inicio)) {
-            throw ErroApi.campoInvalido("ate", "O fim do período não pode ser antes do início");
-        }
-        return new PainelDeLogs.Periodo(inicio, fim);
+        return PainelDeLogs.Periodo.conferido(Parametros.horario("de", de), Parametros.horario("ate", ate));
     }
 
     private static SituacaoDaLinha situacao(String valor) {
@@ -201,5 +253,26 @@ public class LogsRecurso {
     public Reprocessamento.PeriodoReprocessado reprocessar(@PathParam("id") UUID id,
             Reprocessamento.PeriodoPedido pedido) {
         return reprocessamento.reprocessar(id, pedido);
+    }
+
+    @POST
+    @Path("/{id}/analises")
+    @ResponseStatus(202)
+    @APIResponse(responseCode = "202", description = "Na fila",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = Analises.Analise.class)))
+    @Operation(operationId = "analisarPeriodo",
+            summary = "Cria uma análise com as linhas de um período, na versão mais nova das regras do tipo do log",
+            description = "As linhas são copiadas: a análise não muda se o log receber outras ou for reprocessado")
+    @APIResponse(responseCode = "413", description = "O período tem linhas demais para uma análise",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    @APIResponse(responseCode = "422", description = "Não há linhas no período",
+            content = @Content(mediaType = ProblemaHttp.TIPO, schema = @Schema(implementation = ProblemaHttp.class)))
+    public Analises.Analise analisar(@PathParam("id") UUID id, Reprocessamento.PeriodoPedido pedido)
+            throws IOException {
+        if (pedido == null) {
+            throw ErroApi.pedidoInvalido("Falta o corpo do pedido");
+        }
+        return analiseDoPeriodo.criar(id, PainelDeLogs.Periodo.conferido(pedido.de(), pedido.ate()));
     }
 }

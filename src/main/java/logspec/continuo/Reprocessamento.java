@@ -49,17 +49,7 @@ public class Reprocessamento {
         if (periodo == null) {
             throw ErroApi.pedidoInvalido("Falta o corpo do pedido");
         }
-        if (periodo.de() == null) {
-            throw ErroApi.campoInvalido("de", "Informe o início do período");
-        }
-        if (periodo.ate() == null) {
-            throw ErroApi.campoInvalido("ate", "Informe o fim do período");
-        }
-        Campos.ano("de", periodo.de());
-        Campos.ano("ate", periodo.ate());
-        if (periodo.ate().isBefore(periodo.de())) {
-            throw ErroApi.campoInvalido("ate", "O fim do período não pode ser antes do início");
-        }
+        PainelDeLogs.Periodo.conferido(periodo.de(), periodo.ate());
         PeriodoReprocessado devolvido = QuarkusTransaction.requiringNew().timeout(LIMITE_DA_TRANSACAO_EM_SEGUNDOS)
                 .call(() -> {
                     try (Connection conexao = banco.getConnection()) {

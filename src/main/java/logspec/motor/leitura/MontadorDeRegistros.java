@@ -57,6 +57,12 @@ final class MontadorDeRegistros {
         saida.accept(pronto);
     }
 
+    /** O texto de {@link Registro#corpo}, sem datar a linha. */
+    static String corpo(CabecalhoSyslog cabecalho) {
+        Matcher repetida = REPETIDA.matcher(cabecalho.corpo());
+        return repetida.matches() ? repetida.group(2) : cabecalho.corpo();
+    }
+
     private static Registro registro(Linha linha, CabecalhoSyslog cabecalho, LocalDateTime horario) {
         Matcher repetida = REPETIDA.matcher(cabecalho.corpo());
         boolean repete = repetida.matches();

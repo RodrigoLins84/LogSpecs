@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
+import logspec.erros.ErroApi;
 import logspec.motor.leitura.Limpeza;
 import logspec.motor.modelo.Severidade;
 
@@ -44,7 +45,23 @@ public class PainelDeLogs {
     }
 
     /** Os dois extremos entram. */
-    record Periodo(LocalDateTime de, LocalDateTime ate) {
+    public record Periodo(LocalDateTime de, LocalDateTime ate) {
+
+        /** Recusa o pedido se faltar um dos extremos ou se eles não formarem um período. */
+        public static Periodo conferido(LocalDateTime de, LocalDateTime ate) {
+            if (de == null) {
+                throw ErroApi.campoInvalido("de", "Informe o início do período");
+            }
+            if (ate == null) {
+                throw ErroApi.campoInvalido("ate", "Informe o fim do período");
+            }
+            Campos.ano("de", de);
+            Campos.ano("ate", ate);
+            if (ate.isBefore(de)) {
+                throw ErroApi.campoInvalido("ate", "O fim do período não pode ser antes do início");
+            }
+            return new Periodo(de, ate);
+        }
     }
 
     /** Do menor ao maior horário das linhas de um log. */
@@ -53,6 +70,14 @@ public class PainelDeLogs {
 
     /** @param total soma das três situações */
     public record ContagemDeLinhas(long total, long naoProcessadas, long processadas, long semRegra) {
+    }
+
+    /**
+     * Linhas pela severidade do evento de cada uma.
+     *
+     * @param semSeveridade as que não têm evento: ainda não processadas ou anteriores ao primeiro evento do log
+     */
+    public record ContagemPorSeveridade(long critico, long erro, long aviso, long info, long semSeveridade) {
     }
 
     /**
@@ -106,6 +131,24 @@ public class PainelDeLogs {
         return contar(CONTAGEM + " and horario between ? and ?", List.of(log, periodo.de(), periodo.ate()));
     }
 
+    /** Todas as linhas de um grupo contam, e não só a primeira. */
+    ContagemPorSeveridade contarPorSeveridade(UUID log, Periodo periodo) {
+        try (Connection conexao = banco.getConnection();
+                PreparedStatement consulta = preparar(conexao, """
+                        select count(*) filter (where e.severidade = 'CRITICO'),
+                          count(*) filter (where e.severidade = 'ERRO'),
+                          count(*) filter (where e.severidade = 'AVISO'),
+                          count(*) filter (where e.severidade = 'INFO'), count(*) filter (where e.id is null)
+                        from linha_log l left join evento_continuo e on e.id = l.evento_id
+                        where l.log_id = ? and l.horario between ? and ?""", List.of(log, periodo.de(), periodo.ate()));
+                ResultSet l = consulta.executeQuery()) {
+            l.next();
+            return new ContagemPorSeveridade(l.getLong(1), l.getLong(2), l.getLong(3), l.getLong(4), l.getLong(5));
+        } catch (SQLException e) {
+            throw new IllegalStateException("Falha ao contar as linhas por severidade", e);
+        }
+    }
+
     private ContagemDeLinhas contar(String sql, List<Object> valores) {
         try (Connection conexao = banco.getConnection();
                 PreparedStatement consulta = preparar(conexao, sql, valores);
@@ -121,16 +164,23 @@ public class PainelDeLogs {
      * Na ordem de chegada.
      *
      * @param situacoes qualquer uma delas; vazia não filtra
+     * @param severidades do evento da linha, qualquer uma delas; vazia não filtra. Sem evento, a linha fica de fora
      * @param texto nulo ou vazio não filtra
      */
-    PaginaDeLinhas linhas(UUID log, Periodo periodo, List<SituacaoDaLinha> situacoes, String texto, int pagina,
-            int tamanho) {
+    PaginaDeLinhas linhas(UUID log, Periodo periodo, List<SituacaoDaLinha> situacoes, List<Severidade> severidades,
+            String texto, int pagina, int tamanho) {
         List<Object> valores = new ArrayList<>(List.of(log, periodo.de(), periodo.ate()));
         StringBuilder filtro = new StringBuilder();
         if (!situacoes.isEmpty()) {
             filtro.append(" and situacao in (").append(String.join(", ", situacoes.stream().map(s -> "?").toList()))
                     .append(')');
             situacoes.forEach(s -> valores.add(s.name()));
+        }
+        if (!severidades.isEmpty()) {
+            filtro.append(" and exists (select 1 from evento_continuo e where e.id = linha_log.evento_id"
+                    + " and e.severidade in (")
+                    .append(String.join(", ", severidades.stream().map(s -> "?").toList())).append("))");
+            severidades.forEach(s -> valores.add(s.name()));
         }
         if (texto != null && !texto.isEmpty()) {
             filtro.append(" and texto ilike ? escape '\\'");

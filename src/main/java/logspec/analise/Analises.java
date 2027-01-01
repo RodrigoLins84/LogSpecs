@@ -78,7 +78,7 @@ public class Analises {
     }
 
     /** @param conteudo arquivo temporário, que passa para o armazém */
-    record Enviado(String nome, Path conteudo) {
+    public record Enviado(String nome, Path conteudo) {
     }
 
     private record Resumo(Totais totais, Map<Severidade, Long> porSeveridade) {
@@ -86,7 +86,7 @@ public class Analises {
     }
 
     /** @param arquivos do mais antigo para o mais novo */
-    UUID enviar(List<Enviado> arquivos, UUID versao, LocalDate dataReferencia) throws IOException {
+    public UUID enviar(List<Enviado> arquivos, UUID versao, LocalDate dataReferencia) throws IOException {
         // Antes de conferir centenas de megabytes.
         QuarkusTransaction.requiringNew().run(() -> exigirVersao(versao));
         List<ArquivoSalvo> guardados = new ArrayList<>();
@@ -142,7 +142,7 @@ public class Analises {
         });
     }
 
-    Analise obter(UUID id) {
+    public Analise obter(UUID id) {
         return QuarkusTransaction.requiringNew().call(() -> completa(exigir(banco.find(AnaliseSalva.class, id)),
                 resumos("id = :id", Map.of("id", id)).getOrDefault(id, Resumo.NENHUM), descritivo(id)));
     }

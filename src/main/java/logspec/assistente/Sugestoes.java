@@ -3,6 +3,7 @@ package logspec.assistente;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import logspec.continuo.PainelDeLogs;
 import logspec.erros.ErroApi;
 import org.jboss.logging.Logger;
 
@@ -32,12 +34,28 @@ public class Sugestoes {
     }
 
     /**
+     * @param analiseId de onde são as linhas; falta se forem de um log contínuo
+     * @param logId de onde são as linhas; falta se forem de uma análise
+     * @param de início do período pedido do log
+     * @param ate fim do período pedido do log
      * @param tentativa a atual, a partir de 1
      * @param erro só quando falhou
      * @param sugestao só quando está pronta
      */
-    public record Andamento(UUID id, UUID analiseId, SituacaoDaSugestao situacao, int tentativa, int tentativas,
-            String erro, Sugeridor.RegraSugerida sugestao) {
+    public record Andamento(UUID id, UUID analiseId, UUID logId, LocalDateTime de, LocalDateTime ate,
+            SituacaoDaSugestao situacao, int tentativa, int tentativas, String erro,
+            Sugeridor.RegraSugerida sugestao) {
+
+        static Andamento de(UUID id, Origem origem, SituacaoDaSugestao situacao, int tentativa, String erro,
+                Sugeridor.RegraSugerida sugestao) {
+            return switch (origem) {
+                case Origem.DaAnalise(UUID analise) -> new Andamento(id, analise, null, null, null, situacao,
+                        tentativa, Sugeridor.MAXIMO_DE_TENTATIVAS, erro, sugestao);
+                case Origem.DoLog(UUID log, PainelDeLogs.Periodo periodo) -> new Andamento(id, null, log,
+                        periodo.de(), periodo.ate(), situacao, tentativa, Sugeridor.MAXIMO_DE_TENTATIVAS, erro,
+                        sugestao);
+            };
+        }
     }
 
     private final Sugeridor sugeridor;
@@ -102,8 +120,8 @@ public class Sugestoes {
 
         Tarefa(PedidoDeRegra pedido) {
             this.pedido = pedido;
-            this.andamento = new Andamento(UUID.randomUUID(), pedido.analise(), SituacaoDaSugestao.EM_ANDAMENTO, 1,
-                    Sugeridor.MAXIMO_DE_TENTATIVAS, null, null);
+            this.andamento = Andamento.de(UUID.randomUUID(), pedido.origem(), SituacaoDaSugestao.EM_ANDAMENTO, 1,
+                    null, null);
         }
 
         @Override
@@ -125,8 +143,7 @@ public class Sugestoes {
 
         private void mudar(SituacaoDaSugestao situacao, int tentativa, String erro, Sugeridor.RegraSugerida pronta) {
             fim = System.nanoTime();
-            andamento = new Andamento(andamento.id(), andamento.analiseId(), situacao, tentativa,
-                    andamento.tentativas(), erro, pronta);
+            andamento = Andamento.de(andamento.id(), pedido.origem(), situacao, tentativa, erro, pronta);
         }
 
         private ClienteLmStudio.Resposta conversar(List<ClienteLmStudio.Mensagem> conversa, int maximoDeTokens) {
