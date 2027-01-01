@@ -44,7 +44,7 @@ import { instante } from '../../compartilhado/formatos';
           [text]="true"
           (onClick)="assistente.verificar()"
         />
-        <a routerLink="/configuracoes">Configurações</a>
+        <a routerLink="/configuracoes">Configurações do LLM</a>
       }
     </div>
     @if (esperando()) {

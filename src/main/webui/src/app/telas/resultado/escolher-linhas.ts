@@ -5,15 +5,25 @@ import { Button } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Dialog } from 'primeng/dialog';
 import { RadioButton } from 'primeng/radiobutton';
+import { map, Observable } from 'rxjs';
 
 import { Api } from '../../api/api';
-import { listarVizinhos } from '../../api/functions';
+import { listarVizinhos, listarVizinhosDaLinha } from '../../api/functions';
 import { MensagemAgrupada, PedidoDeSugestaoDeRegra } from '../../api/models';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { horarioDoLog } from '../../compartilhado/formatos';
+import { Origem } from '../../compartilhado/origem';
 import { Nomes } from './nomes';
 
 const MAXIMO_NO_GRUPO = 100;
+
+/** Os ids crescem na ordem do log. Em um log contínuo, são números de linhas. */
+interface Vizinho {
+  id: number;
+  ocorridoEm: string;
+  mensagem: string;
+  nomeDaRegra?: string;
+}
 
 /** Janela em que o usuário diz se as mensagens são do mesmo tipo ou linhas de um mesmo grupo, e quais são. */
 @Component({
@@ -89,8 +99,8 @@ const MAXIMO_NO_GRUPO = 100;
                   <td>{{ horarioDoLog(v.ocorridoEm) }}</td>
                   <td>
                     <span class="log mensagem">{{ v.mensagem }}</span>
-                    @if (v.regra) {
-                      <span class="discreto">Reconhecida por {{ nomes().regra(v.regra) }}</span>
+                    @if (v.nomeDaRegra) {
+                      <span class="discreto">Reconhecida por {{ v.nomeDaRegra }}</span>
                     }
                   </td>
                 </tr>
@@ -163,7 +173,7 @@ const MAXIMO_NO_GRUPO = 100;
 export class EscolherLinhas {
   private readonly api = inject(Api);
 
-  readonly analiseId = input.required<string>();
+  readonly origem = input.required<Origem>();
   readonly marcadas = input.required<readonly MensagemAgrupada[]>();
   readonly nomes = input.required<Nomes>();
   readonly escolhida = output<PedidoDeSugestaoDeRegra>();
@@ -176,8 +186,8 @@ export class EscolherLinhas {
   private readonly inicial = computed(() => Math.min(...this.marcadas().map((m) => m.exemploId)));
   protected readonly vizinhos = rxResource({
     params: () =>
-      this.modo() === 'grupo' ? { id: this.analiseId(), eventoId: this.inicial() } : undefined,
-    stream: ({ params }) => this.api.invoke(listarVizinhos, params),
+      this.modo() === 'grupo' ? { origem: this.origem(), inicial: this.inicial() } : undefined,
+    stream: ({ params }) => this.buscar(params.origem, params.inicial),
   });
   protected readonly primeira = linkedSignal(() => this.inicial());
   /** Sem a primeira. Já vêm escolhidas as que o usuário marcou na lista de mensagens. */
@@ -201,6 +211,26 @@ export class EscolherLinhas {
       : undefined;
   });
 
+  private buscar(origem: Origem, inicial: number): Observable<Vizinho[]> {
+    if ('logId' in origem) {
+      return this.api
+        .invoke(listarVizinhosDaLinha, { id: origem.logId, numero: inicial })
+        .pipe(
+          map((proximos) => proximos.map(({ numero, ...resto }) => ({ id: numero, ...resto }))),
+        );
+    }
+    return this.api.invoke(listarVizinhos, { id: origem.analiseId, eventoId: inicial }).pipe(
+      map((eventos) =>
+        eventos.map(({ id, ocorridoEm, mensagem, regra }) => ({
+          id,
+          ocorridoEm,
+          mensagem,
+          nomeDaRegra: regra && this.nomes().regra(regra),
+        })),
+      ),
+    );
+  }
+
   protected abrirCom(id: number): void {
     this.primeira.set(id);
     // O que vem antes da primeira não pode ser do grupo.
@@ -212,12 +242,12 @@ export class EscolherLinhas {
   }
 
   protected pedir(): void {
-    const analiseId = this.analiseId();
+    const origem = this.origem();
     this.escolhida.emit(
       this.modo() === 'tipo'
-        ? { analiseId, eventos: this.marcadas().map((m) => m.exemploId) }
+        ? { ...origem, eventos: this.marcadas().map((m) => m.exemploId) }
         : {
-            analiseId,
+            ...origem,
             eventos: [this.primeira(), ...this.noGrupo()],
             primeira: this.primeira(),
           },

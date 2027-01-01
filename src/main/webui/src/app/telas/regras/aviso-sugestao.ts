@@ -61,6 +61,8 @@ import { quantidade } from '../../compartilhado/formatos';
 })
 export class AvisoSugestao {
   readonly sugestao = input.required<RegraSugerida>();
+  /** As linhas são de um log contínuo, e não de uma análise. */
+  readonly doLog = input(false);
   readonly fechar = output();
 
   protected readonly alcance = computed(() => {
@@ -71,8 +73,11 @@ export class AvisoSugestao {
         ? [quantidade(antigas, 'que outra regra já reconhece', 'que outras regras já reconhecem')]
         : []),
     ];
+    const [de, em] = this.doLog()
+      ? ['do período do log', 'No período do log']
+      : ['desta análise', 'Nesta análise'];
     return partes.length
-      ? `Além do que você escolheu, ela casa com eventos desta análise: ${partes.join(' e ')}.`
-      : 'Nesta análise, ela só casa com o que você escolheu.';
+      ? `Além do que você escolheu, ela casa com eventos ${de}: ${partes.join(' e ')}.`
+      : `${em}, ela só casa com o que você escolheu.`;
   });
 }

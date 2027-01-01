@@ -12,6 +12,7 @@ import { Assistente } from '../../compartilhado/assistente';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando } from '../../compartilhado/estado';
 import { quantidade } from '../../compartilhado/formatos';
+import { Origem } from '../../compartilhado/origem';
 
 const MAXIMO_DE_EVENTOS = 40;
 
@@ -42,7 +43,7 @@ const MAXIMO_DE_EVENTOS = 40;
           [text]="true"
           (onClick)="assistente.verificar()"
         />
-        <a routerLink="/configuracoes">Configurações</a>
+        <a routerLink="/configuracoes">Configurações do LLM</a>
       }
     </div>
     @if (esperando()) {
@@ -124,7 +125,8 @@ export class ExplicacaoDoModelo {
 
   protected readonly assistente = inject(Assistente);
 
-  readonly analiseId = input.required<string>();
+  readonly origem = input.required<Origem>();
+  /** Ids ou, em um log contínuo, números de linhas. */
   readonly eventos = input.required<readonly number[]>();
   /** Aparece ao lado do botão quando dá para explicar. */
   readonly selecao = input('');
@@ -155,12 +157,14 @@ export class ExplicacaoDoModelo {
 
   protected explicar(): void {
     const eventos = [...this.eventos()];
+    const origem = this.origem();
+    const de = 'logId' in origem ? { logId: origem.logId } : origem;
     this.esperando.set(true);
     this.falha.set(undefined);
     this.resposta.set(undefined);
     this.pedidos.set(eventos);
     this.pedido = this.api
-      .invoke(explicarEventos, { body: { analiseId: this.analiseId(), eventos } })
+      .invoke(explicarEventos, { body: { ...de, eventos } })
       .pipe(takeUntilDestroyed(this.destruicao))
       .subscribe({
         next: (resposta) => {

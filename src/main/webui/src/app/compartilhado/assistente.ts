@@ -19,7 +19,7 @@ export class Assistente {
             ? this.api
                 .invoke(listarModelos)
                 .pipe(map(({ modelos }) => (modelos.includes(modelo) ? undefined : sumiu(modelo))))
-            : of('Escolha um modelo em Configurações para usar o assistente.'),
+            : of('Escolha um modelo em Configurações do LLM para usar o assistente.'),
         ),
         map((motivo) => ({ motivo })),
       ),
@@ -42,5 +42,5 @@ export class Assistente {
 }
 
 function sumiu(modelo: string): string {
-  return `O modelo ${modelo} não está mais no LM Studio. Escolha outro em Configurações.`;
+  return `O modelo ${modelo} não está mais no LM Studio. Escolha outro em Configurações do LLM.`;
 }

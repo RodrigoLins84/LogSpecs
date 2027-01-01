@@ -19,28 +19,29 @@ describe('App', () => {
     await tela.whenStable();
     const links = [...(tela.nativeElement as HTMLElement).querySelectorAll('p-menubar a[href]')];
     expect(links.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+      ['Log', '/'],
       ['Análises', '/analises'],
-      ['Nova análise', '/analises/nova'],
-      ['Logs', '/logs'],
       ['Regras', '/regras'],
       ['Tipos de log', '/tipos-de-log'],
+      ['Sumário dos logs', '/logs'],
       ['Cadastro de logs', '/cadastro-de-logs'],
-      ['Configurações', '/configuracoes'],
+      ['Nova análise', '/analises/nova'],
+      ['Configurações do LLM', '/configuracoes'],
     ]);
   });
 
   it.each([
-    ['/', '/analises', 'Análises'],
+    ['/', '/', 'Log'],
     ['/analises', '/analises', 'Análises'],
     ['/analises/nova', '/analises/nova', 'Nova análise'],
     ['/analises/123', '/analises/123', 'Resultado'],
-    ['/logs', '/logs', 'Logs'],
+    ['/logs', '/logs', 'Sumário dos logs'],
     ['/logs/123', '/logs/123', 'Log'],
     ['/regras', '/regras', 'Regras'],
     ['/tipos-de-log', '/tipos-de-log', 'Tipos de log'],
     ['/cadastro-de-logs', '/cadastro-de-logs', 'Cadastro de logs'],
-    ['/configuracoes', '/configuracoes', 'Configurações'],
-    ['/nao-existe', '/analises', 'Análises'],
+    ['/configuracoes', '/configuracoes', 'Configurações do LLM'],
+    ['/nao-existe', '/', 'Log'],
   ])('%s abre %s com o título %s', async (endereco, destino, titulo) => {
     const navegacao = await RouterTestingHarness.create(endereco);
     expect(TestBed.inject(Router).url).toBe(destino);

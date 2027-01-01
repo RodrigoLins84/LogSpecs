@@ -1,7 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 import { Tag } from 'primeng/tag';
 
-import { ContagemDeLinhas, Severidade, Situacao, SituacaoDaLinha } from '../api/models';
+import {
+  ContagemDeLinhas,
+  ContagemPorSeveridade,
+  Severidade,
+  Situacao,
+  SituacaoDaLinha,
+} from '../api/models';
 import { numero } from './formatos';
 
 type Cor = 'danger' | 'warn' | 'info' | 'success' | 'secondary' | 'contrast';
@@ -105,6 +111,22 @@ export class EtiquetaSituacaoDaLinha {
       ? this.dados().curto
       : `${this.dados().nome}: ${numero(quantidade)}`;
   });
+}
+
+export function quantidadeNaSeveridade(
+  contagem: ContagemPorSeveridade,
+  severidade: Severidade,
+): number {
+  switch (severidade) {
+    case 'CRITICO':
+      return contagem.critico;
+    case 'ERRO':
+      return contagem.erro;
+    case 'AVISO':
+      return contagem.aviso;
+    case 'INFO':
+      return contagem.info;
+  }
 }
 
 export function quantidadeNaSituacao(

@@ -7,6 +7,7 @@ import { providePrimeNG } from 'primeng/config';
 
 import { Andamento, EventoResumido, MensagemAgrupada, RegraSugerida } from '../../api/models';
 import { Assistente } from '../../compartilhado/assistente';
+import { Origem } from '../../compartilhado/origem';
 import { Nomes } from './nomes';
 import { SugerirRegra } from './sugerir-regra';
 
@@ -62,9 +63,12 @@ describe('SugerirRegra', () => {
     vi.useRealTimers();
   });
 
-  async function abrir(marcadas: MensagemAgrupada[]): Promise<void> {
+  async function abrir(
+    marcadas: MensagemAgrupada[],
+    origem: Origem = { analiseId: 'a1' },
+  ): Promise<void> {
     tela = TestBed.createComponent(SugerirRegra);
-    tela.componentRef.setInput('analiseId', 'a1');
+    tela.componentRef.setInput('origem', origem);
     tela.componentRef.setInput('marcadas', marcadas);
     tela.componentRef.setInput('nomes', new Nomes(undefined));
     await atualizar();
@@ -165,6 +169,35 @@ describe('SugerirRegra', () => {
     await atualizar();
     expect(texto()).not.toContain('não existe mais');
     expect(localStorage.getItem('logspec.sugestao')).toBeNull();
+  });
+
+  it('em um log contínuo, pede as linhas vizinhas e manda o período', async () => {
+    const origem = { logId: 'l1', de: '2026-09-07T21:00:00', ate: '2026-09-07T22:00:00.999999' };
+    localStorage.setItem('logspec.sugestao', 's1');
+    await abrir([mensagem(7)], origem);
+    http
+      .expectOne(`${SUGESTOES}/s1`)
+      .flush(andamento({ situacao: 'FALHOU', erro: 'Sem conexão', analiseId: 'a1' }));
+    await atualizar();
+    expect(texto()).toContain('de uma análise');
+    await clicar('Sugerir regra');
+    document.querySelector<HTMLInputElement>('#mesmo-grupo')?.click();
+    await atualizar();
+    const proximo = (numero: number) => ({
+      numero,
+      mensagem: `v${numero}`,
+      ocorridoEm: origem.de,
+      nomeDaRegra: numero === 8 ? 'Regra oito' : undefined,
+    });
+    http.expectOne('/api/logs/l1/linhas/7/vizinhos').flush([proximo(7), proximo(8)]);
+    await atualizar();
+    expect(texto()).toContain('Reconhecida por Regra oito');
+    await marcar('No grupo: v8');
+    await clicar('Pedir sugestão');
+    const pedido = http.expectOne({ url: SUGESTOES, method: 'POST' });
+    expect(pedido.request.body).toEqual({ ...origem, eventos: [7, 8], primeira: 7 });
+    pedido.flush({ detail: 'x' }, { status: 409, statusText: 'x' });
+    await atualizar();
   });
 
   it('escolhe a primeira linha e as outras do grupo', async () => {

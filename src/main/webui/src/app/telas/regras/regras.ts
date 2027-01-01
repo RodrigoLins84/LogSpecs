@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -33,7 +33,7 @@ import {
   salvarVersao,
   validarRegras,
 } from '../../api/functions';
-import { Conjunto, RegraSugerida, Versao } from '../../api/models';
+import { Andamento, Conjunto, RegraSugerida, Versao } from '../../api/models';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { instante } from '../../compartilhado/formatos';
@@ -50,6 +50,12 @@ import { AssistenteHeartbeat, Medida } from './teste/assistente-heartbeat';
 import { PainelTeste } from './teste/painel-teste';
 
 const ESPERA_PARA_VALIDAR = 400;
+
+/** O período de um log contínuo em que estavam as linhas da sugestão. */
+interface LogDaSugestao {
+  id: string;
+  periodo: { de: string; ate: string };
+}
 
 @Component({
   selector: 'app-regras',
@@ -68,6 +74,7 @@ const ESPERA_PARA_VALIDAR = 400;
     Message,
     NovoConjunto,
     PainelTeste,
+    RouterLink,
     Select,
     Splitter,
     TabsModule,
@@ -196,7 +203,9 @@ export class Regras implements ComSaida {
 
   protected readonly comentario = signal('');
   protected readonly salvando = signal(false);
-  protected readonly aviso = signal<{ texto: string; erro: boolean } | undefined>(undefined);
+  protected readonly aviso = signal<
+    { texto: string; erro: boolean; log?: LogDaSugestao } | undefined
+  >(undefined);
   protected readonly historico = signal(false);
 
   protected readonly sugerida = rxResource({
@@ -205,12 +214,15 @@ export class Regras implements ComSaida {
   });
   /** Id da sugestão que já entrou na edição. */
   protected readonly aberta = signal<string | undefined>(undefined);
+  /** Para voltar e reprocessar depois de salvar. Só quando a sugestão veio de um log contínuo. */
+  protected readonly logDaSugestao = signal<LogDaSugestao | undefined>(undefined);
 
   constructor() {
     // A sugestão entra quando ela, o conjunto e a versão dele tiverem chegado.
     effect(() => {
       const id = this.sugestao();
-      const pronta = this.sugerida.hasValue() ? this.sugerida.value()?.sugestao : undefined;
+      const andamento = this.sugerida.hasValue() ? this.sugerida.value() : undefined;
+      const pronta = andamento?.sugestao;
       const conjuntos = this.conjuntos.hasValue();
       const edicao = this.edicao();
       const versao = this.versao.hasValue() ? this.versao.value() : undefined;
@@ -223,6 +235,7 @@ export class Regras implements ComSaida {
         } else if (edicao && versao?.conjuntoId === pronta.conjuntoId) {
           this.abrirSugestao(edicao, pronta);
           this.aberta.set(id);
+          this.logDaSugestao.set(logDe(andamento));
         }
       });
     });
@@ -296,7 +309,12 @@ export class Regras implements ComSaida {
           this.salvando.set(false);
           this.comentario.set('');
           this.esquecerSugestao();
-          this.aviso.set({ texto: `Versão ${numero} salva.`, erro: false });
+          this.aviso.set({
+            texto: `Versão ${numero} salva.`,
+            erro: false,
+            log: this.logDaSugestao(),
+          });
+          this.logDaSugestao.set(undefined);
         },
         error: (e: unknown) => {
           this.salvando.set(false);
@@ -393,6 +411,7 @@ export class Regras implements ComSaida {
   protected async descartar(): Promise<void> {
     if (await this.confirmarDescarte()) {
       this.aviso.set(undefined);
+      this.logDaSugestao.set(undefined);
       this.esquecerSugestao();
       this.versao.reload();
     }
@@ -431,6 +450,13 @@ export class Regras implements ComSaida {
       }),
     );
   }
+}
+
+function logDe({ logId, de, ate }: Partial<Andamento> = {}): LogDaSugestao | undefined {
+  // O endereço da tela do log não leva as frações de segundo.
+  return logId && de && ate
+    ? { id: logId, periodo: { de: de.slice(0, 19), ate: ate.slice(0, 19) } }
+    : undefined;
 }
 
 function edicaoDe({ numero, regras, layout }: Versao): Edicao {

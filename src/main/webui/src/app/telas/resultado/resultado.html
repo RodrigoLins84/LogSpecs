@@ -84,7 +84,7 @@
           </p-tabpanel>
           <p-tabpanel value="nao-reconhecidos">
             @if (abertas().has('nao-reconhecidos')) {
-              <app-nao-reconhecidos [analiseId]="a.id" [nomes]="nomes()" />
+              <app-nao-reconhecidos [origem]="{ analiseId: a.id }" [nomes]="nomes()" />
             }
           </p-tabpanel>
         </p-tabpanels>

@@ -59,7 +59,7 @@ import { Nomes } from './nomes';
             </div>
           }
         </div>
-        <app-explicacao [analiseId]="analiseId()" [eventos]="[e.id]" />
+        <app-explicacao [origem]="{ analiseId: analiseId() }" [eventos]="[e.id]" />
       } @else {
         <app-carregando />
       }

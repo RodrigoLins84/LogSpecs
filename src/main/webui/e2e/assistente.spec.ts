@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { analisar, log, LOG_DE_EXEMPLO } from './apoio';
+import { analisar, log, LOG_DE_EXEMPLO, receber } from './apoio';
 import { blocos, campo, problemas } from './editor';
 import { LmStudioFalso, MODELO } from './lm-studio-falso';
 
@@ -15,8 +15,10 @@ test.beforeEach(async ({ request }) => {
 test.afterEach(async ({ request }) => {
   await falso.fechar();
   // O banco é o mesmo para todos os arquivos, e há teste que começa da lista vazia.
-  for (const { id } of (await (await request.get('/api/analises')).json()) as { id: string }[]) {
-    await request.delete(`/api/analises/${id}`);
+  for (const lista of ['/api/analises', '/api/logs', '/api/tipos-de-log']) {
+    for (const { id } of (await (await request.get(lista)).json()) as { id: string }[]) {
+      await request.delete(`${lista}/${id}`);
+    }
   }
 });
 
@@ -163,6 +165,19 @@ async function versoes(page: Page): Promise<number> {
   return conjunto.versaoAtual.numero;
 }
 
+/** Salva de novo as regras de uma versão anterior. */
+async function restaurar(page: Page, numero: number) {
+  const api = page.request;
+  const [{ id }] = (await (await api.get('/api/conjuntos')).json()) as { id: string }[];
+  const antiga = (await (await api.get(`/api/conjuntos/${id}/versoes/${numero}`)).json()) as {
+    regras: object;
+  };
+  const resposta = await api.post(`/api/conjuntos/${id}/versoes`, {
+    data: { versaoBase: await versoes(page), regras: antiga.regras },
+  });
+  expect(resposta.status(), await resposta.text()).toBe(201);
+}
+
 async function pedirSugestao(page: Page) {
   await page.getByRole('button', { name: 'Sugerir regra' }).click();
   await page.getByRole('button', { name: 'Pedir sugestão' }).click();
@@ -267,4 +282,50 @@ test('linhas escolhidas viram um agrupamento novo com a regra da primeira', asyn
   await expect(campo(page, 'Editar id: grupo_copia')).toBeVisible();
   await expect(blocos(page)).toContainText('source:');
   await expect(problemas(page)).toHaveCount(0);
+});
+
+test('do log contínuo à regra salva e às linhas reconhecidas', async ({ page, request }) => {
+  await conectar(page);
+  const id = await receber(request, 'syslog_regras', [
+    'Sep  7 21:40:01 maquina-secreta acesso[1]: Failed password for root from 10.0.0.9 port 51122 ssh2',
+    'Sep  7 21:40:02 maquina-secreta acesso[2]: Failed password for ana from 10.0.0.7 port 40 ssh2',
+    'Sep  7 21:40:03 maquina-secreta acesso[3]: outra coisa',
+    'Sep  7 21:40:04 maquina-secreta acesso[3]: a última espera',
+  ]);
+  const antes = await versoes(page);
+  await page.goto(`/logs/${id}`);
+  const legenda = page.getByRole('region', { name: 'Legenda' });
+  await expect(legenda).toContainText('Processada, sem regra compatível: 3');
+  await legenda.getByRole('link', { name: 'Criar regras' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Linhas sem regra' })).toBeVisible();
+  for (const quem of ['root', 'ana']) {
+    await page
+      .getByRole('checkbox', { name: `Marcar acesso: Failed password for ${quem}` })
+      .check();
+  }
+  await page.getByRole('button', { name: 'Ver exemplo de acesso: outra coisa' }).click();
+  const detalhe = page.getByRole('dialog', { name: 'Detalhe da linha' });
+  await expect(detalhe).toContainText('acesso[3]: outra coisa');
+  await page.keyboard.press('Escape');
+  await expect(detalhe).toBeHidden();
+
+  falso.resposta = CERTA;
+  await pedirSugestao(page);
+  await page.getByRole('link', { name: 'Abrir no editor' }).click();
+  await expect(aviso(page)).toContainText('No período do log, ela só casa com o que você escolheu');
+  await expect(page.getByText('Esta regra reconheceu 2 de 2 eventos.')).toBeVisible();
+  expect(falso.pedidos).toHaveLength(1);
+  expect(falso.pedidos[0]).not.toContain('maquina-secreta');
+  expect(await versoes(page)).toBe(antes);
+
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('link', { name: 'Voltar ao log' }).click();
+  await page.getByRole('button', { name: 'Reprocessar período' }).click();
+  await page.getByRole('button', { name: 'Reprocessar', exact: true }).click();
+  await expect(legenda).toContainText('Processada: 2');
+  await expect(legenda).toContainText('Processada, sem regra compatível: 1');
+
+  // O conjunto é o mesmo para todos os testes: volta a ser como era.
+  await restaurar(page, antes);
 });

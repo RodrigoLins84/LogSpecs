@@ -4,21 +4,25 @@ import { Button } from 'primeng/button';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 
 import { Api } from '../../api/api';
-import { listarNaoReconhecidos } from '../../api/functions';
+import { listarMensagensSemRegra, listarNaoReconhecidos } from '../../api/functions';
 import { MensagemAgrupada, PaginaDeMensagens } from '../../api/models';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import { EtiquetaSeveridade } from '../../compartilhado/etiquetas';
 import { numero, periodoDoLog, quantidade } from '../../compartilhado/formatos';
+import { Origem } from '../../compartilhado/origem';
+import { DetalheDaLinha } from '../log/detalhe-da-linha';
 import { DetalheEvento } from './detalhe-evento';
 import { ExplicacaoDoModelo } from './explicacao';
 import { Nomes } from './nomes';
 import { SugerirRegra } from './sugerir-regra';
 
+/** As mensagens de uma análise, ou de um período de um log contínuo, que nenhuma regra reconheceu. */
 @Component({
   selector: 'app-nao-reconhecidos',
   imports: [
     Button,
     Carregando,
+    DetalheDaLinha,
     DetalheEvento,
     Erro,
     EtiquetaSeveridade,
@@ -39,11 +43,11 @@ import { SugerirRegra } from './sugerir-regra';
           para a menos. Cada número foi trocado por <code>#</code>.
         </p>
         <app-explicacao
-          [analiseId]="analiseId()"
+          [origem]="origem()"
           [eventos]="exemplos()"
           [selecao]="descricaoDaSelecao()"
         />
-        <app-sugerir-regra [analiseId]="analiseId()" [marcadas]="marcadas()" [nomes]="nomes()" />
+        <app-sugerir-regra [origem]="origem()" [marcadas]="marcadas()" [nomes]="nomes()" />
         <p-table
           [value]="p.itens"
           dataKey="exemploId"
@@ -99,14 +103,20 @@ import { SugerirRegra } from './sugerir-regra';
     } @else {
       <app-carregando />
     }
-    <app-detalhe-evento [analiseId]="analiseId()" [nomes]="nomes()" />
+    @let o = origem();
+    @if ('logId' in o) {
+      <app-detalhe-da-linha #detalhe [logId]="o.logId" />
+    } @else {
+      <app-detalhe-evento #detalhe [analiseId]="o.analiseId" [nomes]="nomes()" />
+    }
   `,
 })
 export class NaoReconhecidos {
   private readonly api = inject(Api);
-  readonly analiseId = input.required<string>();
-  readonly nomes = input.required<Nomes>();
-  protected readonly detalhe = viewChild.required(DetalheEvento);
+  readonly origem = input.required<Origem>();
+  /** Só da análise: no log contínuo, os nomes já vêm do servidor. */
+  readonly nomes = input(new Nomes());
+  protected readonly detalhe = viewChild.required<DetalheEvento | DetalheDaLinha>('detalhe');
 
   protected readonly numero = numero;
   protected readonly quantidade = quantidade;
@@ -124,11 +134,17 @@ export class NaoReconhecidos {
   protected readonly posicao = signal({ primeiro: 0, tamanho: 50 });
   protected readonly pagina = rxResource({
     params: () => ({
-      id: this.analiseId(),
+      origem: this.origem(),
       pagina: Math.floor(this.posicao().primeiro / this.posicao().tamanho),
       tamanho: this.posicao().tamanho,
     }),
-    stream: ({ params }) => this.api.invoke(listarNaoReconhecidos, params),
+    stream: ({ params: { origem, ...posicao } }) => {
+      if ('logId' in origem) {
+        const { logId: id, ...periodo } = origem;
+        return this.api.invoke(listarMensagensSemRegra, { id, ...periodo, ...posicao });
+      }
+      return this.api.invoke(listarNaoReconhecidos, { id: origem.analiseId, ...posicao });
+    },
   });
   protected readonly visivel = linkedSignal<
     PaginaDeMensagens | undefined,

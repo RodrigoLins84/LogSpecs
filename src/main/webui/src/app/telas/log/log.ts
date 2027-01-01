@@ -1,16 +1,16 @@
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
   linkedSignal,
-  signal,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -18,27 +18,38 @@ import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { MultiSelect } from 'primeng/multiselect';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+import { filter } from 'rxjs';
 
 import { Api } from '../../api/api';
 import {
+  analisarPeriodo,
   contarLinhasDoLog,
+  contarLinhasPorSeveridade,
   listarLinhasDoLog,
   obterLog,
   reprocessarPeriodo,
 } from '../../api/functions';
-import { PaginaDeLinhas, SituacaoDaLinha } from '../../api/models';
+import {
+  ContagemPorSeveridade,
+  PaginaDeLinhas,
+  Severidade,
+  SituacaoDaLinha,
+} from '../../api/models';
 import { perguntar } from '../../compartilhado/confirmacao';
 import { mensagemDeErro } from '../../compartilhado/erros';
 import { Carregando, Erro } from '../../compartilhado/estado';
 import {
   EtiquetaSeveridade,
   EtiquetaSituacaoDaLinha,
+  quantidadeNaSeveridade,
   quantidadeNaSituacao,
+  SEVERIDADES,
   SITUACOES_DA_LINHA,
 } from '../../compartilhado/etiquetas';
-import { horarioDoLog, periodoDoLog, quantidade } from '../../compartilhado/formatos';
+import { horarioDoLog, numero, periodoDoLog, quantidade } from '../../compartilhado/formatos';
 import { recarregarEnquanto } from '../../compartilhado/recarga';
 import { DetalheDaLinha } from './detalhe-da-linha';
+import { SumarioDeLogs } from './sumario-de-logs';
 import {
   diaDe,
   normalizar,
@@ -55,6 +66,7 @@ interface Campos {
   de: string;
   ate: string;
   situacoes: SituacaoDaLinha[];
+  severidades: Severidade[];
   texto: string;
 }
 
@@ -73,6 +85,8 @@ interface Campos {
     InputText,
     Message,
     MultiSelect,
+    RouterLink,
+    SumarioDeLogs,
     TableModule,
   ],
   providers: [ConfirmationService],
@@ -83,6 +97,7 @@ export class Log {
   private readonly api = inject(Api);
   private readonly roteador = inject(Router);
   private readonly confirmacao = inject(ConfirmationService);
+  private readonly destruicao = inject(DestroyRef);
   protected readonly detalhe = viewChild.required(DetalheDaLinha);
 
   /** Do endereço. */
@@ -93,11 +108,15 @@ export class Log {
   readonly pagina = input<string>();
   /** Separadas por vírgula. */
   readonly situacao = input<string>();
+  /** Separadas por vírgula. */
+  readonly severidade = input<string>();
   readonly texto = input<string>();
 
   protected readonly opcoes = SITUACOES_DA_LINHA;
+  protected readonly opcoesDeSeveridade = SEVERIDADES;
   protected readonly horarioDoLog = horarioDoLog;
   protected readonly quantidade = quantidade;
+  protected readonly numero = numero;
 
   protected readonly log = rxResource({
     params: () => this.id(),
@@ -112,18 +131,34 @@ export class Log {
       .split(',')
       .filter((s): s is SituacaoDaLinha => SITUACOES_DA_LINHA.some((o) => o.valor === s)),
   );
-  protected readonly filtrando = computed(() => this.situacoes().length > 0 || !!this.texto());
+  protected readonly severidades = computed(() =>
+    (this.severidade() ?? '')
+      .split(',')
+      .filter((s): s is Severidade => SEVERIDADES.some((o) => o.valor === s)),
+  );
+  protected readonly filtrando = computed(
+    () => this.situacoes().length > 0 || this.severidades().length > 0 || !!this.texto(),
+  );
 
   /** O que está nos campos. Só vale depois de "Mostrar". */
   protected readonly rascunho = linkedSignal<Campos>(() => ({
     de: this.periodo()?.de ?? '',
     ate: this.periodo()?.ate ?? '',
     situacoes: this.situacoes(),
+    severidades: this.severidades(),
     texto: this.texto() ?? '',
   }));
-  protected readonly erroNoPeriodo = signal<string | undefined>(undefined);
-  protected readonly aviso = signal<{ texto: string; erro: boolean } | undefined>(undefined);
-  protected readonly reprocessando = signal(false);
+  // A barra lateral troca o log sem recriar a tela: o que era do anterior não pode ficar.
+  protected readonly erroNoPeriodo = linkedSignal<string, string | undefined>({
+    source: this.id,
+    computation: () => undefined,
+  });
+  protected readonly aviso = linkedSignal<string, { texto: string; erro: boolean } | undefined>({
+    source: this.id,
+    computation: () => undefined,
+  });
+  protected readonly reprocessando = linkedSignal({ source: this.id, computation: () => false });
+  protected readonly analisando = linkedSignal({ source: this.id, computation: () => false });
 
   protected readonly janela = computed(() => {
     const periodo = this.periodo();
@@ -149,6 +184,7 @@ export class Log {
     return (
       contagem && {
         total: contagem.total,
+        semRegra: contagem.semRegra > 0,
         itens: SITUACOES_DA_LINHA.map((s) => ({
           valor: s.valor,
           quantidade: quantidadeNaSituacao(contagem, s.valor),
@@ -157,14 +193,53 @@ export class Log {
     );
   });
 
+  /** Conta de novo a cada contagem nova, para as duas linhas do resumo não se contradizerem. */
+  protected readonly contagemPorSeveridade = rxResource({
+    params: () => {
+      const periodo = this.periodo();
+      return periodo && this.contagem.hasValue()
+        ? { pedido: { id: this.id(), ...paraConsulta(periodo) }, contagem: this.contagem.value() }
+        : undefined;
+    },
+    stream: ({ params }) => this.api.invoke(contarLinhasPorSeveridade, params.pedido),
+  });
+  /** Ao se atualizar, a anterior fica na tela, mas só se for do mesmo período. */
+  private readonly porSeveridade = linkedSignal<
+    { periodo?: Periodo; contagem?: ContagemPorSeveridade },
+    { periodo?: Periodo; contagem?: ContagemPorSeveridade }
+  >({
+    source: () => ({
+      periodo: this.periodo(),
+      contagem: this.contagemPorSeveridade.hasValue()
+        ? this.contagemPorSeveridade.value()
+        : undefined,
+    }),
+    computation: (nova, anterior) =>
+      !nova.contagem && anterior && anterior.value.periodo === nova.periodo ? anterior.value : nova,
+  });
+  protected readonly resumoPorSeveridade = computed(() => {
+    const contagem = this.porSeveridade().contagem;
+    return (
+      contagem && {
+        itens: SEVERIDADES.map(({ valor }) => ({
+          valor,
+          quantidade: quantidadeNaSeveridade(contagem, valor),
+        })),
+        semSeveridade: contagem.semSeveridade,
+      }
+    );
+  });
+
   private readonly consulta = computed(() => {
     const janela = this.janela();
     const situacoes = this.situacoes();
+    const severidades = this.severidades();
     return (
       janela && {
         id: this.id(),
         ...paraConsulta(janela.limites),
         situacao: situacoes.length ? situacoes : undefined,
+        severidade: severidades.length ? severidades : undefined,
         texto: this.texto() || undefined,
       }
     );
@@ -182,13 +257,17 @@ export class Log {
     },
     stream: ({ params }) => this.api.invoke(listarLinhasDoLog, params),
   });
-  /** As linhas anteriores ficam na tela enquanto as próximas não chegam. */
+  /** As linhas anteriores ficam na tela enquanto as próximas não chegam, mas só se forem do mesmo log. */
   protected readonly visiveis = linkedSignal<
-    PaginaDeLinhas | undefined,
+    { id: string; novas?: PaginaDeLinhas },
     PaginaDeLinhas | undefined
   >({
-    source: () => (this.linhas.hasValue() ? this.linhas.value() : undefined),
-    computation: (novas, anterior) => novas ?? anterior?.value,
+    source: () => ({
+      id: this.id(),
+      novas: this.linhas.hasValue() ? this.linhas.value() : undefined,
+    }),
+    computation: ({ id, novas }, anterior) =>
+      novas ?? (anterior?.source.id === id ? anterior.value : undefined),
   });
 
   constructor() {
@@ -209,7 +288,7 @@ export class Log {
   }
 
   protected mostrar(): void {
-    const { de, ate, situacoes, texto } = this.rascunho();
+    const { de, ate, situacoes, severidades, texto } = this.rascunho();
     const [inicio, fim] = [normalizar(de), normalizar(ate)];
     if (!inicio || !fim) {
       this.erroNoPeriodo.set('Informe a data inicial e a final.');
@@ -226,12 +305,13 @@ export class Log {
       ate: fim,
       pagina: null,
       situacao: situacoes.join(',') || null,
+      severidade: severidades.join(',') || null,
       texto: texto || null,
     });
   }
 
   protected limparFiltros(): void {
-    void this.navegar({ situacao: null, texto: null });
+    void this.navegar({ situacao: null, severidade: null, texto: null });
   }
 
   protected irPara(pagina: number): void {
@@ -251,6 +331,31 @@ export class Log {
     }
   }
 
+  /** O período inteiro, sem os filtros: sem todas as linhas, heartbeats e rajadas dariam resultados errados. */
+  protected analisar(periodo: Periodo): void {
+    const log = this.id();
+    this.aviso.set(undefined);
+    this.analisando.set(true);
+    this.api
+      .invoke(analisarPeriodo, { id: log, body: paraConsulta(periodo) })
+      .pipe(
+        takeUntilDestroyed(this.destruicao),
+        filter(() => this.id() === log),
+      )
+      .subscribe({
+        next: ({ id }) => {
+          this.analisando.set(false);
+          void this.roteador.navigate(['/analises', id]);
+        },
+        error: (e: unknown) => {
+          if (this.id() === log) {
+            this.analisando.set(false);
+            this.aviso.set({ texto: mensagemDeErro(e), erro: true });
+          }
+        },
+      });
+  }
+
   protected reprocessar(periodo: Periodo, total: number): void {
     this.confirmacao.confirm(
       perguntar(
@@ -265,22 +370,27 @@ export class Log {
   }
 
   private confirmarReprocessamento(periodo: Periodo): void {
+    const log = this.id();
     this.aviso.set(undefined);
     this.reprocessando.set(true);
-    this.api.invoke(reprocessarPeriodo, { id: this.id(), body: paraConsulta(periodo) }).subscribe({
+    this.api.invoke(reprocessarPeriodo, { id: log, body: paraConsulta(periodo) }).subscribe({
       next: ({ de, ate, linhas }) =>
         this.terminarReprocessamento(
+          log,
           de && ate
             ? `Reprocessando ${quantidade(linhas, 'linha', 'linhas')}, de ${periodoDoLog(de, ate)}. ` +
                 'Esta tela se atualiza sozinha.'
             : 'Não há linhas neste período.',
           false,
         ),
-      error: (e: unknown) => this.terminarReprocessamento(mensagemDeErro(e), true),
+      error: (e: unknown) => this.terminarReprocessamento(log, mensagemDeErro(e), true),
     });
   }
 
-  private terminarReprocessamento(texto: string, erro: boolean): void {
+  private terminarReprocessamento(log: string, texto: string, erro: boolean): void {
+    if (this.id() !== log) {
+      return;
+    }
     this.reprocessando.set(false);
     this.aviso.set({ texto, erro });
     this.atualizar();

@@ -1,38 +1,10 @@
-import { APIRequestContext, expect, Locator, Page, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
+
+import { receber } from './apoio';
 
 const ATAQUE =
   '<script>window.invadido = true</script><img src=x onerror="window.invadido = true">';
 const JAVA = 'standalone.sh[10]:';
-
-/** Cria um log com as regras de exemplo e envia as linhas como o enviador faria. */
-async function receber(request: APIRequestContext, nome: string, linhas: string[]) {
-  const conjuntos = (await (await request.get('/api/conjuntos')).json()) as {
-    id: string;
-    nome: string;
-  }[];
-  const tipo = await criar(request, '/api/tipos-de-log', {
-    nome: `Tipo de ${nome}`,
-    conjuntoId: conjuntos.find((c) => c.nome !== 'Zona de testes')?.id,
-  });
-  const { log, chave } = (await criar(request, '/api/logs', {
-    nome,
-    maquina: 'orangepi',
-    caminho: '/var/log/syslog',
-    tipoId: tipo['id'],
-  })) as unknown as { log: { id: string }; chave: string };
-  const resposta = await request.post('/api/recepcao/paginas', {
-    headers: { Authorization: `Bearer ${chave}` },
-    data: { dataReferencia: '2026-09-07T10:00:00', arquivo: '9f'.repeat(32), posicao: 1, linhas },
-  });
-  expect(resposta.status(), await resposta.text()).toBe(200);
-  return log.id;
-}
-
-async function criar(request: APIRequestContext, endereco: string, data: unknown) {
-  const resposta = await request.post(endereco, { data });
-  expect(resposta.status(), await resposta.text()).toBe(201);
-  return (await resposta.json()) as Record<string, string>;
-}
 
 const LINHAS = [
   'Sep  7 10:00:00 orangepi app: antiga',
@@ -62,6 +34,10 @@ test('lê um período do log, com a legenda, o detalhe e o reprocessamento', asy
   await expect(legenda(page)).toContainText('Processada: 2');
   await expect(legenda(page)).toContainText('Processada, sem regra compatível: 3');
   await expect(legenda(page)).toContainText('Total no período: 6 linhas');
+  const severidades = page.getByRole('region', { name: 'Linhas por severidade' });
+  await expect(severidades).toContainText('Erro: 2');
+  await expect(severidades).toContainText('Informação: 3');
+  await expect(severidades).toContainText('Sem severidade: 1');
   await expect(linhas(page)).toHaveCount(6);
 
   // Os horários exatos do início e do fim entram.
@@ -75,9 +51,14 @@ test('lê um período do log, com a legenda, o detalhe e o reprocessamento', asy
   expect(await page.evaluate(() => 'invadido' in window)).toBe(false);
 
   // O período e os filtros sobrevivem a recarregar.
-  await page.locator('p-multiselect').click();
+  await page.locator('p-multiselect[name=situacao]').click();
   await page.getByRole('option', { name: 'Processada', exact: true }).click();
   await page.keyboard.press('Escape');
+  await page.locator('p-multiselect[name=severidade]').click();
+  await page.getByRole('option', { name: 'Erro', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Mostrar' }).click();
+  await expect(linhas(page)).toHaveCount(2);
   await page.getByLabel('Texto na linha').fill('at a.B');
   await page.getByRole('button', { name: 'Mostrar' }).click();
   await expect(linhas(page)).toHaveCount(1);
@@ -85,6 +66,7 @@ test('lê um período do log, com a legenda, o detalhe e o reprocessamento', asy
   await expect(linhas(page)).toHaveCount(1);
   await expect(page.getByLabel('Data inicial')).toHaveValue(/^2026-09-09T10:00/);
   await expect(page.getByLabel('Texto na linha')).toHaveValue('at a.B');
+  await expect(page.locator('p-multiselect[name=severidade]')).toContainText('Erro');
   // A legenda continua contando o período inteiro.
   await expect(legenda(page)).toContainText('Total no período: 4 linhas');
 
@@ -101,6 +83,18 @@ test('lê um período do log, com a legenda, o detalhe e o reprocessamento', asy
   await expect(page.getByText(/Reprocessando 4 linhas, de 09\/09\/2026 10:00:00/)).toBeVisible();
   await expect(legenda(page)).toContainText('Processada: 2');
   await expect(legenda(page)).toContainText('Não processada: 0');
+
+  await page.getByRole('button', { name: 'Criar análise do período' }).click();
+  await expect(page).toHaveURL(/\/analises\/[0-9a-f-]{36}/);
+  await expect(
+    page.getByText(/syslog_painel, 2026-09-09 10:00:00 a 2026-09-09 10:05:00/),
+  ).toBeVisible();
+  const analise = new URL(page.url()).pathname.split('/')[2];
+  await expect(async () => {
+    const resposta = await request.get(`/api/analises/${analise}`);
+    expect((await resposta.json()).situacao).toBe('CONCLUIDA');
+  }).toPass();
+  expect((await request.delete(`/api/analises/${analise}`)).status()).toBe(204);
 });
 
 test('um período longo aparece em páginas de 24 horas', async ({ page, request }) => {
@@ -121,6 +115,39 @@ test('um período longo aparece em páginas de 24 horas', async ({ page, request
   await expect(seguinte).toBeDisabled();
   await page.reload();
   await expect(paginas).toContainText('Página 3 de 3');
+});
+
+test('a barra lateral troca de log', async ({ page, request }) => {
+  const primeiro = await receber(request, 'syslog_lateral_a', LINHAS);
+  await receber(request, 'syslog_lateral_b', LINHAS.slice(0, 1));
+  // A página inicial abre um dos logs que já receberam linhas.
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/logs\/[0-9a-f-]{36}\?de=/);
+  await page.getByRole('menuitem', { name: 'Configurações', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: 'Configurações do LLM' })).toBeVisible();
+  if (process.env['FOTO']) await page.screenshot({ path: process.env['FOTO'] });
+  await page.getByRole('menuitem', { name: 'Sumário dos logs' }).click();
+  await expect(page).toHaveURL(/\/logs$/);
+
+  await page.goto(`/logs/${primeiro}`);
+  await expect(linhas(page)).toHaveCount(6);
+  const lateral = page.getByRole('navigation', { name: 'Logs disponíveis' });
+  const a = lateral.getByRole('link', { name: 'syslog_lateral_a' });
+  const b = lateral.getByRole('link', { name: 'syslog_lateral_b' });
+  await expect(a).toHaveAttribute('aria-current', 'page');
+  await expect(a).toContainText('7 linhas');
+  const [menu, conteudo] = [await lateral.boundingBox(), await legenda(page).boundingBox()];
+  expect((menu?.x ?? 0) + (menu?.width ?? 0)).toBeLessThan(conteudo?.x ?? 0);
+
+  await b.click();
+  await expect(b).toHaveAttribute('aria-current', 'page');
+  await expect(linhas(page)).toHaveCount(1);
+  await expect(linhas(page)).toContainText('antiga');
+
+  // Em tela estreita fica em cima, sem rolagem para o lado.
+  await page.setViewportSize({ width: 500, height: 900 });
+  const [emCima, abaixo] = [await lateral.boundingBox(), await legenda(page).boundingBox()];
+  expect(emCima?.y ?? 0).toBeLessThan(abaixo?.y ?? 0);
 });
 
 for (const tema of ['light', 'dark'] as const) {

@@ -1,3 +1,29 @@
+.com-lateral {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lateral {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+/* Sem espaço para as duas colunas, o sumário fica em cima. */
+@media (max-width: 64rem) {
+  .com-lateral {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lateral {
+    position: static;
+    max-height: 14rem;
+  }
+}
+
 .filtros {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));

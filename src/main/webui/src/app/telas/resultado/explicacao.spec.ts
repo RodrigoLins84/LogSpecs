@@ -32,7 +32,7 @@ describe('ExplicacaoDoModelo', () => {
     });
     http = TestBed.inject(HttpTestingController);
     tela = TestBed.createComponent(ExplicacaoDoModelo);
-    tela.componentRef.setInput('analiseId', 'a1');
+    tela.componentRef.setInput('origem', { analiseId: 'a1' });
     await marcar([7, 9]);
     expect(botao('Explicar')?.disabled).toBe(true);
     expect(texto()).toContain('Verificando a conexão');
@@ -86,6 +86,13 @@ describe('ExplicacaoDoModelo', () => {
     expect(texto()).not.toContain('A seleção mudou');
     await marcar([9]);
     expect(texto()).toContain('A seleção mudou');
+  });
+
+  it('em um log contínuo, manda o log e os números das linhas', async () => {
+    tela.componentRef.setInput('origem', { logId: 'l1', de: 'x', ate: 'y' });
+    const pedido = await explicar();
+    expect(pedido.request.body).toEqual({ logId: 'l1', eventos: [7, 9] });
+    pedido.flush(RESPOSTA);
   });
 
   it('cancelar desfaz o pedido e deixa pedir de novo', async () => {

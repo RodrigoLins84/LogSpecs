@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 
-import { RegraSugerida } from '../../api/models';
+import { Andamento, RegraSugerida } from '../../api/models';
 import { ProblemaDoItem } from './blocos/problemas';
 import { Alteracao, ItemEditado } from './edicao';
 import { EditorBlocos } from './editor-blocos';
@@ -318,12 +318,15 @@ describe('Regras', () => {
       outrasReconhecidas: 0,
     };
 
-    async function receber(sugestao: RegraSugerida): Promise<void> {
+    async function receber(
+      sugestao: RegraSugerida,
+      origem: Partial<Andamento> = { analiseId: 'a' },
+    ): Promise<void> {
       tela.componentRef.setInput('sugestao', 's1');
       await atualizar();
       await responder('/api/assistente/sugestoes/s1', {
         id: 's1',
-        analiseId: 'a',
+        ...origem,
         situacao: 'PRONTA',
         tentativa: 1,
         tentativas: 3,
@@ -353,6 +356,27 @@ describe('Regras', () => {
       await clicar('Salvar');
       const pedido = http.expectOne({ url: '/api/conjuntos/c/versoes', method: 'POST' });
       expect((pedido.request.body as { regras: ConjuntoRegras }).regras.regras).toHaveLength(3);
+    });
+
+    it('de um log contínuo, leva de volta ao período depois de salvar', async () => {
+      await receber(SUGESTAO, {
+        logId: 'l1',
+        de: '2026-09-07T21:00:00',
+        ate: '2026-09-07T22:00:00.999999',
+      });
+      expect(texto()).toContain('casa com eventos do período do log: 3 outros');
+      const voltar = () =>
+        [...raiz().querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Voltar ao log');
+      expect(voltar()).toBeUndefined();
+      await clicar('Salvar');
+      http
+        .expectOne({ url: '/api/conjuntos/c/versoes', method: 'POST' })
+        .flush({ id: 'v4', numero: 4 });
+      await atualizar();
+      expect(texto()).toContain('Versão 4 salva. A regra só vale para linhas novas');
+      expect(decodeURIComponent(voltar()?.getAttribute('href') ?? '')).toBe(
+        '/logs/l1?de=2026-09-07T21:00:00&ate=2026-09-07T22:00:00',
+      );
     });
 
     it('mostra os erros da que não serviu', async () => {

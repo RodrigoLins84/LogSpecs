@@ -6,6 +6,7 @@ import { Message } from 'primeng/message';
 import { MensagemAgrupada, PedidoDeSugestaoDeRegra } from '../../api/models';
 import { Assistente } from '../../compartilhado/assistente';
 import { Carregando } from '../../compartilhado/estado';
+import { Origem } from '../../compartilhado/origem';
 import { Sugestoes } from '../../compartilhado/sugestoes';
 import { EscolherLinhas } from './escolher-linhas';
 import { Nomes } from './nomes';
@@ -92,7 +93,7 @@ const MAXIMO_DE_MENSAGENS = 40;
     }
     @if (escolhendo()) {
       <app-escolher-linhas
-        [analiseId]="analiseId()"
+        [origem]="origem()"
         [marcadas]="marcadas()"
         [nomes]="nomes()"
         (escolhida)="pedir($event)"
@@ -119,7 +120,7 @@ export class SugerirRegra {
   protected readonly assistente = inject(Assistente);
   protected readonly sugestoes = inject(Sugestoes);
 
-  readonly analiseId = input.required<string>();
+  readonly origem = input.required<Origem>();
   readonly marcadas = input.required<readonly MensagemAgrupada[]>();
   readonly nomes = input.required<Nomes>();
 
@@ -136,9 +137,17 @@ export class SugerirRegra {
       ? `São ${total} mensagens marcadas, e o limite é ${MAXIMO_DE_MENSAGENS}.`
       : undefined;
   });
-  protected readonly deOutra = computed(() =>
-    this.sugestoes.andamento()?.analiseId === this.analiseId() ? '' : ', de outra análise,',
-  );
+  protected readonly deOutra = computed(() => {
+    const { analiseId, logId } = this.sugestoes.andamento() ?? {};
+    const origem = this.origem();
+    if ('logId' in origem ? origem.logId === logId : origem.analiseId === analiseId) {
+      return '';
+    }
+    if (logId) {
+      return 'logId' in origem ? ', de outro log,' : ', de um log de máquina,';
+    }
+    return 'logId' in origem ? ', de uma análise,' : ', de outra análise,';
+  });
 
   protected pedir(pedido: PedidoDeSugestaoDeRegra): void {
     this.escolhendo.set(false);

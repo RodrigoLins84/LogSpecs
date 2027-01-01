@@ -49,6 +49,7 @@ test('cria um conjunto, um tipo que o usa e dois logs de máquinas com o mesmo n
   await page.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('row', { name: /Placas/ })).toContainText(CONJUNTO);
 
+  await page.getByRole('menuitem', { name: 'Configurações', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Cadastro de logs' }).click();
   await cadastrarLog(page, 'syslog_atanasio');
   await page.getByLabel('Endereço deste servidor').fill('http://10.8.0.1:8080');
