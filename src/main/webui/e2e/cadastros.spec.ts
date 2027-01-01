@@ -42,6 +42,7 @@ test('cria um conjunto, um tipo que o usa e dois logs de máquinas com o mesmo n
   await expect(page.getByRole('combobox', { name: 'Conjunto de regras' })).toHaveText(CONJUNTO);
   await expect(page.getByText('Escolha ou crie um item na lista.')).toBeVisible();
 
+  await page.getByRole('menuitem', { name: 'Configurações', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Tipos de log' }).click();
   await page.getByRole('button', { name: 'Novo tipo' }).click();
   await page.getByRole('dialog').getByLabel('Nome').fill('Placas');
@@ -80,6 +81,7 @@ test('cria um conjunto, um tipo que o usa e dois logs de máquinas com o mesmo n
     expect(consulta).not.toContain(chave);
   }
 
+  await page.getByRole('menuitem', { name: 'Configurações', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Tipos de log' }).click();
   await page.getByRole('button', { name: 'Excluir o tipo Placas' }).click();
   await page.getByRole('button', { name: 'Excluir', exact: true }).click();

@@ -17,7 +17,7 @@ Feito a pedidos diretos do usuário, sem planejamento anterior. Este arquivo foi
 - [x] 17.3 Resumo do período por severidade, abaixo da legenda
 - [x] 17.4 Botão Criar análise do período
 - [x] 17.5 Barra lateral com os logs disponíveis
-- [x] 17.6 Tela Log como página inicial, e menu agrupado em Configurações
+- [x] 17.6 Tela Log como página inicial, e menu agrupado em Configurações, com Sumário dos logs, Tipos de log, Cadastro de logs, Nova análise e Configurações do LLM
 
 ## Critérios de aceite
 

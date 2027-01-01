@@ -2,7 +2,7 @@
 
 Angular 21 com componentes PrimeNG 21, tema Aura, claro e escuro, em português. Pensada para telas a partir de 1280 px.
 
-A página inicial é a tela **Log**, aberta no primeiro log, em ordem alfabética, que já recebeu linhas. Sem nenhum log, ela diz onde cadastrar. O menu tem Log, Análises, Regras, Tipos de log e o grupo **Configurações**, com Sumário dos logs, Cadastro de logs, Nova análise e Configurações do LLM.
+A página inicial é a tela **Log**, aberta no primeiro log, em ordem alfabética, que já recebeu linhas. Sem nenhum log, ela diz onde cadastrar. O menu tem Log, Análises, Regras e o grupo **Configurações**, com Sumário dos logs, Tipos de log, Cadastro de logs, Nova análise e Configurações do LLM.
 
 | Tela | Conteúdo | Componentes principais |
 |---|---|---|
