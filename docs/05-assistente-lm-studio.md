@@ -4,7 +4,7 @@
 
 - Endereço configurável na interface; padrão `http://localhost:1234/v1`.
 - `GET /models` lista os modelos e serve de teste de conexão, com tempo limite de 5 s. O usuário escolhe um. Os de embeddings ficam fora da lista.
-- `POST /chat/completions` com `temperature` 0,1, `stream: false`, `reasoning_effort: "none"` e tempo limite de 15 minutos, contando o corpo da resposta. Só o relatório descritivo vai com raciocínio, com `reasoning: "on"` no lugar de `reasoning_effort` (D107).
+- `POST /chat/completions` com `temperature` 0,1, `stream: false`, `reasoning_effort: "none"` e tempo limite de 50 minutos, contando o corpo da resposta. Só o relatório descritivo vai com raciocínio, com `reasoning: "on"` no lugar de `reasoning_effort` (D107).
 - Testar a conexão grava antes o endereço: a API só consulta o endereço gravado.
 - Redirecionamento não é seguido, e uma resposta com mais de 2 MB é recusada.
 - Cancelar na tela fecha a conexão com o LM Studio, que para de gerar. Na explicação, sair da tela também; a sugestão de regra e o relatório continuam no servidor.
@@ -23,7 +23,7 @@ A resposta é texto em português: o que a mensagem significa, qual componente a
 
 ## Função 2: sugerir regra
 
-O pedido roda em segundo plano no servidor. A tela recebe um id e pergunta a cada 2 s se terminou, mostrando a tentativa atual. Dá para trocar de tela ou recarregar a página durante a espera. Há uma sugestão em andamento por vez, com até 15 minutos por tentativa. O resultado fica em memória por 1 hora e se perde se o servidor reiniciar.
+O pedido roda em segundo plano no servidor. A tela recebe um id e pergunta a cada 2 s se terminou, mostrando a tentativa atual. Dá para trocar de tela ou recarregar a página durante a espera. Há uma sugestão em andamento por vez, com até 50 minutos por tentativa. O resultado fica em memória por 1 hora e se perde se o servidor reiniciar.
 
 Ao pedir, o usuário diz o que marcou: **mensagens do mesmo tipo** (até 40) ou **linhas de um mesmo grupo** (ver Agrupamentos).
 
@@ -86,7 +86,7 @@ Os dois modelos prontos também estão nos botões da aba Agrupamentos.
 
 ## Função 3: relatório descritivo
 
-O botão **Gerar relatório**, na aba Resumo, pede um texto de até 350 palavras com: situação geral, incidentes, heartbeats interrompidos e recomendações. O modelo raciocina antes de escrever; o raciocínio não aparece na tela, mas conta no limite de 8.000 tokens e nos 15 minutos.
+O botão **Gerar relatório**, na aba Resumo, pede um texto de até 350 palavras com: situação geral, incidentes, heartbeats interrompidos e recomendações. O modelo raciocina antes de escrever; o raciocínio não aparece na tela, mas conta no limite de 8.000 tokens e nos 50 minutos.
 
 O pedido roda em segundo plano no servidor, um por vez, e a tela pergunta a cada 2 s se terminou. Dá para sair da tela ou recarregar a página. O andamento fica em memória por 1 hora e se perde se o servidor reiniciar; o relatório pronto fica gravado.
 

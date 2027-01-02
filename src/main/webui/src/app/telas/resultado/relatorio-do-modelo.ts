@@ -65,7 +65,7 @@ const INTERVALO = 2000;
     @if (esperando()) {
       <div class="acao">
         <app-carregando
-          texto="O modelo está raciocinando e escrevendo. Pode levar até 15 minutos. Você pode sair desta tela."
+          texto="O modelo está raciocinando e escrevendo. Pode levar até 50 minutos. Você pode sair desta tela."
         />
         <p-button
           label="Cancelar"

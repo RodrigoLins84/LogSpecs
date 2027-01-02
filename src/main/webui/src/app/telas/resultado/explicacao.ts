@@ -48,7 +48,7 @@ const MAXIMO_DE_EVENTOS = 40;
     </div>
     @if (esperando()) {
       <div class="acao">
-        <app-carregando texto="O modelo está escrevendo. Pode levar até 15 minutos." />
+        <app-carregando texto="O modelo está escrevendo. Pode levar até 50 minutos." />
         <p-button
           label="Cancelar"
           icon="pi pi-times"
